@@ -32,8 +32,8 @@ func boot() -> void:
 	await snapshot("menu")
 	if resume_run:
 		game.continue_game()
-		check(Session.profile.level==3 and Session.profile.xp==8,"process restart: level 3, 8 xp")
-		check(game.level.cleared.size()==3 and game.level.living.is_empty(),"process restart: cleared rooms do not respawn")
+		check(Session.profile.level==3 and Session.profile.xp==62,"process restart: level 3, 62 xp")
+		check(game.level.cleared.size()==4 and game.level.living.is_empty(),"process restart: cleared rooms do not respawn")
 		check(Session.checkpoint.checkpoint_id=="pre_boss_lamp","process restart: lamp checkpoint")
 		pre_retry_done = true
 		stage = "boss_die"
@@ -99,7 +99,7 @@ func _physics_process(delta: float) -> void:
 			snapshot("boss_death")
 			check(game.level.checkpoint_active,"natural Boss death after lamp")
 			game.retry()
-			check(game.level.cleared.size()==3 and game.level.living.is_empty(),"Boss retry skips all cleared rooms")
+			check(game.level.cleared.size()==4 and game.level.living.is_empty(),"Boss retry skips all cleared rooms")
 			check(game.level.player.hp==Session.stats().hp,"Boss retry heals to checkpoint max HP")
 			boss_retry_done = true
 			stage = "fight"
@@ -155,7 +155,7 @@ func _physics_process(delta: float) -> void:
 	if arena.can_rest() and not arena.checkpoint_active:
 		check(Session.profile.level>=3,"normal clears unlock level 3 before Boss")
 		if not replay_run:
-			check(Session.profile.level==3 and Session.profile.xp==8 and Session.profile.materials.spirit_sand==23,"exact normal rewards: 138 xp, 23 sand")
+			check(Session.profile.level==3 and Session.profile.xp==62 and Session.profile.materials.spirit_sand==32,"exact normal rewards: 192 xp, 32 sand")
 		check(arena.rest(),"explicit lamp transaction")
 		var sand = Session.profile.materials.spirit_sand
 		arena.rest()
@@ -165,7 +165,7 @@ func _physics_process(delta: float) -> void:
 		if not replay_run:
 			check(Session.enhance("weapon",true),"weapon enhancement 8 sand")
 			check(Session.enhance("weapon",true),"weapon enhancement 14 sand")
-			check(Session.profile.materials.spirit_sand==1,"enhancement costs exactly 22 total")
+			check(Session.profile.materials.spirit_sand==10,"enhancement costs exactly 22 total")
 		player.hp = Session.stats().hp
 		save_checkpoint_and_exit.call_deferred()
 		stage = "boot"
@@ -229,7 +229,7 @@ func final_checks() -> void:
 	check(Session.profile.first_clear_claims.count("level_01_first_clear")==1,"first-clear claim exists once")
 	check(Session.profile.owned_equipment.count("bamboo_staff")==1,"Boss weapon exists once")
 	if not replay_run:
-		check(Session.profile.level==3 and Session.profile.xp==88 and Session.profile.materials.spirit_sand==16,"Boss grants exactly 80 xp and 15 sand after reload")
+		check(Session.profile.level==4 and Session.profile.xp==22 and Session.profile.materials.spirit_sand==25,"Boss grants exactly 80 xp and 15 sand after reload")
 	var saved = Session.profile.duplicate(true)
 	check(Session.complete_level() and Session.profile==saved,"re-enter completion does not grant again")
 	if replay_run:

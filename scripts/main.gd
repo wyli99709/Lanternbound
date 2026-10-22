@@ -358,7 +358,8 @@ func _process(delta: float) -> void:
 	skill_bar.value = recovery/maxi(1,learned)*100
 	readiness_text.text = "灵技   %d / %d 就绪" % [ready,learned]
 	skill_bar.tooltip_text = "蓝条表示已习得技能的冷却恢复进度。"
-	objective.text = "灵灯已修复 · 前往出口" if level.boss_done else "清理机关  %d / 3" % mini(level.cleared.size(),3)
+	var room_total = DB.level.encounters.size()
+	objective.text = "灵灯已修复 · 前往出口" if level.boss_done else "清理机关  %d / %d" % [mini(level.cleared.size(),room_total),room_total]
 	var k = "就绪" if level.player.cooldowns.dash<=0 else "%.1fs" % level.player.cooldowns.dash
 	var l = ("就绪" if level.player.cooldowns.lantern_wheel<=0 else "%.1fs" % level.player.cooldowns.lantern_wheel) if "lantern_wheel" in p.learned_skills else "三级修习"
 	skills.text = "U 踏灯击  "+k

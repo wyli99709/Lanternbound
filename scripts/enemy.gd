@@ -14,6 +14,11 @@ var stagger = 0.0
 var charge_start = 0.0
 var home_y = 500.0
 var moves_seen: Dictionary = {}
+var dying := false
+var death_time := 0.0
+var death_previous_hp := 0.0
+var death_display_hp := 0.0
+var death_bar_alpha := 1.0
 
 func _ready() -> void:
 	config = DB.enemies[enemy_type]
@@ -30,6 +35,10 @@ func _ready() -> void:
 			phase_time = config.entry_wait
 
 func _physics_process(delta: float) -> void:
+	# 死亡表演期间仍需刷新血条，直到扣到 0 并淡出。
+	if dying:
+		update_death(delta)
+		return
 	if dead or not is_instance_valid(arena.player) or arena.player.dead:
 		return
 	animate(delta)
@@ -160,9 +169,38 @@ func moth_ai(delta: float) -> void:
 	if flash>0:
 		pose("hurt")
 
+func update_death(delta: float) -> void:
+	death_time += delta
+	death_display_hp = lerpf(death_previous_hp,0.0,clampf(death_time/0.16,0.0,1.0))
+	if death_time>0.16:
+		death_bar_alpha = clampf(1.0-(death_time-0.16)/0.22,0.0,1.0)
+	queue_redraw()
+
+## 致命一击后不要立刻删节点：先把血条从最后一击前的血量扣到 0，
+## 再让血条淡出，同时身体向受击方向倒地并淡出。
+func start_death(previous_hp: int, direction: int, knock: float) -> void:
+	dead = true
+	dying = true
+	death_time = 0.0
+	death_previous_hp = maxf(float(previous_hp),1.0)
+	death_display_hp = float(previous_hp)
+	death_bar_alpha = 1.0
+	hurtbox.set_deferred("collision_layer",0)
+	attack = null
+	phase = "dead"
+	velocity.x = float(direction)*minf(knock*0.55,120.0)
+	var fall_direction := float(direction) if direction!=0 else float(facing)
+	var tween := create_tween().set_parallel(true)
+	tween.tween_property(visual,"rotation",fall_direction*0.58,0.44).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tween.tween_property(visual,"position:y",24.0,0.44).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tween.tween_property(visual,"modulate:a",0.0,0.34).set_delay(0.16)
+	tween.chain().tween_callback(queue_free)
+	queue_redraw()
+
 func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=false) -> void:
 	if dead:
 		return
+	var previous_hp: int = int(hp)
 	hp = maxi(0,hp-amount)
 	flash = 0.09
 	arena.popup(global_position+Vector2(0,-105 if group!="moth" else -38),str(amount)+( " · 灯印" if burst else ""),Color("f6a04d") if burst else Color("f5e9c7"))
@@ -170,12 +208,13 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 		velocity.x = direction*knock
 		stagger = 0.12
 	if hp<=0:
-		attack = null
-		phase = "dead"
-		die_visual()
+		start_death(previous_hp,direction,knock)
 		arena.enemy_defeated(self)
 
 func _draw() -> void:
+	if dying:
+		draw_death_bar()
+		return
 	if dead:
 		return
 	var y = -250 if group=="boss" else (-130 if group=="melee" else -55)
@@ -198,6 +237,17 @@ func _draw() -> void:
 		draw_rect(Rect2(left,-12,w,12),Color(0.85,0.3,0.16,0.55+sin(clock*15)*0.1))
 		draw_line(Vector2(left,0),Vector2(left+w,0),Color("f6a04d"),3)
 		draw_circle(Vector2(0,y-14),6+sin(clock*15)*2,Color("f6a04d"))
+
+func draw_death_bar() -> void:
+	if death_bar_alpha<=0.0:
+		return
+	var y = (-250 if group=="boss" else (-130 if group=="melee" else -55)) + visual.position.y
+	var width = 120 if group=="boss" else 52
+	var back := Color(0.05,0.16,0.13,0.8*death_bar_alpha)
+	var fill := Color("d96a55")
+	fill.a = death_bar_alpha
+	draw_style_box(bar_style(back),Rect2(-width/2,y,width,5))
+	draw_rect(Rect2(-width/2,y,width*clampf(death_display_hp/maxf(1.0,float(max_hp)),0.0,1.0),5),fill)
 
 func bar_style(color: Color) -> StyleBoxFlat:
 	var style = StyleBoxFlat.new()

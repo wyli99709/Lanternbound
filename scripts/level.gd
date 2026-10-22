@@ -3,6 +3,7 @@ extends Node2D
 const Player = preload("res://scripts/player.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Projectile = preload("res://scripts/projectile.gd")
+const GateFX = preload("res://scripts/gate_fx.gd")
 signal died
 signal finished
 signal notice(text: String)
@@ -26,11 +27,30 @@ var total_kills = 0
 var boss_moves: Dictionary = {}
 var prototype = false
 var pending_victory = false
-var progress_floor_x = 0.0
-var backtrack_barrier: StaticBody2D
+
+var world_width := 5120.0
+var safe_shrine_x := 3280.0
+var restored_shrine_x := 4820.0
+var boss_left := 3480.0
+var boss_right := 4760.0
+var boss_camera_x := 4120.0
+var boss_door_x := 3440.0
+var exit_x := 4990.0
+var boss_door: Node2D
+var door_notice_time := 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	world_width = float(DB.level.world_size[0])
+	safe_shrine_x = float(DB.level.checkpoint.position[0])
+	restored_shrine_x = float(DB.level.restored_shrine.position[0])
+	boss_left = float(DB.level.boss.bounds[0])
+	boss_right = float(DB.level.boss.bounds[1])
+	boss_camera_x = (boss_left+boss_right)*0.5
+	boss_door_x = boss_left-40.0
+	exit_x = float(DB.level.exit.position[0])
+	bounds = Vector2(0,world_width)
+
 	var background_layer = CanvasLayer.new()
 	background_layer.layer = -10
 	var background = TextureRect.new()
@@ -44,20 +64,20 @@ func _ready() -> void:
 	for floor_data in DB.level.floors:
 		wall(Vector2(floor_data.x+floor_data.width/2, floor_data.y+floor_data.height/2),Vector2(floor_data.width,floor_data.height),self)
 	wall(Vector2(-20,360),Vector2(40,1440),self)
-	wall(Vector2(5140,360),Vector2(40,1440),self)
-	for x in range(0,5120,1022):
+	wall(Vector2(world_width+20,360),Vector2(40,1440),self)
+	for x in range(0,int(world_width),1022):
 		var ground = Sprite2D.new()
 		ground.texture = DB.texture(DB.level.ground)
 		ground.centered = false
 		ground.position = Vector2(x,612)
 		add_child(ground)
-	for x in [3280,4820]:
+	for x in [safe_shrine_x,restored_shrine_x]:
 		var shrine = Sprite2D.new()
 		shrine.texture = DB.texture("assets/environment/lantern_shrine.png")
 		shrine.position = Vector2(x,492)
 		shrine.scale = Vector2.ONE*0.5
-		shrine.modulate = Color(0.65,0.72,0.65) if x==4820 else Color.WHITE
-		shrine.name = "RestoredShrine" if x==4820 else "SafeShrine"
+		shrine.modulate = Color(0.65,0.72,0.65) if x==restored_shrine_x else Color.WHITE
+		shrine.name = "RestoredShrine" if x==restored_shrine_x else "SafeShrine"
 		add_child(shrine)
 	actors = Node2D.new()
 	add_child(actors)
@@ -73,8 +93,8 @@ func _ready() -> void:
 	var spawn = Session.checkpoint.get("spawn",[160,620])
 	player.position = Vector2(spawn[0],spawn[1])
 	actors.add_child(player)
-	if checkpoint_active:
-		commit_entry(3150)
+	if not checkpoint_active and not boss_done:
+		create_boss_door()
 	camera = Camera2D.new()
 	camera.position = Vector2(640,360)
 	camera.position_smoothing_enabled = false
@@ -108,19 +128,22 @@ func _physics_process(delta: float) -> void:
 			if not encounter.id in cleared and player.position.x>=encounter.trigger_x and prerequisites(encounter.requires_encounters):
 				start_encounter(encounter)
 				break
-		if not prototype and prerequisites(["encounter_b"]) and not boss_done and player.position.x>=DB.level.boss.trigger_x:
-			if checkpoint_active:
-				start_boss()
-			else:
-				player.position.x = 3480-30
-				message("先回灯台按 E 休整保存，再挑战守卫。")
+		if not prototype and not boss_done and checkpoint_active and player.position.x>=DB.level.boss.trigger_x and prerequisites(["encounter_c"]):
+			start_boss()
 	if Input.is_action_just_pressed("interact") and can_rest():
 		rest()
-	if not boss_done and not checkpoint_active and player.position.x>3450:
-		player.position.x = 3450
-	if boss_done and player.position.x>=4990:
+	# 未在灯台按 E 前，Boss 入口是一道可见的封印门，而不是无提示的隐形墙。
+	door_notice_time = maxf(0,door_notice_time-delta)
+	if not boss_done and not checkpoint_active:
+		var door_limit := boss_door_x-30.0
+		if player.position.x>door_limit:
+			player.position.x = door_limit
+			if door_notice_time<=0:
+				message("灯台尚未休整 · 按 E 保存后再挑战守卫。")
+				door_notice_time = 2.5
+	if boss_done and player.position.x>=exit_x:
 		finished.emit()
-	var camera_x = 4120.0 if active.get("id","")=="boss_01" else clampf(player.position.x,640,4480)
+	var camera_x = boss_camera_x if active.get("id","")=="boss_01" else clampf(player.position.x,640,world_width-640)
 	camera.position = Vector2(camera_x,360)
 	shake = maxf(0,shake-delta*15)
 	camera.offset = Vector2(sin(elapsed*84),cos(elapsed*72))*shake if shake_enabled else Vector2.ZERO
@@ -141,28 +164,35 @@ func start_encounter(encounter: Dictionary) -> void:
 
 func lock_bounds(value: Vector2) -> void:
 	clear_gates()
-	commit_entry(value.x)
 	bounds = value
 	player.position.x = clampf(player.position.x,bounds.x+45,bounds.y-45)
-	wall(Vector2(bounds.x-10,300),Vector2(20,1200),gates)
-	wall(Vector2(bounds.y+10,300),Vector2(20,1200),gates)
+	add_gate(bounds.x,false)
+	add_gate(bounds.y,false)
+
+func add_gate(x: float, sealed: bool) -> void:
+	wall(Vector2(x,300),Vector2(20,1200),gates)
+	var fx = GateFX.new()
+	fx.position = Vector2(x,620)
+	fx.sealed = sealed
+	gates.add_child(fx)
 
 func clear_gates() -> void:
 	for child in gates.get_children():
 		child.queue_free()
-	bounds = Vector2(progress_floor_x,5120)
+	bounds = Vector2(0,world_width)
 
-func commit_entry(x: float) -> void:
-	progress_floor_x = maxf(progress_floor_x,x)
-	# Shrine interaction may start left of the new backstop: keep the whole
-	# body on its playable side before enabling/repositioning the collider.
-	if is_instance_valid(player):
-		player.position.x = maxf(player.position.x,progress_floor_x+26)
-	if is_instance_valid(backtrack_barrier):
-		backtrack_barrier.position.x = progress_floor_x-10
-	elif progress_floor_x>0:
-		backtrack_barrier = wall(Vector2(progress_floor_x-10,300),Vector2(20,1500),self)
-		backtrack_barrier.name = "OneWayProgress"
+func create_boss_door() -> void:
+	if is_instance_valid(boss_door):
+		return
+	boss_door = GateFX.new()
+	boss_door.sealed = true
+	boss_door.position = Vector2(boss_door_x,620)
+	add_child(boss_door)
+
+func remove_boss_door() -> void:
+	if is_instance_valid(boss_door):
+		boss_door.queue_free()
+	boss_door = null
 
 func spawn_enemy(kind: String, pos: Vector2, override_hp: int=0):
 	var enemy = load(DB.enemies[kind].scene_path).instantiate()
@@ -181,8 +211,9 @@ func spawn_wave() -> void:
 
 func start_boss() -> void:
 	active = {"id":"boss_01"}
-	lock_bounds(Vector2(DB.level.boss.bounds[0],DB.level.boss.bounds[1]))
-	player.position.x = maxf(player.position.x,DB.level.boss.player_entry_min_x)
+	lock_bounds(Vector2(boss_left,boss_right))
+	player.position.x = maxf(player.position.x,float(DB.level.boss.player_entry_min_x))
+	remove_boss_door()
 	boss = spawn_enemy(DB.level.boss.type,Vector2(DB.level.boss.spawn[0],DB.level.boss.spawn[1]))
 	message("竹甲守卫：灯台重地，来者止步！\n阿烁：别急，我是来修灯的！")
 
@@ -212,10 +243,10 @@ func advance_wave() -> void:
 		cleared.append(active.id)
 		active = {}
 		clear_gates()
-		message("山门已开 · 继续向右" if not "encounter_b" in cleared else "灯台已安全：按 E 休整保存；按 C 修习、换装和强化。")
+		message("山门已开 · 左右均可通行" if not "encounter_c" in cleared else "灯台已安全：按 E 休整保存；按 C 修习、换装和强化。")
 
 func can_rest() -> bool:
-	return active.is_empty() and "encounter_b" in cleared and absf(player.position.x-3280)<160 and not boss_done
+	return active.is_empty() and "encounter_c" in cleared and absf(player.position.x-safe_shrine_x)<160 and not boss_done
 
 func safe_menu() -> bool:
 	return can_rest() and checkpoint_active or boss_done
@@ -225,7 +256,7 @@ func rest() -> bool:
 		return false
 	if Session.claim_shrine(cleared):
 		checkpoint_active = true
-		commit_entry(3150)
+		remove_boss_door()
 		player.hp = Session.stats().hp
 		message("灯火已记住归途 · 已回复并保存。C 打开修习与装备。")
 		return true
@@ -305,4 +336,4 @@ func drop_effect(pos: Vector2) -> void:
 
 func _draw() -> void:
 	if checkpoint_active:
-		draw_circle(Vector2(3280,430),12+sin(elapsed*3)*3,Color(1,0.76,0.38,0.35))
+		draw_circle(Vector2(safe_shrine_x,430),12+sin(elapsed*3)*3,Color(1,0.76,0.38,0.35))

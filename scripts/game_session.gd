@@ -58,7 +58,7 @@ func reward(xp: int, sand: int) -> int:
 	return stats().hp - old_hp
 
 func claim_shrine(cleared: Array) -> bool:
-	if not "encounter_b" in cleared:
+	if not "encounter_c" in cleared:
 		return false
 	var backup_p = profile.duplicate(true)
 	var backup_c = checkpoint.duplicate(true)
@@ -69,7 +69,7 @@ func claim_shrine(cleared: Array) -> bool:
 		else:
 			profile.owned_equipment.append("bamboo_charm")
 		claims.append("bamboo_charm_reward")
-	checkpoint = {"level_id":"level_01", "checkpoint_id":"pre_boss_lamp", "spawn":[3280,620], "cleared_encounter_ids":cleared.duplicate(), "encounter_reward_claims":claims, "boss_defeated":false}
+	checkpoint = {"level_id":"level_01", "checkpoint_id":"pre_boss_lamp", "spawn":[4520,620], "cleared_encounter_ids":cleared.duplicate(), "encounter_reward_claims":claims, "boss_defeated":false}
 	if commit():
 		return true
 	profile = backup_p
@@ -89,7 +89,7 @@ func complete_level() -> bool:
 	if not "level_01" in profile.cleared_levels:
 		profile.cleared_levels.append("level_01")
 	checkpoint.boss_defeated = true
-	checkpoint.spawn = [4820,620]
+	checkpoint.spawn = [6020,620]
 	if commit():
 		return true
 	profile = backup_p

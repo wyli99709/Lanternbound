@@ -3,7 +3,7 @@
   "id": "level_01",
   "title": "青竹山径",
   "world_size": [
-    5120,
+    6370,
     720
   ],
   "floor_y": 620,
@@ -17,13 +17,13 @@
     {
       "x": 0,
       "y": 620,
-      "width": 5120,
+      "width": 6370,
       "height": 180
     }
   ],
   "camera": {
     "limit_left": 0,
-    "limit_right": 5120,
+    "limit_right": 6370,
     "vertical_follow": false
   },
   "encounters": [
@@ -145,18 +145,63 @@
           }
         ]
       ]
+    },
+    {
+      "id": "encounter_c",
+      "trigger_x": 3250,
+      "bounds": [
+        3250,
+        4350
+      ],
+      "lock_gates": true,
+      "requires_encounters": [
+        "encounter_b"
+      ],
+      "waves": [
+        [
+          {
+            "type": "wood_puppet",
+            "position": [
+              3520,
+              620
+            ]
+          },
+          {
+            "type": "wood_puppet",
+            "position": [
+              3820,
+              620
+            ]
+          },
+          {
+            "type": "wood_puppet",
+            "position": [
+              4120,
+              620
+            ]
+          },
+          {
+            "type": "lantern_moth",
+            "position": [
+              3980,
+              500
+            ]
+          }
+        ]
+      ]
     }
   ],
   "checkpoint": {
     "id": "pre_boss_lamp",
     "position": [
-      3280,
+      4520,
       620
     ],
     "requires_encounters": [
       "tutorial",
       "encounter_a",
-      "encounter_b"
+      "encounter_b",
+      "encounter_c"
     ],
     "interact_key": "E",
     "full_heal": true,
@@ -167,23 +212,23 @@
   "boss": {
     "encounter_id": "boss_01",
     "type": "bamboo_guardian",
-    "trigger_x": 3550,
+    "trigger_x": 4750,
     "bounds": [
-      3480,
-      4760
+      4680,
+      5960
     ],
     "camera_mode": "fixed_arena_center",
     "requires_checkpoint": "pre_boss_lamp",
     "spawn": [
-      4400,
+      5600,
       620
     ],
-    "player_entry_min_x": 3520,
+    "player_entry_min_x": 4720,
     "lock_gates": true
   },
   "exit": {
     "position": [
-      4990,
+      6190,
       620
     ],
     "requires_boss_defeated": true,
@@ -192,7 +237,7 @@
   },
   "restored_shrine": {
     "position": [
-      4820,
+      6020,
       620
     ],
     "asset": "assets/environment/lantern_shrine.png"
@@ -220,22 +265,22 @@
     },
     {
       "id": "safe_lamp",
-      "at_x": 3180,
+      "at_x": 4420,
       "text": "按 E 休整保存，再按 C 学习技能或强化装备。"
     },
     {
       "id": "boss",
-      "at_x": 3500,
+      "at_x": 4700,
       "text": "观察竹杖的预警，跳跃或拉开距离，等恢复时反击。"
     }
   ],
   "expected_rewards_before_boss": {
-    "wood_puppets": 7,
-    "lantern_moths": 3,
-    "xp": 138,
-    "sand": 23,
+    "wood_puppets": 10,
+    "lantern_moths": 4,
+    "xp": 192,
+    "sand": 32,
     "level": 3,
-    "current_level_xp": 8
+    "current_level_xp": 62
   },
   "clear_reward_id": "level_01_first_clear"
 }

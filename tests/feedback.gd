@@ -117,26 +117,30 @@ func run() -> void:
 	# The complete playthrough regression traverses the real map separately.
 	player.position = Vector2(880,620)
 	game.level.lock_bounds(Vector2(820,1920))
-	game.level.clear_gates()
+	check(game.level.gates.get_child_count()==4,"room lock creates two visible gates and two colliders")
+	await snapshot("room_gates")
 	key(KEY_A,true)
-	await get_tree().create_timer(0.6).timeout
-	check(player.position.x>=838,"cleared arena retains invisible one-way backstop")
-	await tap(KEY_K)
-	await get_tree().create_timer(0.1).timeout
-	await tap(KEY_K)
-	await get_tree().create_timer(0.35).timeout
-	check(player.position.x>=838,"double jump cannot bypass the backstop")
+	await get_tree().create_timer(0.5).timeout
+	check(player.position.x>=820,"left gate blocks the player during combat")
 	key(KEY_A,false)
-	await get_tree().create_timer(1.0).timeout
-	await snapshot("invisible_boundary")
-	check(is_instance_valid(game.level.backtrack_barrier) and game.level.backtrack_barrier.get_child_count()==1,"boundary consists only of an invisible collision shape")
-	player.position = Vector2(3121,620)
-	game.level.commit_entry(3150)
-	check(player.position.x>=3176,"left-edge shrine interaction places full body ahead of backstop")
+	player.position = Vector2(1860,620)
 	key(KEY_D,true)
-	await get_tree().create_timer(0.35).timeout
+	await get_tree().create_timer(0.5).timeout
+	check(player.position.x<=1920,"right gate blocks the player during combat")
 	key(KEY_D,false)
-	check(player.position.x>3220,"player can advance after left-edge shrine interaction")
+	game.level.clear_gates()
+	await get_tree().process_frame
+	check(game.level.gates.get_child_count()==0,"cleared room removes both visible gates")
+	player.position = Vector2(880,620)
+	key(KEY_A,true)
+	await get_tree().create_timer(0.8).timeout
+	key(KEY_A,false)
+	check(player.position.x<820,"cleared room allows walking back left")
+	player.position = Vector2(1860,620)
+	key(KEY_D,true)
+	await get_tree().create_timer(0.5).timeout
+	key(KEY_D,false)
+	check(player.position.x>1920,"cleared room allows walking further right")
 	await get_tree().create_timer(0.2).timeout
 	check(game.hp_bar.modulate==Color.WHITE and is_instance_valid(game.skill_bar) and is_instance_valid(game.portrait_level),"portrait HP skill recovery and EXP HUD all present")
 	game.show_pause()
