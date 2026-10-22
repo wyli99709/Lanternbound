@@ -1,0 +1,236 @@
+{
+  "schema_version": 1,
+  "units": "pixels, seconds",
+  "balance_status": "initial untested values; adjust only after playtest and record changes",
+  "viewport": [
+    1280,
+    720
+  ],
+  "physics_ticks_per_second": 60,
+  "input": {
+    "move_left": [
+      "A",
+      "Left"
+    ],
+    "move_right": [
+      "D",
+      "Right"
+    ],
+    "jump": [
+      "K"
+    ],
+    "attack": [
+      "J"
+    ],
+    "dash": [
+      "U"
+    ],
+    "lantern_wheel": [
+      "I"
+    ],
+    "interact": [
+      "E"
+    ],
+    "character_panel": [
+      "C"
+    ],
+    "pause": [
+      "Escape"
+    ]
+  },
+  "player": {
+    "move_speed": 260,
+    "acceleration": 1850,
+    "deceleration": 2300,
+    "max_jumps": 2,
+    "double_jump_velocity": -650,
+    "jump_velocity": -720,
+    "gravity": 1800,
+    "max_fall_speed": 1100,
+    "coyote_seconds": 0.08,
+    "jump_buffer_seconds": 0.1,
+    "hurt_invulnerability": 0.65,
+    "hurt_lock_seconds": 0.18,
+    "body_size": [
+      38,
+      128
+    ],
+    "body_center": [
+      0,
+      -64
+    ],
+    "air_attack_limit": 1
+  },
+  "combo": {
+    "input_buffer_seconds": 0.12,
+    "hold_to_repeat": false,
+    "attacks": [
+      {
+        "id": "normal_1",
+        "duration": 0.28,
+        "active": [
+          0.1,
+          0.17
+        ],
+        "queue_window": [
+          0.13,
+          0.28
+        ],
+        "damage_multiplier": 1,
+        "hitbox_size": [
+          110,
+          80
+        ],
+        "hitbox_offset": [
+          60,
+          -75
+        ],
+        "normal_enemy_knockback": 45,
+        "pose": [
+          "attack_windup",
+          "attack_1"
+        ]
+      },
+      {
+        "id": "normal_2",
+        "duration": 0.3,
+        "active": [
+          0.11,
+          0.19
+        ],
+        "queue_window": [
+          0.14,
+          0.3
+        ],
+        "damage_multiplier": 1.1,
+        "hitbox_size": [
+          120,
+          90
+        ],
+        "hitbox_offset": [
+          65,
+          -78
+        ],
+        "normal_enemy_knockback": 55,
+        "pose": [
+          "attack_windup",
+          "attack_1"
+        ]
+      },
+      {
+        "id": "normal_3",
+        "duration": 0.42,
+        "active": [
+          0.16,
+          0.27
+        ],
+        "queue_window": null,
+        "damage_multiplier": 1.5,
+        "hitbox_size": [
+          145,
+          105
+        ],
+        "hitbox_offset": [
+          75,
+          -80
+        ],
+        "normal_enemy_knockback": 150,
+        "apply_lamp_mark": true,
+        "pose": [
+          "attack_windup",
+          "attack_3"
+        ]
+      }
+    ]
+  },
+  "air_attack": {
+    "damage_multiplier": 1,
+    "duration": 0.3,
+    "active": [
+      0.1,
+      0.18
+    ],
+    "hitbox_size": [
+      110,
+      90
+    ],
+    "hitbox_offset": [
+      60,
+      -65
+    ],
+    "apply_lamp_mark": false
+  },
+  "skills": {
+    "dash": {
+      "name": "踏灯击",
+      "learn_level": 1,
+      "initially_learned": true,
+      "cooldown": 4,
+      "duration": 0.32,
+      "active": [
+        0.05,
+        0.23
+      ],
+      "move_duration": 0.18,
+      "move_speed": 900,
+      "damage_multiplier": 1.8,
+      "hitbox_size": [
+        130,
+        95
+      ],
+      "hitbox_offset": [
+        65,
+        -75
+      ],
+      "wall_behavior": "stop",
+      "enemy_body_behavior": "pass_through",
+      "grants_invulnerability": false
+    },
+    "lantern_wheel": {
+      "name": "回灯轮",
+      "learn_level": 3,
+      "initially_learned": false,
+      "learn_cost": 0,
+      "cooldown": 6,
+      "cast_lock": 0.32,
+      "spawn_offset": [
+        55,
+        -85
+      ],
+      "speed": 480,
+      "max_range": 360,
+      "lifetime": 2.5,
+      "damage_multiplier_per_pass": 1.15,
+      "max_hits_per_target_per_pass": 1,
+      "wall_behavior": "return",
+      "hitbox_radius": 36
+    }
+  },
+  "lamp_mark": {
+    "name": "灯印连携",
+    "unlock_level": 2,
+    "automatic_learning": true,
+    "duration": 4,
+    "max_stacks": 1,
+    "refresh_on_third_hit": true,
+    "detonation_damage_multiplier": 1,
+    "max_detonations_per_cast_per_target": 1,
+    "boss_interrupt": false
+  },
+  "hit_feedback": {
+    "normal_hitstop": 0.025,
+    "heavy_hitstop": 0.045,
+    "max_camera_shake_pixels": 3,
+    "screen_shake_optional": true
+  },
+  "collision_bits": {
+    "world": 1,
+    "player_body": 2,
+    "enemy_body": 4,
+    "player_hurt": 8,
+    "enemy_hurt": 16,
+    "player_attack": 32,
+    "enemy_attack": 64,
+    "interaction": 128
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "max_level": 6,
+  "initial_level": 1,
+  "initial_xp": 0,
+  "base_hp": 100,
+  "base_attack": 12,
+  "hp_per_level": 15,
+  "attack_per_level": 2,
+  "xp_to_next_level": {
+    "1": 50,
+    "2": 80,
+    "3": 120,
+    "4": 160,
+    "5": 220
+  },
+  "level_up_heal": "increase current HP by the max-HP increase only, clamp to new max",
+  "unlocks": [
+    {
+      "level": 2,
+      "id": "lamp_mark",
+      "mode": "automatic"
+    },
+    {
+      "level": 3,
+      "id": "lantern_wheel",
+      "mode": "free_learn_at_safe_zone"
+    }
+  ],
+  "initial_skills": [
+    "dash"
+  ],
+  "initial_materials": 0,
+  "material_id": "spirit_sand",
+  "enhancement": {
+    "max_level": 3,
+    "cost_by_next_level": {
+      "1": 8,
+      "2": 14,
+      "3": 22
+    },
+    "weapon_attack_per_level": 2,
+    "charm_hp_per_level": 5,
+    "success_rate": 1,
+    "belongs_to_slot": true
+  },
+  "first_clear_boss_xp": 80,
+  "notes": "Normal enemy and repeated boss XP are defined in enemies.json; first clear adds equipment, not a second XP grant."
+}

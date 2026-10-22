@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "example_only": true,
+  "description": "Example: first checkpoint reached, no enhancements purchased, charm equipped, wheel learned; not an initial save to install.",
+  "profile": {
+    "level": 3,
+    "xp": 8,
+    "materials": {
+      "spirit_sand": 23
+    },
+    "learned_skills": [
+      "dash",
+      "lamp_mark",
+      "lantern_wheel"
+    ],
+    "owned_equipment": [
+      "repair_staff",
+      "old_lamp_charm",
+      "bamboo_charm"
+    ],
+    "equipped": {
+      "weapon": "repair_staff",
+      "charm": "bamboo_charm"
+    },
+    "enhancement_levels": {
+      "weapon": 0,
+      "charm": 0
+    },
+    "cleared_levels": [],
+    "first_clear_claims": []
+  },
+  "checkpoint": {
+    "level_id": "level_01",
+    "checkpoint_id": "pre_boss_lamp",
+    "spawn": [
+      3280,
+      620
+    ],
+    "cleared_encounter_ids": [
+      "tutorial",
+      "encounter_a",
+      "encounter_b"
+    ],
+    "encounter_reward_claims": [
+      "bamboo_charm_reward"
+    ],
+    "boss_defeated": false
+  }
+}

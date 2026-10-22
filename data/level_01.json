@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "id": "level_01",
+  "title": "青竹山径",
+  "world_size": [
+    5120,
+    720
+  ],
+  "floor_y": 620,
+  "spawn": [
+    160,
+    620
+  ],
+  "background": "assets/environment/bamboo_background.png",
+  "ground": "assets/environment/ground_strip.png",
+  "floors": [
+    {
+      "x": 0,
+      "y": 620,
+      "width": 5120,
+      "height": 180
+    }
+  ],
+  "camera": {
+    "limit_left": 0,
+    "limit_right": 5120,
+    "vertical_follow": false
+  },
+  "encounters": [
+    {
+      "id": "tutorial",
+      "trigger_x": 420,
+      "bounds": [
+        0,
+        820
+      ],
+      "lock_gates": true,
+      "requires_encounters": [],
+      "waves": [
+        [
+          {
+            "type": "wood_puppet",
+            "position": [
+              640,
+              620
+            ],
+            "hp_override": 36
+          }
+        ]
+      ]
+    },
+    {
+      "id": "encounter_a",
+      "trigger_x": 900,
+      "bounds": [
+        820,
+        1920
+      ],
+      "lock_gates": true,
+      "requires_encounters": [
+        "tutorial"
+      ],
+      "waves": [
+        [
+          {
+            "type": "wood_puppet",
+            "position": [
+              1200,
+              620
+            ]
+          },
+          {
+            "type": "wood_puppet",
+            "position": [
+              1480,
+              620
+            ]
+          },
+          {
+            "type": "wood_puppet",
+            "position": [
+              1760,
+              620
+            ]
+          },
+          {
+            "type": "lantern_moth",
+            "position": [
+              1660,
+              500
+            ]
+          }
+        ]
+      ]
+    },
+    {
+      "id": "encounter_b",
+      "trigger_x": 2200,
+      "bounds": [
+        2080,
+        3150
+      ],
+      "lock_gates": true,
+      "requires_encounters": [
+        "encounter_a"
+      ],
+      "waves": [
+        [
+          {
+            "type": "wood_puppet",
+            "position": [
+              2460,
+              620
+            ]
+          },
+          {
+            "type": "wood_puppet",
+            "position": [
+              2710,
+              620
+            ]
+          },
+          {
+            "type": "lantern_moth",
+            "position": [
+              2890,
+              500
+            ]
+          }
+        ],
+        [
+          {
+            "type": "wood_puppet",
+            "position": [
+              2820,
+              620
+            ]
+          },
+          {
+            "type": "lantern_moth",
+            "position": [
+              2980,
+              500
+            ]
+          }
+        ]
+      ]
+    }
+  ],
+  "checkpoint": {
+    "id": "pre_boss_lamp",
+    "position": [
+      3280,
+      620
+    ],
+    "requires_encounters": [
+      "tutorial",
+      "encounter_a",
+      "encounter_b"
+    ],
+    "interact_key": "E",
+    "full_heal": true,
+    "unlock_safe_menu": true,
+    "claim_reward": "bamboo_charm_reward",
+    "requires_explicit_interact": true
+  },
+  "boss": {
+    "encounter_id": "boss_01",
+    "type": "bamboo_guardian",
+    "trigger_x": 3550,
+    "bounds": [
+      3480,
+      4760
+    ],
+    "camera_mode": "fixed_arena_center",
+    "requires_checkpoint": "pre_boss_lamp",
+    "spawn": [
+      4400,
+      620
+    ],
+    "player_entry_min_x": 3520,
+    "lock_gates": true
+  },
+  "exit": {
+    "position": [
+      4990,
+      620
+    ],
+    "requires_boss_defeated": true,
+    "next_level_id": "level_02",
+    "disabled_next_message": "第一关完成，后续旅程尚未开放。"
+  },
+  "restored_shrine": {
+    "position": [
+      4820,
+      620
+    ],
+    "asset": "assets/environment/lantern_shrine.png"
+  },
+  "tutorials": [
+    {
+      "id": "move",
+      "at_x": 160,
+      "text": "A/D 移动，K 跳跃，空中再按 K 二段跳。"
+    },
+    {
+      "id": "attack",
+      "at_x": 420,
+      "text": "连续按 J，尝试三段普攻。"
+    },
+    {
+      "id": "dash",
+      "at_x": 850,
+      "text": "U：踏灯击。注意冷却，突进不会让你无敌。"
+    },
+    {
+      "id": "lamp_mark",
+      "event": "learn_lamp_mark",
+      "text": "第三击留下灯印，再用技能引爆！"
+    },
+    {
+      "id": "safe_lamp",
+      "at_x": 3180,
+      "text": "按 E 休整保存，再按 C 学习技能或强化装备。"
+    },
+    {
+      "id": "boss",
+      "at_x": 3500,
+      "text": "观察竹杖的预警，跳跃或拉开距离，等恢复时反击。"
+    }
+  ],
+  "expected_rewards_before_boss": {
+    "wood_puppets": 7,
+    "lantern_moths": 3,
+    "xp": 138,
+    "sand": 23,
+    "level": 3,
+    "current_level_xp": 8
+  },
+  "clear_reward_id": "level_01_first_clear"
+}

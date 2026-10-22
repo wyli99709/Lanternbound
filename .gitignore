@@ -1,0 +1,5 @@
+﻿.godot/
+assets/
+validation/
+build/
+*.tmp

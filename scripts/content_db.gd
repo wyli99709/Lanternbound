@@ -1,0 +1,64 @@
+extends Node
+
+var combat: Dictionary
+var growth: Dictionary
+var equipment: Dictionary
+var level: Dictionary
+var registry: Dictionary
+var art: Dictionary
+var enemies: Dictionary = {}
+var items: Dictionary = {}
+var textures: Dictionary = {}
+
+func _ready() -> void:
+	combat = read_json("combat")
+	growth = read_json("progression")
+	equipment = read_json("equipment")
+	level = read_json("level_01")
+	registry = read_json("level_registry")
+	art = JSON.parse_string(FileAccess.get_file_as_string("res://assets/asset_manifest.json"))
+	for e in read_json("enemies").enemies:
+		enemies[e.id] = e
+	for item in equipment.items:
+		items[item.id] = item
+	var keys = {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "jump":[KEY_K], "attack":[KEY_J], "dash":[KEY_U], "lantern_wheel":[KEY_I], "interact":[KEY_E], "character_panel":[KEY_C], "pause":[KEY_ESCAPE]}
+	for action in keys:
+		if not InputMap.has_action(action):
+			InputMap.add_action(action)
+		InputMap.action_erase_events(action)
+		for key in keys[action]:
+			var event = InputEventKey.new()
+			event.physical_keycode = key
+			InputMap.action_add_event(action, event)
+
+func read_json(id: String) -> Dictionary:
+	var value = JSON.parse_string(FileAccess.get_file_as_string("res://data/" + id + ".json"))
+	assert(value is Dictionary, "Invalid content: " + id)
+	return value
+
+func texture(path: String) -> Texture2D:
+	if not path.begins_with("res://"):
+		path = "res://" + path
+	if not textures.has(path):
+		textures[path] = load(path)
+	return textures[path]
+
+func pose(group: String, frame: String) -> Texture2D:
+	return texture(art.actors[group].frames[frame].path)
+
+func level_entry(id: String) -> Dictionary:
+	for entry in registry.levels:
+		if entry.id == id:
+			return entry
+	return {}
+
+func level_unlocked(id: String, profile: Dictionary) -> bool:
+	var entry = level_entry(id)
+	if entry.is_empty():
+		return false
+	var required = entry.get("unlock_after", "")
+	return required.is_empty() or required in profile.get("cleared_levels", [])
+
+func level_enterable(id: String, profile: Dictionary) -> bool:
+	var entry = level_entry(id)
+	return level_unlocked(id,profile) and entry.get("enabled",false) and entry.get("scene_path") is String and ResourceLoader.exists(entry.scene_path)

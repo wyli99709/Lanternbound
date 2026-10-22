@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "start_level_id": "level_01",
+  "levels": [
+    {
+      "id": "level_01",
+      "title": "青竹山径",
+      "enabled": true,
+      "unlock_after": "",
+      "chapter_number": 1,
+      "map_position": [260, 425],
+      "map_subtitle": "竹影山径 · 第一盏灵灯",
+      "data_path": "res://data/level_01.json",
+      "scene_path": "res://scenes/levels/level_01.tscn",
+      "next_level_id": "level_02"
+    },
+    {
+      "id": "level_02",
+      "title": "雾桥旧渡",
+      "enabled": false,
+      "unlock_after": "level_01",
+      "chapter_number": 2,
+      "map_position": [640, 340],
+      "map_subtitle": "暂定 · 内容筹备中",
+      "data_path": null,
+      "scene_path": null,
+      "next_level_id": "level_03"
+    },
+    {
+      "id": "level_03",
+      "title": "云顶归灯",
+      "enabled": false,
+      "unlock_after": "level_02",
+      "chapter_number": 3,
+      "map_position": [1020, 425],
+      "map_subtitle": "暂定 · 内容筹备中",
+      "data_path": null,
+      "scene_path": null,
+      "next_level_id": null
+    }
+  ]
+}

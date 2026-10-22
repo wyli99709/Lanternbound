@@ -1,0 +1,118 @@
+{
+  "schema_version": 1,
+  "enemies": [
+    {
+      "id": "wood_puppet",
+      "name": "竹木傀",
+      "scene_path": "res://scenes/actors/wood_puppet.tscn",
+      "art_group": "melee",
+      "hp": 44,
+      "move_speed": 80,
+      "damage": 8,
+      "attack_distance": 70,
+      "windup": 0.45,
+      "active": 0.12,
+      "recovery": 0.65,
+      "hitbox_size": [
+        80,
+        76
+      ],
+      "hitbox_offset": [
+        45,
+        -45
+      ],
+      "xp": 12,
+      "sand": 2,
+      "body_size": [
+        40,
+        84
+      ],
+      "body_center": [
+        0,
+        -42
+      ],
+      "body_mask": 1
+    },
+    {
+      "id": "lantern_moth",
+      "name": "灯蛾",
+      "scene_path": "res://scenes/actors/lantern_moth.tscn",
+      "art_group": "moth",
+      "hp": 32,
+      "move_speed": 65,
+      "desired_horizontal_distance": 230,
+      "hover_y_range": [
+        485,
+        515
+      ],
+      "hover_amplitude": 12,
+      "projectile_damage": 7,
+      "projectile_speed": 220,
+      "projectile_lifetime": 4,
+      "projectile_radius": 10,
+      "projectile_limit": 2,
+      "attack_interval": 2.2,
+      "windup": 0.5,
+      "xp": 18,
+      "sand": 3,
+      "hurtbox_radius": 24
+    },
+    {
+      "id": "bamboo_guardian",
+      "name": "竹甲守卫",
+      "scene_path": "res://scenes/actors/bamboo_guardian.tscn",
+      "art_group": "boss",
+      "is_boss": true,
+      "hp": 900,
+      "move_speed": 75,
+      "body_size": [
+        100,
+        190
+      ],
+      "body_center": [
+        0,
+        -95
+      ],
+      "entry_wait": 0.8,
+      "decision_wait": 0.55,
+      "sweep_choice_distance": 210,
+      "immune_to_normal_stagger": true,
+      "contact_damage": false,
+      "xp": 80,
+      "sand": 15,
+      "sweep": {
+        "windup": 0.65,
+        "active": 0.18,
+        "recovery": 0.95,
+        "damage": 18,
+        "hitbox_size": [
+          220,
+          100
+        ],
+        "hitbox_offset": [
+          110,
+          -70
+        ],
+        "lock_direction_during_windup": true
+      },
+      "charge": {
+        "windup": 0.9,
+        "active": 0.65,
+        "recovery": 1.15,
+        "damage": 24,
+        "speed": 460,
+        "max_distance": 300,
+        "hitbox_size": [
+          150,
+          110
+        ],
+        "hitbox_offset": [
+          0,
+          -60
+        ],
+        "lock_direction_during_windup": true,
+        "stop_at_wall": true
+      }
+    }
+  ]
+}

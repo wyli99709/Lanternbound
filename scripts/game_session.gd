@@ -1,0 +1,211 @@
+extends Node
+
+signal changed
+var profile: Dictionary = {}
+var checkpoint: Dictionary = {}
+var committed: Dictionary = {}
+var save_error = ""
+var save_path = "user://journey.json"
+var recovered_backup = false
+
+func _ready() -> void:
+	if "--feedback-test" in OS.get_cmdline_user_args():
+		save_path = "user://feedback_verification.json"
+	elif "--test-drive" in OS.get_cmdline_user_args() or "--rules" in OS.get_cmdline_user_args() or "--ui-smoke" in OS.get_cmdline_user_args() or "--anim-preview" in OS.get_cmdline_user_args():
+		save_path = "user://verification.json"
+	load_game()
+
+func initial_profile() -> Dictionary:
+	return {"level":1, "xp":0, "materials":{"spirit_sand":0}, "learned_skills":["dash"], "owned_equipment":DB.equipment.initial_owned.duplicate(), "equipped":DB.equipment.initial_equipped.duplicate(), "enhancement_levels":{"weapon":0,"charm":0}, "cleared_levels":[], "first_clear_claims":[]}
+
+func stats() -> Dictionary:
+	var hp = int(DB.growth.base_hp + (profile.level - 1) * DB.growth.hp_per_level)
+	var attack = int(DB.growth.base_attack + (profile.level - 1) * DB.growth.attack_per_level)
+	for id in profile.equipped.values():
+		hp += int(DB.items[id].max_hp)
+		attack += int(DB.items[id].attack)
+	hp += int(profile.enhancement_levels.charm * DB.growth.enhancement.charm_hp_per_level)
+	attack += int(profile.enhancement_levels.weapon * DB.growth.enhancement.weapon_attack_per_level)
+	return {"hp":hp, "attack":attack}
+
+func new_game() -> bool:
+	recovered_backup = false
+	var old_profile = profile.duplicate(true)
+	var old_checkpoint = checkpoint.duplicate(true)
+	profile = initial_profile()
+	checkpoint = {}
+	if commit():
+		return true
+	profile = old_profile
+	checkpoint = old_checkpoint
+	return false
+
+func begin_run() -> bool:
+	rollback()
+	checkpoint = {"level_id":"level_01", "checkpoint_id":"start", "spawn":[160,620], "cleared_encounter_ids":[], "encounter_reward_claims":[], "boss_defeated":false}
+	return commit()
+
+func reward(xp: int, sand: int) -> int:
+	var old_hp = stats().hp
+	profile.xp += xp
+	profile.materials.spirit_sand += sand
+	while profile.level < DB.growth.max_level and profile.xp >= DB.growth.xp_to_next_level[str(int(profile.level))]:
+		profile.xp -= int(DB.growth.xp_to_next_level[str(int(profile.level))])
+		profile.level += 1
+	if profile.level >= 2 and not "lamp_mark" in profile.learned_skills:
+		profile.learned_skills.append("lamp_mark")
+	changed.emit()
+	return stats().hp - old_hp
+
+func claim_shrine(cleared: Array) -> bool:
+	if not "encounter_b" in cleared:
+		return false
+	var backup_p = profile.duplicate(true)
+	var backup_c = checkpoint.duplicate(true)
+	var claims: Array = checkpoint.get("encounter_reward_claims", []).duplicate()
+	if not "bamboo_charm_reward" in claims:
+		if "bamboo_charm" in profile.owned_equipment:
+			profile.materials.spirit_sand += 5
+		else:
+			profile.owned_equipment.append("bamboo_charm")
+		claims.append("bamboo_charm_reward")
+	checkpoint = {"level_id":"level_01", "checkpoint_id":"pre_boss_lamp", "spawn":[3280,620], "cleared_encounter_ids":cleared.duplicate(), "encounter_reward_claims":claims, "boss_defeated":false}
+	if commit():
+		return true
+	profile = backup_p
+	checkpoint = backup_c
+	return false
+
+func complete_level() -> bool:
+	if checkpoint.get("boss_defeated", false):
+		return true
+	var backup_p = profile.duplicate(true)
+	var backup_c = checkpoint.duplicate(true)
+	reward(int(DB.enemies.bamboo_guardian.xp), int(DB.enemies.bamboo_guardian.sand))
+	if not "level_01_first_clear" in profile.first_clear_claims:
+		profile.first_clear_claims.append("level_01_first_clear")
+		if not "bamboo_staff" in profile.owned_equipment:
+			profile.owned_equipment.append("bamboo_staff")
+	if not "level_01" in profile.cleared_levels:
+		profile.cleared_levels.append("level_01")
+	checkpoint.boss_defeated = true
+	checkpoint.spawn = [4820,620]
+	if commit():
+		return true
+	profile = backup_p
+	checkpoint = backup_c
+	return false
+
+func learn_wheel(safe: bool) -> bool:
+	if not safe or profile.level < 3 or "lantern_wheel" in profile.learned_skills:
+		return false
+	profile.learned_skills.append("lantern_wheel")
+	if commit():
+		return true
+	profile.learned_skills.erase("lantern_wheel")
+	return false
+
+func enhance(slot: String, safe: bool) -> bool:
+	if not safe or not profile.enhancement_levels.has(slot):
+		return false
+	var rank = int(profile.enhancement_levels[slot])
+	if rank >= DB.growth.enhancement.max_level:
+		return false
+	var cost = int(DB.growth.enhancement.cost_by_next_level[str(rank + 1)])
+	if profile.materials.spirit_sand < cost:
+		return false
+	profile.materials.spirit_sand -= cost
+	profile.enhancement_levels[slot] += 1
+	if commit():
+		return true
+	profile.materials.spirit_sand += cost
+	profile.enhancement_levels[slot] -= 1
+	return false
+
+func equip(id: String, safe: bool) -> bool:
+	if not safe or not id in profile.owned_equipment:
+		return false
+	var slot = DB.items[id].slot
+	var previous = profile.equipped[slot]
+	profile.equipped[slot] = id
+	if commit():
+		return true
+	profile.equipped[slot] = previous
+	return false
+
+func valid_save(value: Variant) -> bool:
+	if not value is Dictionary or value.get("schema_version") != 1:
+		return false
+	var p = value.get("profile", {})
+	if not p is Dictionary or not value.get("checkpoint") is Dictionary:
+		return false
+	for key in initial_profile():
+		if not p.has(key):
+			return false
+	if not p.level is float and not p.level is int:
+		return false
+	if p.level < 1 or p.level > 6 or p.xp < 0 or p.materials.get("spirit_sand", -1) < 0:
+		return false
+	for slot in ["weapon", "charm"]:
+		if not DB.items.has(p.equipped.get(slot,"")) or DB.items[p.equipped[slot]].slot != slot:
+			return false
+		if p.enhancement_levels.get(slot,-1) < 0 or p.enhancement_levels[slot] > 3:
+			return false
+	return true
+
+func load_game() -> bool:
+	for path in [save_path, save_path + ".bak"]:
+		if FileAccess.file_exists(path):
+			var parser = JSON.new()
+			if parser.parse(FileAccess.get_file_as_string(path)) != OK:
+				continue
+			var value = parser.data
+			if valid_save(value):
+				profile = value.profile.duplicate(true)
+				profile.level = int(profile.level)
+				profile.xp = int(profile.xp)
+				profile.materials.spirit_sand = int(profile.materials.spirit_sand)
+				for slot in profile.enhancement_levels:
+					profile.enhancement_levels[slot] = int(profile.enhancement_levels[slot])
+				checkpoint = value.checkpoint.duplicate(true)
+				committed = {"schema_version":1,"profile":profile.duplicate(true),"checkpoint":checkpoint.duplicate(true)}
+				recovered_backup = path.ends_with(".bak")
+				return true
+	profile = initial_profile()
+	checkpoint = {}
+	committed = {"schema_version":1, "profile":profile.duplicate(true), "checkpoint":{}}
+	return false
+
+func rollback() -> void:
+	profile = committed.profile.duplicate(true)
+	checkpoint = committed.checkpoint.duplicate(true)
+	changed.emit()
+
+func commit() -> bool:
+	var value = {"schema_version":1, "profile":profile.duplicate(true), "checkpoint":checkpoint.duplicate(true)}
+	var temp = save_path + ".tmp"
+	var file = FileAccess.open(temp, FileAccess.WRITE)
+	if file == null:
+		save_error = "无法写入存档，原存档已保留。"
+		return false
+	file.store_string(JSON.stringify(value, "\t"))
+	file.flush()
+	var write_error = file.get_error()
+	file.close()
+	if write_error != OK or not valid_save(JSON.parse_string(FileAccess.get_file_as_string(temp))):
+		save_error = "存档校验失败，原存档已保留。"
+		return false
+	var absolute = ProjectSettings.globalize_path(save_path)
+	if FileAccess.file_exists(save_path):
+		var parser = JSON.new()
+		if parser.parse(FileAccess.get_file_as_string(save_path)) == OK and valid_save(parser.data):
+			if DirAccess.copy_absolute(absolute, absolute + ".bak") != OK:
+				save_error = "无法备份存档，未覆盖原存档。"
+				return false
+	if DirAccess.rename_absolute(ProjectSettings.globalize_path(temp), absolute) != OK:
+		save_error = "无法提交存档，原存档已保留。"
+		return false
+	committed = value.duplicate(true)
+	save_error = ""
+	changed.emit()
+	return true
