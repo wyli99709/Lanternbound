@@ -102,6 +102,12 @@ func run() -> void:
 		death_frames.append(await shot(520))
 	await save_strip(death_frames,"puppet_death",5,1)
 
+	# 地面灵砂拾取物：留在死亡位置，玩家未靠近时不会计入数量。
+	level.spawn_sand_pickup(Vector2(620,620),3)
+	await get_tree().create_timer(0.25).timeout
+	var sand_shot: Image = await shot(620)
+	sand_shot.save_png(out_dir+"sand_pickup.png")
+
 	print("ANIM PREVIEW done")
 	game.discard_level()
 	get_tree().quit(0)

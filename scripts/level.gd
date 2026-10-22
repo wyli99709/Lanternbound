@@ -4,6 +4,7 @@ const Player = preload("res://scripts/player.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const GateFX = preload("res://scripts/gate_fx.gd")
+const SandPickup = preload("res://scripts/sand_pickup.gd")
 signal died
 signal finished
 signal notice(text: String)
@@ -17,6 +18,7 @@ var bounds = Vector2(0,5120)
 var active: Dictionary = {}
 var wave = 0
 var living: Array = []
+var pickups: Array = []
 var boss
 var boss_done = false
 var checkpoint_active = false
@@ -227,12 +229,27 @@ func enemy_defeated(enemy) -> void:
 		commit_victory.call_deferred()
 		return
 	var old_level = Session.profile.level
-	player.hp = mini(player.hp+Session.reward(int(enemy.config.xp),int(enemy.config.sand)),Session.stats().hp)
+	# 经验仍然即时结算；灵砂以地面掉落物形式存在，接触后才计入数量。
+	var xp_gain = int(enemy.config.xp)
+	var sand_gain = int(enemy.config.sand)
+	player.hp = mini(player.hp+Session.reward(xp_gain,0),Session.stats().hp)
+	spawn_sand_pickup(enemy.global_position,sand_gain)
 	drop_effect(enemy.global_position)
 	if Session.profile.level>old_level:
 		message("升至 %d 级！%s" % [Session.profile.level,"第三击留下灯印，再用技能引爆。" if Session.profile.level==2 else "回灯轮已可学习，前往灯台按 C 修习。"])
 	if living.is_empty():
 		advance_wave.call_deferred()
+
+func spawn_sand_pickup(pos: Vector2, amount: int) -> void:
+	if amount<=0:
+		return
+	var pickup = SandPickup.new()
+	pickup.arena = self
+	pickup.player = player
+	pickup.value = amount
+	pickup.position = Vector2(pos.x,float(DB.level.floor_y))
+	pickups.append(pickup)
+	add_child(pickup)
 
 func advance_wave() -> void:
 	clear_shots()
@@ -323,7 +340,8 @@ func popup(pos: Vector2, text: String, color: Color) -> void:
 	tween.chain().tween_callback(label.queue_free)
 
 func drop_effect(pos: Vector2) -> void:
-	for icon in ["experience","spirit_sand"]:
+	# 灵砂已经是地面拾取物，这里只保留经验图标的飞行动画。
+	for icon in ["experience"]:
 		var sprite = Sprite2D.new()
 		sprite.texture = DB.texture("assets/ui/"+icon+".png")
 		sprite.position = pos+Vector2(randf_range(-20,20),-65)

@@ -57,6 +57,13 @@ func reward(xp: int, sand: int) -> int:
 	changed.emit()
 	return stats().hp - old_hp
 
+## 地面灵砂拾取时调用：只增加材料，不重复触发经验/升级。
+func add_sand(amount: int) -> void:
+	if amount<=0:
+		return
+	profile.materials.spirit_sand += amount
+	changed.emit()
+
 func claim_shrine(cleared: Array) -> bool:
 	if not "encounter_c" in cleared:
 		return false
