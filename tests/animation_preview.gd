@@ -91,14 +91,16 @@ func run() -> void:
 		attack_frames.append(await shot(520))
 	await save_strip(attack_frames,"puppet_attack",2,2)
 
-	# 竹木傀死亡 6 帧：血条先扣到 0，再和倒地身体一起淡出。
+	# 竹木傀死亡 5 帧：血条先扣到 0，再和倒地身体一起淡出。
+	# 0.5 秒后节点会 queue_free，因此只截到 0.35 秒左右并做存活检查。
 	puppet.start_death(30,1,50)
 	var death_frames: Array[Image] = []
-	for i in 6:
-		puppet.update_death(0.08)
-		await get_tree().create_timer(0.08).timeout
+	for i in 5:
+		if is_instance_valid(puppet):
+			puppet.update_death(0.07)
+		await get_tree().create_timer(0.07).timeout
 		death_frames.append(await shot(520))
-	await save_strip(death_frames,"puppet_death",3,2)
+	await save_strip(death_frames,"puppet_death",5,1)
 
 	print("ANIM PREVIEW done")
 	game.discard_level()
