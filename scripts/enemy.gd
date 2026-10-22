@@ -229,14 +229,6 @@ func _draw() -> void:
 		var finish := 1.15 if facing>0 else PI+1.15
 		draw_arc(Vector2(24*facing,-52),62,start,finish,24,Color(1,0.86,0.52,0.75),5,true)
 		draw_arc(Vector2(24*facing,-52),52,start+0.12,finish-0.12,20,Color(1,0.95,0.78,0.45),2,true)
-	if phase=="windup":
-		var w = 80.0
-		if group=="boss":
-			w = 300 if move_name=="charge" else 220
-		var left = 0.0 if facing>0 else -w
-		draw_rect(Rect2(left,-12,w,12),Color(0.85,0.3,0.16,0.55+sin(clock*15)*0.1))
-		draw_line(Vector2(left,0),Vector2(left+w,0),Color("f6a04d"),3)
-		draw_circle(Vector2(0,y-14),6+sin(clock*15)*2,Color("f6a04d"))
 
 func draw_death_bar() -> void:
 	if death_bar_alpha<=0.0:
