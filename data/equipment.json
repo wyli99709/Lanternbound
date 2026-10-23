@@ -37,8 +37,8 @@
       "slot": "charm",
       "attack": 0,
       "max_hp": 18,
-      "icon": "assets/ui/charm.png",
-      "description": "清理山径后在安全灯台领取。"
+      "icon": "art/ui/items/bamboo_charm.png",
+      "description": "青竹山径 C 区清空后落地，脚触碰拾取；重复获得转为 5 灵砂。"
     },
     {
       "id": "bamboo_staff",
@@ -47,21 +47,15 @@
       "attack": 4,
       "max_hp": 0,
       "icon": "assets/ui/staff.png",
-      "description": "竹甲守卫恢复清醒后的谢礼。"
+      "description": "后续灯市上架的守卫武器。"
     }
   ],
   "rewards": {
-    "bamboo_charm_reward": {
+    "bamboo_charm_drop": {
       "item": "bamboo_charm",
-      "trigger": "checkpoint_after_encounter_b",
-      "once_per_run": true,
+      "trigger": "encounter_c_cleared_visible_drop",
+      "once_per_run": false,
       "duplicate_conversion_sand": 5
-    },
-    "level_01_first_clear": {
-      "item": "bamboo_staff",
-      "trigger": "boss_defeated_and_level_committed",
-      "once_per_profile": true,
-      "repeat_equipment_reward": false
     }
   }
 }

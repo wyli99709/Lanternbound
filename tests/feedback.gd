@@ -149,6 +149,11 @@ func run() -> void:
 	game.open_skills()
 	await snapshot("skills_in_run")
 	game.close_overlay()
+	Session.profile.cleared_levels.append("level_01")
+	game.show_codex()
+	await snapshot("codex")
+	game.close_overlay()
+	Session.profile.cleared_levels.erase("level_01")
 	game.show_pause()
 	var before_pos = player.position
 	var cooldown = player.cooldowns.dash

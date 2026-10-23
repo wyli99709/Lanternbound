@@ -196,18 +196,7 @@
     "position": [
       4520,
       620
-    ],
-    "requires_encounters": [
-      "tutorial",
-      "encounter_a",
-      "encounter_b",
-      "encounter_c"
-    ],
-    "interact_key": "E",
-    "full_heal": true,
-    "unlock_safe_menu": true,
-    "claim_reward": "bamboo_charm_reward",
-    "requires_explicit_interact": true
+    ]
   },
   "boss": {
     "encounter_id": "boss_01",

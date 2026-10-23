@@ -204,16 +204,77 @@ func show_menu() -> void:
 	box(ui,Rect2(24,610,1232,88),Color(0.045,0.13,0.12,0.96))
 	button(ui,"新的旅程",Vector2(44,631),Vector2(170,45),confirm_new)
 	button(ui,"营地整备",Vector2(231,631),Vector2(170,45),show_camp)
-	button(ui,"灯市 · 筹备中",Vector2(418,631),Vector2(170,45),show_shop_placeholder)
+	button(ui,"灯市" if Session.shop_unlocked() else "灯市 · 未开启",Vector2(418,631),Vector2(170,45),show_shop)
+	button(ui,"三灯图鉴 %d/3" % Session.lamp_count(),Vector2(605,631),Vector2(170,45),show_codex)
 	button(ui,"离开",Vector2(1080,631),Vector2(150,45),func():get_tree().quit())
-	text(ui,"K 二段跳 · J 普攻 · U / I 灵技",Vector2(652,641),18,Color("a9c4ad"))
+	text(ui,"B 背包 · V 技能 · Esc 暂停",Vector2(800,641),15,Color("a9c4ad"))
 	map_buttons.level_01.grab_focus()
 	if Session.recovered_backup:
 		text(ui,"已从上一份有效存档恢复。",Vector2(50,565),18)
 
-func show_shop_placeholder() -> void:
-	open_overlay("灯市","后续关卡开放后，这里会提供装备与消耗品。")
-	button(overlay,"返回地图",Vector2(350,410),Vector2(560,52),show_menu)
+func show_shop() -> void:
+	if not Session.shop_unlocked():
+		open_overlay("灯市","击败青竹山径的竹甲守卫，点亮第一盏灯后，灯市才会开门。")
+		button(overlay,"返回地图",Vector2(350,410),Vector2(560,52),show_menu)
+		return
+	open_overlay("灯市","灵砂 %d    第一档货架筹备中" % Session.profile.materials.spirit_sand)
+	box(overlay,Rect2(350,330,580,130),Color(0.04,0.12,0.10,0.9))
+	text(overlay,"武器 · 护符 · 消耗品",Vector2(385,350),20,Color("dfc78c"))
+	text(overlay,"后续装备上架后，这里会显示价格和购买按钮。",Vector2(385,390),17,Color("a9c4ad"))
+	button(overlay,"返回地图",Vector2(350,500),Vector2(560,52),show_menu)
+
+func show_codex() -> void:
+	open_overlay("","")
+	for child in overlay.get_children():
+		child.queue_free()
+	var shade = ColorRect.new()
+	shade.color = Color(0.02,0.08,0.065,0.72)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(shade)
+	box(overlay,Rect2(70,50,1140,620),Color(0.035,0.11,0.09,0.97))
+	text(overlay,"三灯图鉴",Vector2(110,78),34)
+	text(overlay,"%d / 3    集齐三盏灯，山海归途" % Session.lamp_count(),Vector2(850,88),18,Color("dfc78c"))
+	var lamps := [
+		["level_01","青竹灯","青竹山径","竹影守山，灯芯初醒","art/ui/lamps/lamp_01_bamboo.png",Color("8fda96")],
+		["level_02","雾桥灯","雾桥旧渡","雾渡旧桥，灯照归人","art/ui/lamps/lamp_02_mist.png",Color("89c9e6")],
+		["level_03","云顶灯","云顶归灯","云开见顶，万灯归乡","art/ui/lamps/lamp_03_cloud.png",Color("e2ad6b")]
+	]
+	var index = 0
+	for lamp in lamps:
+		var lit: bool = Session.has_lamp(lamp[0])
+		var x = 110+index*350
+		var card = Panel.new()
+		card.position = Vector2(x,155)
+		card.size = Vector2(320,390)
+		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var card_style = style(Color(0.055,0.16,0.13,0.95),lamp[5].darkened(0.25))
+		card_style.set_corner_radius_all(10)
+		card.add_theme_stylebox_override("panel",card_style)
+		overlay.add_child(card)
+		var image = TextureRect.new()
+		image.texture = DB.texture(lamp[4])
+		image.position = Vector2(35,18)
+		image.size = Vector2(250,250)
+		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		image.modulate = Color.WHITE if lit else Color(0.25,0.32,0.28,0.9)
+		card.add_child(image)
+		var title = text(card,lamp[1],Vector2(0,278),27,Color("f4e6c8"))
+		title.size = Vector2(320,34)
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var place = text(card,lamp[2],Vector2(0,312),15,lamp[5] if lit else Color("7d9582"))
+		place.size = Vector2(320,22)
+		place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var status = text(card,"已点亮" if lit else "未点亮",Vector2(0,342),14,lamp[5] if lit else Color("6f8372"))
+		status.size = Vector2(320,20)
+		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		var desc = text(card,lamp[3],Vector2(18,370),13,Color("9bb19d"))
+		desc.size = Vector2(284,20)
+		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		index += 1
+	var footer = "三灯归位 · 归灯之旅完成" if Session.all_lamps_lit() else "第一关的灯已亮，后续两盏灯等待点亮"
+	text(overlay,footer,Vector2(110,575),20,Color("dfc78c"))
+	button(overlay,"合上图鉴  [Esc]",Vector2(470,600),Vector2(340,48),close_overlay).grab_focus()
 
 func select_map(id: String) -> bool:
 	if not DB.level_enterable(id,Session.profile):
@@ -598,12 +659,10 @@ func show_clear() -> void:
 	if mode=="clear":
 		return
 	mode = "clear"
-	open_overlay("第一盏灯，亮了","第一关完成 · 后续旅程尚未开放\n竹心短棍已收入装备，成长与收获已保存。")
-	button(overlay,"返回营地",Vector2(350,410),Vector2(260,56),show_camp).grab_focus()
-	button(overlay,"后续旅程",Vector2(650,410),Vector2(260,56),func():
-		if not DB.level_entry(DB.level.exit.next_level_id).get("enabled",false):
-			show_notice("山路尚待修整，后续旅程尚未开放。")
-			text(overlay,"山路尚待修整，后续旅程尚未开放。",Vector2(350,480),19,Color("f6a04d")))
+	open_overlay("第一盏灯，亮了","第一关完成 · 第一盏灯已收入三灯图鉴\n灯市已开启，后续旅程尚未开放。")
+	button(overlay,"三灯图鉴",Vector2(350,410),Vector2(260,56),show_codex).grab_focus()
+	button(overlay,"返回营地",Vector2(650,410),Vector2(260,56),show_camp)
+	text(overlay,"集齐三盏灯，即可完成归灯之旅。",Vector2(350,480),18,Color("a9c4ad"))
 
 func show_error(value: String) -> void:
 	open_overlay("灯火暂未记下",value)

@@ -5,6 +5,7 @@ const Enemy = preload("res://scripts/enemy.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const GateFX = preload("res://scripts/gate_fx.gd")
 const SandPickup = preload("res://scripts/sand_pickup.gd")
+const CharmPickup = preload("res://scripts/charm_pickup.gd")
 signal died
 signal finished
 signal notice(text: String)
@@ -20,6 +21,7 @@ var active: Dictionary = {}
 var wave = 0
 var living: Array = []
 var pickups: Array = []
+var last_enemy_position := Vector2.ZERO
 var boss
 var boss_done = false
 var boss_started = false
@@ -211,6 +213,7 @@ func begin_boss_fight() -> void:
 func enemy_defeated(enemy) -> void:
 	living.erase(enemy)
 	total_kills += 1
+	last_enemy_position = Vector2(enemy.global_position.x,float(DB.level.floor_y))
 	if enemy.group=="boss":
 		boss_moves = enemy.moves_seen.duplicate()
 		clear_shots()
@@ -225,7 +228,7 @@ func enemy_defeated(enemy) -> void:
 	spawn_sand_pickup(enemy.global_position,sand_gain)
 	drop_effect(enemy.global_position)
 	if Session.profile.level>old_level:
-		message("升至 %d 级！%s" % [Session.profile.level,"第三击留下灯印，再用技能引爆。" if Session.profile.level==2 else "回灯轮已可学习，前往灯台按 C 修习。"])
+		message("升至 %d 级！%s" % [Session.profile.level,"第三击留下灯印，再用技能引爆。" if Session.profile.level==2 else "回灯轮已可学习，打开技能面板修习。"])
 	if living.is_empty():
 		advance_wave.call_deferred()
 
@@ -236,6 +239,14 @@ func spawn_sand_pickup(pos: Vector2, amount: int) -> void:
 	pickup.arena = self
 	pickup.player = player
 	pickup.value = amount
+	pickup.position = Vector2(pos.x,float(DB.level.floor_y))
+	pickups.append(pickup)
+	add_child(pickup)
+
+func spawn_charm_pickup(pos: Vector2) -> void:
+	var pickup = CharmPickup.new()
+	pickup.arena = self
+	pickup.player = player
 	pickup.position = Vector2(pos.x,float(DB.level.floor_y))
 	pickups.append(pickup)
 	add_child(pickup)
@@ -251,8 +262,8 @@ func advance_wave() -> void:
 		active = {}
 		clear_gates()
 		if finished_id=="encounter_c":
-			Session.grant_bamboo_charm()
-			message("山门已开 · 灯台已亮，前方竹甲守卫即将出现。")
+			spawn_charm_pickup(last_enemy_position)
+			message("山门已开 · 青竹护符落在地上，脚触碰拾取。")
 		else:
 			message("山门已开 · 左右均可通行")
 

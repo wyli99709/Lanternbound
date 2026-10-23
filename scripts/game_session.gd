@@ -94,23 +94,12 @@ func add_sand(amount: int) -> void:
 	profile.materials.spirit_sand += amount
 	commit()
 
-## C 区清空后自动给予青竹护符；已拥有则不重复转换，避免反复刷关。
-func grant_bamboo_charm() -> bool:
-	if "bamboo_charm" in profile.owned_equipment:
-		return true
-	profile.owned_equipment.append("bamboo_charm")
-	return commit()
-
 func complete_level() -> bool:
 	if checkpoint.get("boss_defeated", false):
 		return true
 	var backup_p = profile.duplicate(true)
 	var backup_c = checkpoint.duplicate(true)
-	reward(int(DB.enemies.bamboo_guardian.xp), int(DB.enemies.bamboo_guardian.sand))
-	if not "level_01_first_clear" in profile.first_clear_claims:
-		profile.first_clear_claims.append("level_01_first_clear")
-		if not "bamboo_staff" in profile.owned_equipment:
-			profile.owned_equipment.append("bamboo_staff")
+	# Boss 现在只点亮图鉴中的一盏灯，不再给经验、灵砂或装备。
 	if not "level_01" in profile.cleared_levels:
 		profile.cleared_levels.append("level_01")
 	checkpoint.boss_defeated = true
@@ -120,6 +109,41 @@ func complete_level() -> bool:
 	profile = backup_p
 	checkpoint = backup_c
 	return false
+
+func has_lamp(level_id: String) -> bool:
+	return level_id in profile.cleared_levels
+
+func lamp_count() -> int:
+	var count := 0
+	for level_id in ["level_01","level_02","level_03"]:
+		if level_id in profile.cleared_levels:
+			count += 1
+	return count
+
+func all_lamps_lit() -> bool:
+	return lamp_count()>=3
+
+func shop_unlocked() -> bool:
+	return has_lamp("level_01")
+
+## 灯市购买接口：目前没有上架装备，后续由 shop 数据接入。
+func purchase_equipment(_id: String) -> bool:
+	return false
+
+## C 区清空后拾取青竹护符；已有则转为 5 灵砂。
+func collect_bamboo_charm() -> Dictionary:
+	var backup = profile.duplicate(true)
+	if "bamboo_charm" in profile.owned_equipment:
+		profile.materials.spirit_sand += 5
+		if commit():
+			return {"duplicate":true,"sand":5}
+		profile = backup
+		return {"duplicate":false,"sand":0,"error":true}
+	profile.owned_equipment.append("bamboo_charm")
+	if commit():
+		return {"duplicate":false,"sand":0}
+	profile = backup
+	return {"duplicate":false,"sand":0,"error":true}
 
 func learn_wheel(_safe: bool = true) -> bool:
 	if profile.level < 3 or "lantern_wheel" in profile.learned_skills:

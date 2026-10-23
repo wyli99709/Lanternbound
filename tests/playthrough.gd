@@ -139,8 +139,13 @@ func _physics_process(delta: float) -> void:
 		check(Session.profile.level>=3,"normal clears unlock level 3 before Boss")
 		if not replay_run:
 			check(Session.profile.materials.spirit_sand>0,"death/retry keeps collected sand")
+		if not Session.profile.owned_equipment.has("bamboo_charm"):
+			for pickup in arena.pickups:
+				if str(pickup.get_script().resource_path).ends_with("charm_pickup.gd"):
+					pickup.collect()
+					break
 		check(Session.learn_wheel() or "lantern_wheel" in Session.profile.learned_skills,"learn wheel from skill panel")
-		check(Session.equip("bamboo_charm"),"equip guaranteed charm")
+		check(Session.equip("bamboo_charm"),"pick up and equip C-room charm")
 		# 途中可学习/升级技能；不能强化装备（强化只在营地）。沙不够时只学技能。
 		if not replay_run:
 			if Session.profile.materials.spirit_sand>=10:
@@ -206,14 +211,13 @@ func fight(arena, player) -> void:
 
 func final_checks() -> void:
 	await snapshot("clear")
-	check(Session.profile.first_clear_claims.count("level_01_first_clear")==1,"first-clear claim exists once")
-	check(Session.profile.owned_equipment.count("bamboo_staff")==1,"Boss weapon exists once")
-	if not replay_run:
-		check(Session.profile.level>=4,"Boss clear reaches at least level 4 with kept rewards")
+	check(Session.has_lamp("level_01") and Session.lamp_count()==1,"Boss lights exactly one lamp")
+	check(not Session.profile.owned_equipment.has("bamboo_staff"),"Boss no longer grants equipment")
+	check(not Session.all_lamps_lit(),"three-lamp goal not complete after the first level")
 	var saved = Session.profile.duplicate(true)
 	check(Session.complete_level() and Session.profile==saved,"re-enter completion does not grant again")
 	if replay_run:
-		check(Session.profile.first_clear_claims.size()==initial_claims,"full replay preserves first-clear claims")
+		check(Session.lamp_count()==1,"full replay does not duplicate the lamp")
 		check(Session.profile.level>=initial_level,"full replay grants regular progression")
 	check(seen.has("charge") and seen.has("sweep"),"both Boss attacks executed")
 	check(avoided.has("charge") and avoided.has("sweep"),"both Boss attacks avoided with ordinary movement and jump")

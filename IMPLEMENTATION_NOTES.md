@@ -1,10 +1,18 @@
 # 实施记录
 
+## 2026-10-23 三灯图鉴、灯市接口与青竹护符掉落
+
+- **Boss 奖励改造**：`Session.complete_level()` 不再发经验、灵砂或首通武器，只把 `level_01` 写入 `cleared_levels`；`has_lamp()/lamp_count()/all_lamps_lit()` 直接由已通关关卡派生三灯状态，`shop_unlocked()` 在点亮第一盏灯后返回真。
+- **三灯图鉴**：主菜单新增“三灯图鉴 n/3”，显示青竹灯、雾桥灯、云顶灯；亮灯用 `art/ui/lamps/lamp_01_bamboo.png`、`lamp_02_mist.png`、`lamp_03_cloud.png`，三盏全亮显示“三灯归位”。旧存档已通关第一关会自动点亮第一盏。
+- **灯市接口**：主菜单“灯市”在第一关通关前显示未开启；通关后打开空货架界面，只保留武器/护符/消耗品分类、灵砂显示与 `Session.purchase_equipment()` 空接口，后续装备直接接入。
+- **青竹护符**：新增专属图标 `art/ui/items/bamboo_charm.png`，C 区清空后在最后一只怪死亡位置生成 `charm_pickup.gd`；静态落地、脚底接触拾取，已有护符转 5 灵砂。`bamboo_charm` 仍为 +18 生命，旧灯坠 +8；敌人和 Boss 数值未改。
+- **验证**：定向规则 51/0、定向反馈 32/0、图鉴截图 `validation/feedback_v1/codex.png`；本轮没有跑整轮通关测试。
+
 ## 2026-10-23 取消检查点、底部快捷栏、技能升级
 
 - **取消归途/检查点**：`Session.begin_run()` 只建立内存起点，不再写检查点；`load_game()` 不再恢复检查点；删除灯台 E、`can_rest/rest/safe_menu/checkpoint_active`、Boss 重试和主菜单“继续归途”。死亡、暂停返回营地或关闭游戏都不会回退已获得的经验/灵砂/装备/技能；本关房间与 Boss 进度清空，从山径起点重开。
-- **即时保存**：`Session.reward()`、`add_sand()`、`equip()`、`learn_wheel()`、`upgrade_skill()`、`enhance()`、`grant_bamboo_charm()` 都在成功后提交 `journey.json`；存档只保留长期成长，不保留中途房间状态。
-- **灯台**：只保留场景视觉和一次“前方守卫即将出现”的提示；不回血、不存档、不打开面板、不作为 Boss 门条件。C 区清空后自动发放青竹护符，Boss 入口直接开放。
+- **即时保存**：`Session.reward()`、`add_sand()`、`equip()`、`learn_wheel()`、`upgrade_skill()`、`enhance()`、`collect_bamboo_charm()` 都在成功后提交 `journey.json`；存档只保留长期成长，不保留中途房间状态。
+- **灯台**：只保留场景视觉和一次“前方守卫即将出现”的提示；不回血、不存档、不打开面板、不作为 Boss 门条件。C 区清空后改为掉落青竹护符（见上方 2026-10-23 三灯图鉴记录），Boss 入口直接开放。
 - **底部快捷栏**：`main.gd` 的 `build_bottom_bar()` 在左下显示 J/K/U/I 四个技能槽，未学会的回灯轮变暗，冷却/未习得显示在槽内；右下是“背包 B”“技能 V”。B 打开行囊，可换装；**强化按钮只在营地出现**。V 打开技能面板，三级免费学习回灯轮，踏灯击/回灯轮可花灵砂升到 3 级（10/20 灵砂，每级 +12% 伤害、-0.4 秒冷却）。技能等级、冷却和伤害通过 `Session.skill_level()/skill_cooldown()/skill_damage_multiplier()` 统一计算。
 - **主菜单**：删除“继续归途/从归途出发”；地图首关显示“从山径出发”。新增“灯市 · 筹备中”占位入口，后续商店可直接接到该界面。
 - **Boss 前对话**：`level_01.json` 的 `boss.dialogue` 提供 8 句一人一句台词；`level.start_boss()` 先锁住 Boss 场、暂停战斗并发出 `dialogue_requested`，不生成 Boss；`main.show_dialogue()` 逐句显示说话人、文本和进度，点击/空格/Enter 推进，最后一句后 `begin_boss_fight()` 才生成守卫。重试会重新播放；证据 `validation/boss_dialogue.png`。

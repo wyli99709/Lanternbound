@@ -27,10 +27,11 @@ func run() -> void:
 	var pre = Session.profile.duplicate(true)
 	check(not Session.enhance("weapon",false) and Session.profile==pre,"unsafe enhancement unchanged")
 	check(not Session.enhance("invalid",true),"unknown slot rejected")
-	check(Session.grant_bamboo_charm(),"automatic C-room charm")
-	check(Session.profile.owned_equipment.has("bamboo_charm"),"guaranteed charm")
-	Session.grant_bamboo_charm()
-	check(Session.profile.owned_equipment.count("bamboo_charm")==1 and Session.profile.materials.spirit_sand==32,"charm reward cannot repeat")
+	var charm_first: Dictionary = Session.collect_bamboo_charm()
+	check(not charm_first.duplicate and Session.profile.owned_equipment.has("bamboo_charm"),"C-room charm collected")
+	var charm_duplicate: Dictionary = Session.collect_bamboo_charm()
+	check(charm_duplicate.duplicate and Session.profile.materials.spirit_sand==37,"duplicate charm converts to five sand")
+	Session.profile.materials.spirit_sand = 32
 	check(Session.learn_wheel(true) and not Session.learn_wheel(true),"wheel learn exactly once")
 	check(Session.enhance("weapon",true) and Session.enhance("weapon",true),"enhance successive costs")
 	check(Session.profile.materials.spirit_sand==10 and Session.stats().attack==20,"slot +2 costs 8+14")
@@ -47,23 +48,27 @@ func run() -> void:
 	Session.profile.learned_skills.clear()
 	Session.rollback()
 	check(Session.profile.materials.spirit_sand==snapshot_sand and "lantern_wheel" in Session.profile.learned_skills,"deep-copy rollback")
+	var before_clear_level = Session.profile.level
+	var before_clear_xp = Session.profile.xp
 	check(Session.complete_level(),"clear commits once")
+	check(Session.profile.level==before_clear_level and Session.profile.xp==before_clear_xp,"Boss grants no XP")
+	check(Session.has_lamp("level_01") and Session.lamp_count()==1 and Session.shop_unlocked(),"Boss lights first lamp and opens shop")
+	check(not Session.profile.owned_equipment.has("bamboo_staff"),"Boss no longer drops equipment")
 	var clear = Session.profile.duplicate(true)
 	check(Session.complete_level() and Session.profile==clear,"clear idempotent")
-	check(Session.profile.owned_equipment.count("bamboo_staff")==1,"single Boss weapon")
 	Session.begin_run()
 	Session.reward(192,32)
-	Session.grant_bamboo_charm()
-	check(Session.profile.owned_equipment.count("bamboo_charm")==1,"replay keeps one charm")
+	Session.collect_bamboo_charm()
+	check(Session.profile.owned_equipment.count("bamboo_charm")==1 and Session.lamp_count()==1,"replay keeps one charm and one lamp")
 	Session.complete_level()
-	check(Session.profile.owned_equipment.count("bamboo_staff")==1 and Session.profile.first_clear_claims.size()==1,"replay first-clear idempotence")
+	check(Session.profile.owned_equipment.count("bamboo_staff")==0 and Session.profile.first_clear_claims.size()==0,"replay adds no equipment or first-clear claim")
 	Session.reward(10000,100)
 	check(Session.profile.level==6,"xp overflow caps at six")
 	Session.profile.materials.spirit_sand=100
 	Session.enhance("weapon",true)
 	var sand = Session.profile.materials.spirit_sand
 	check(not Session.enhance("weapon",true) and Session.profile.materials.spirit_sand==sand,"max enhancement no charge")
-	check(Session.equip("bamboo_staff",true) and Session.profile.enhancement_levels.weapon==3,"enhancement belongs to slot")
+	check(Session.profile.enhancement_levels.weapon==3 and not Session.profile.owned_equipment.has("bamboo_staff"),"enhancement slot remains independent of shop equipment")
 	for entry in DB.registry.levels:
 		check(not entry.enabled or ResourceLoader.exists(entry.scene_path),"registry "+entry.id)
 	# Actual Area2D hurtbox query and real damage path, isolated from the playthrough.
