@@ -30,6 +30,7 @@ var boss_dialogue_pending = false
 var victory_finished = false
 var cutscene_active = false
 var victory_root: Node2D
+var victory_tween: Tween
 var victory_boss_position := Vector2.ZERO
 var shake = 0.0
 var shake_enabled = true
@@ -303,6 +304,7 @@ func begin_victory_cutscene() -> void:
 	var ground := Vector2(victory_boss_position.x,float(DB.level.floor_y)-24)
 	var target := codex.position+Vector2(-128,42)*0.88
 	var tween := create_tween()
+	victory_tween = tween
 	tween.tween_property(lamp,"position",ground,0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	tween.tween_property(lamp,"scale",Vector2.ONE*0.36,0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	tween.tween_interval(0.12)
@@ -314,6 +316,14 @@ func begin_victory_cutscene() -> void:
 	tween.tween_callback(func(): _light_victory_slot(lamp,codex,target))
 	tween.tween_interval(0.85)
 	tween.tween_callback(finish_victory_cutscene)
+
+func skip_victory_cutscene() -> void:
+	if not cutscene_active:
+		return
+	if victory_tween:
+		victory_tween.kill()
+		victory_tween = null
+	finish_victory_cutscene()
 
 func _light_victory_slot(lamp: Sprite2D, _codex: Sprite2D, target: Vector2) -> void:
 	lamp.position = target
@@ -332,6 +342,7 @@ func _light_victory_slot(lamp: Sprite2D, _codex: Sprite2D, target: Vector2) -> v
 
 func finish_victory_cutscene() -> void:
 	cutscene_active = false
+	victory_tween = null
 	if not Session.complete_level():
 		pending_victory = true
 		player.set_physics_process(true)

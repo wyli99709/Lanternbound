@@ -587,10 +587,17 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if is_instance_valid(level) and level.cutscene_active:
+		if event.is_action_pressed("victory_exit") and not event.is_echo():
+			level.skip_victory_cutscene()
+			show_menu()
 		get_viewport().set_input_as_handled()
 		return
 	if event.is_action_pressed("victory_exit") and not event.is_echo():
 		if mode=="play" and is_instance_valid(level) and level.victory_finished:
+			show_menu()
+			get_viewport().set_input_as_handled()
+			return
+		if mode=="clear":
 			show_menu()
 			get_viewport().set_input_as_handled()
 			return
