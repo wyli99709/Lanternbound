@@ -51,7 +51,8 @@ func _physics_process(delta: float) -> void:
 	global_position = next
 	for target in hit.targets(self,global_position):
 		if wheel:
-			owner_actor.deal_hit(target,DB.combat.skills.lantern_wheel.damage_multiplier_per_pass,true,false,hit)
+			var wheel_damage = float(DB.combat.skills.lantern_wheel.damage_multiplier_per_pass)*Session.skill_damage_multiplier("lantern_wheel")
+			owner_actor.deal_hit(target,wheel_damage,true,false,hit)
 		else:
 			target.take_damage(int(owner_actor.config.projectile_damage),1 if direction.x>0 else -1)
 			queue_free()

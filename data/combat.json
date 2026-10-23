@@ -34,6 +34,12 @@
     "character_panel": [
       "C"
     ],
+    "bag": [
+      "B"
+    ],
+    "skills": [
+      "V"
+    ],
     "pause": [
       "Escape"
     ]

@@ -21,7 +21,6 @@ var living: Array = []
 var pickups: Array = []
 var boss
 var boss_done = false
-var checkpoint_active = false
 var shake = 0.0
 var shake_enabled = true
 var elapsed = 0.0
@@ -36,10 +35,8 @@ var restored_shrine_x := 4820.0
 var boss_left := 3480.0
 var boss_right := 4760.0
 var boss_camera_x := 4120.0
-var boss_door_x := 3440.0
 var exit_x := 4990.0
-var boss_door: Node2D
-var door_notice_time := 0.0
+var lamp_notice_shown := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -49,7 +46,6 @@ func _ready() -> void:
 	boss_left = float(DB.level.boss.bounds[0])
 	boss_right = float(DB.level.boss.bounds[1])
 	boss_camera_x = (boss_left+boss_right)*0.5
-	boss_door_x = boss_left-40.0
 	exit_x = float(DB.level.exit.position[0])
 	bounds = Vector2(0,world_width)
 
@@ -88,15 +84,12 @@ func _ready() -> void:
 	gates = Node2D.new()
 	add_child(gates)
 	cleared = Session.checkpoint.get("cleared_encounter_ids",[]).duplicate()
-	checkpoint_active = Session.checkpoint.get("checkpoint_id","")=="pre_boss_lamp"
 	boss_done = Session.checkpoint.get("boss_defeated",false)
 	player = Player.new()
 	player.arena = self
 	var spawn = Session.checkpoint.get("spawn",[160,620])
 	player.position = Vector2(spawn[0],spawn[1])
 	actors.add_child(player)
-	if not checkpoint_active and not boss_done:
-		create_boss_door()
 	camera = Camera2D.new()
 	camera.position = Vector2(640,360)
 	camera.position_smoothing_enabled = false
@@ -130,19 +123,12 @@ func _physics_process(delta: float) -> void:
 			if not encounter.id in cleared and player.position.x>=encounter.trigger_x and prerequisites(encounter.requires_encounters):
 				start_encounter(encounter)
 				break
-		if not prototype and not boss_done and checkpoint_active and player.position.x>=DB.level.boss.trigger_x and prerequisites(["encounter_c"]):
+		if not prototype and not boss_done and player.position.x>=DB.level.boss.trigger_x and prerequisites(["encounter_c"]):
 			start_boss()
-	if Input.is_action_just_pressed("interact") and can_rest():
-		rest()
-	# 未在灯台按 E 前，Boss 入口是一道可见的封印门，而不是无提示的隐形墙。
-	door_notice_time = maxf(0,door_notice_time-delta)
-	if not boss_done and not checkpoint_active:
-		var door_limit := boss_door_x-30.0
-		if player.position.x>door_limit:
-			player.position.x = door_limit
-			if door_notice_time<=0:
-				message("灯台尚未休整 · 按 E 保存后再挑战守卫。")
-				door_notice_time = 2.5
+	# 灯台只作为 Boss 前的场景提示，不存档、不回血、不打开面板。
+	if not lamp_notice_shown and "encounter_c" in cleared and player.position.x>safe_shrine_x-260.0:
+		lamp_notice_shown = true
+		message("灯台已亮 · 前方竹甲守卫即将出现。")
 	if boss_done and player.position.x>=exit_x:
 		finished.emit()
 	var camera_x = boss_camera_x if active.get("id","")=="boss_01" else clampf(player.position.x,640,world_width-640)
@@ -183,19 +169,6 @@ func clear_gates() -> void:
 		child.queue_free()
 	bounds = Vector2(0,world_width)
 
-func create_boss_door() -> void:
-	if is_instance_valid(boss_door):
-		return
-	boss_door = GateFX.new()
-	boss_door.sealed = true
-	boss_door.position = Vector2(boss_door_x,620)
-	add_child(boss_door)
-
-func remove_boss_door() -> void:
-	if is_instance_valid(boss_door):
-		boss_door.queue_free()
-	boss_door = null
-
 func spawn_enemy(kind: String, pos: Vector2, override_hp: int=0):
 	var enemy = load(DB.enemies[kind].scene_path).instantiate()
 	enemy.enemy_type = kind
@@ -215,7 +188,6 @@ func start_boss() -> void:
 	active = {"id":"boss_01"}
 	lock_bounds(Vector2(boss_left,boss_right))
 	player.position.x = maxf(player.position.x,float(DB.level.boss.player_entry_min_x))
-	remove_boss_door()
 	boss = spawn_enemy(DB.level.boss.type,Vector2(DB.level.boss.spawn[0],DB.level.boss.spawn[1]))
 	message("竹甲守卫：灯台重地，来者止步！\n阿烁：别急，我是来修灯的！")
 
@@ -257,32 +229,19 @@ func advance_wave() -> void:
 	if wave<active.waves.size():
 		spawn_wave()
 	else:
-		cleared.append(active.id)
+		var finished_id: String = active.id
+		cleared.append(finished_id)
 		active = {}
 		clear_gates()
-		message("山门已开 · 左右均可通行" if not "encounter_c" in cleared else "灯台已安全：按 E 休整保存；按 C 修习、换装和强化。")
-
-func can_rest() -> bool:
-	return active.is_empty() and "encounter_c" in cleared and absf(player.position.x-safe_shrine_x)<160 and not boss_done
-
-func safe_menu() -> bool:
-	return can_rest() and checkpoint_active or boss_done
-
-func rest() -> bool:
-	if not can_rest():
-		return false
-	if Session.claim_shrine(cleared):
-		checkpoint_active = true
-		remove_boss_door()
-		player.hp = Session.stats().hp
-		message("灯火已记住归途 · 已回复并保存。C 打开修习与装备。")
-		return true
-	message(Session.save_error)
-	return false
+		if finished_id=="encounter_c":
+			Session.grant_bamboo_charm()
+			message("山门已开 · 灯台已亮，前方竹甲守卫即将出现。")
+		else:
+			message("山门已开 · 左右均可通行")
 
 func commit_victory() -> void:
 	if not Session.complete_level():
-		message(Session.save_error+" 按 E 重新提交。")
+		message(Session.save_error+" 存档失败，请检查写入权限。")
 		return
 	pending_victory = false
 	boss_done = true
@@ -353,5 +312,5 @@ func drop_effect(pos: Vector2) -> void:
 		tween.chain().tween_callback(sprite.queue_free)
 
 func _draw() -> void:
-	if checkpoint_active:
+	if "encounter_c" in cleared:
 		draw_circle(Vector2(safe_shrine_x,430),12+sin(elapsed*3)*3,Color(1,0.76,0.38,0.35))

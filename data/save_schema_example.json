@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "example_only": true,
-  "description": "Example: first checkpoint reached, no enhancements purchased, charm equipped, wheel learned; not an initial save to install.",
+  "description": "Example: long-term progression after collecting sand and learning the wheel; no mid-run checkpoint is restored. Not an initial save to install.",
   "profile": {
     "level": 3,
     "xp": 8,
@@ -13,6 +13,10 @@
       "lamp_mark",
       "lantern_wheel"
     ],
+    "skill_levels": {
+      "dash": 1,
+      "lantern_wheel": 1
+    },
     "owned_equipment": [
       "repair_staff",
       "old_lamp_charm",
@@ -29,21 +33,5 @@
     "cleared_levels": [],
     "first_clear_claims": []
   },
-  "checkpoint": {
-    "level_id": "level_01",
-    "checkpoint_id": "pre_boss_lamp",
-    "spawn": [
-      3280,
-      620
-    ],
-    "cleared_encounter_ids": [
-      "tutorial",
-      "encounter_a",
-      "encounter_b"
-    ],
-    "encounter_reward_claims": [
-      "bamboo_charm_reward"
-    ],
-    "boss_defeated": false
-  }
+  "checkpoint": {}
 }

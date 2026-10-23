@@ -18,6 +18,32 @@ func _ready() -> void:
 func initial_profile() -> Dictionary:
 	return {"level":1, "xp":0, "materials":{"spirit_sand":0}, "learned_skills":["dash"], "owned_equipment":DB.equipment.initial_owned.duplicate(), "equipped":DB.equipment.initial_equipped.duplicate(), "enhancement_levels":{"weapon":0,"charm":0}, "cleared_levels":[], "first_clear_claims":[]}
 
+func ensure_skill_levels() -> void:
+	if not profile.has("skill_levels") or not profile.skill_levels is Dictionary:
+		profile.skill_levels = {}
+	for skill in ["dash","lantern_wheel"]:
+		if not profile.skill_levels.has(skill):
+			profile.skill_levels[skill] = 1 if skill in profile.learned_skills else 0
+		profile.skill_levels[skill] = int(profile.skill_levels[skill])
+
+func skill_level(skill: String) -> int:
+	ensure_skill_levels()
+	return int(profile.skill_levels.get(skill,0))
+
+func skill_cooldown(skill: String) -> float:
+	var level = skill_level(skill)
+	var base = float(DB.combat.skills[skill].cooldown)
+	return maxf(1.0,base-float(maxi(0,level-1))*float(DB.growth.skill_upgrade.cooldown_reduction_per_level))
+
+func skill_damage_multiplier(skill: String) -> float:
+	return 1.0+float(maxi(0,skill_level(skill)-1))*float(DB.growth.skill_upgrade.damage_bonus_per_level)
+
+func skill_upgrade_cost(skill: String) -> int:
+	var level = skill_level(skill)
+	if level<=0 or level>=int(DB.growth.skill_upgrade.max_level):
+		return -1
+	return int(DB.growth.skill_upgrade.cost_by_next_level.get(str(level+1),-1))
+
 func stats() -> Dictionary:
 	var hp = int(DB.growth.base_hp + (profile.level - 1) * DB.growth.hp_per_level)
 	var attack = int(DB.growth.base_attack + (profile.level - 1) * DB.growth.attack_per_level)
@@ -33,6 +59,7 @@ func new_game() -> bool:
 	var old_profile = profile.duplicate(true)
 	var old_checkpoint = checkpoint.duplicate(true)
 	profile = initial_profile()
+	profile["skill_levels"] = {"dash":1,"lantern_wheel":0}
 	checkpoint = {}
 	if commit():
 		return true
@@ -41,9 +68,11 @@ func new_game() -> bool:
 	return false
 
 func begin_run() -> bool:
-	rollback()
-	checkpoint = {"level_id":"level_01", "checkpoint_id":"start", "spawn":[160,620], "cleared_encounter_ids":[], "encounter_reward_claims":[], "boss_defeated":false}
-	return commit()
+	# 每次进关都从山径起点开始；不写检查点，也不把本局进度变成“可继续归途”。
+	# 经验/灵砂/装备/技能在获得时已经即时提交，死亡或主动退出都不会丢失。
+	checkpoint = {"level_id":"level_01", "checkpoint_id":"run_start", "spawn":[160,620], "cleared_encounter_ids":[], "encounter_reward_claims":[], "boss_defeated":false}
+	changed.emit()
+	return true
 
 func reward(xp: int, sand: int) -> int:
 	var old_hp = stats().hp
@@ -54,7 +83,8 @@ func reward(xp: int, sand: int) -> int:
 		profile.level += 1
 	if profile.level >= 2 and not "lamp_mark" in profile.learned_skills:
 		profile.learned_skills.append("lamp_mark")
-	changed.emit()
+	ensure_skill_levels()
+	commit()
 	return stats().hp - old_hp
 
 ## 地面灵砂拾取时调用：只增加材料，不重复触发经验/升级。
@@ -62,26 +92,14 @@ func add_sand(amount: int) -> void:
 	if amount<=0:
 		return
 	profile.materials.spirit_sand += amount
-	changed.emit()
+	commit()
 
-func claim_shrine(cleared: Array) -> bool:
-	if not "encounter_c" in cleared:
-		return false
-	var backup_p = profile.duplicate(true)
-	var backup_c = checkpoint.duplicate(true)
-	var claims: Array = checkpoint.get("encounter_reward_claims", []).duplicate()
-	if not "bamboo_charm_reward" in claims:
-		if "bamboo_charm" in profile.owned_equipment:
-			profile.materials.spirit_sand += 5
-		else:
-			profile.owned_equipment.append("bamboo_charm")
-		claims.append("bamboo_charm_reward")
-	checkpoint = {"level_id":"level_01", "checkpoint_id":"pre_boss_lamp", "spawn":[4520,620], "cleared_encounter_ids":cleared.duplicate(), "encounter_reward_claims":claims, "boss_defeated":false}
-	if commit():
+## C 区清空后自动给予青竹护符；已拥有则不重复转换，避免反复刷关。
+func grant_bamboo_charm() -> bool:
+	if "bamboo_charm" in profile.owned_equipment:
 		return true
-	profile = backup_p
-	checkpoint = backup_c
-	return false
+	profile.owned_equipment.append("bamboo_charm")
+	return commit()
 
 func complete_level() -> bool:
 	if checkpoint.get("boss_defeated", false):
@@ -103,13 +121,30 @@ func complete_level() -> bool:
 	checkpoint = backup_c
 	return false
 
-func learn_wheel(safe: bool) -> bool:
-	if not safe or profile.level < 3 or "lantern_wheel" in profile.learned_skills:
+func learn_wheel(_safe: bool = true) -> bool:
+	if profile.level < 3 or "lantern_wheel" in profile.learned_skills:
 		return false
 	profile.learned_skills.append("lantern_wheel")
+	ensure_skill_levels()
+	profile.skill_levels["lantern_wheel"] = 1
+	return commit()
+
+func upgrade_skill(skill: String, _safe: bool = true) -> bool:
+	if not skill in profile.learned_skills:
+		return false
+	ensure_skill_levels()
+	var level = int(profile.skill_levels.get(skill,0))
+	if level<=0 or level>=int(DB.growth.skill_upgrade.max_level):
+		return false
+	var cost = int(DB.growth.skill_upgrade.cost_by_next_level.get(str(level+1),-1))
+	if cost<0 or profile.materials.spirit_sand<cost:
+		return false
+	profile.materials.spirit_sand -= cost
+	profile.skill_levels[skill] = level+1
 	if commit():
 		return true
-	profile.learned_skills.erase("lantern_wheel")
+	profile.materials.spirit_sand += cost
+	profile.skill_levels[skill] = level
 	return false
 
 func enhance(slot: String, safe: bool) -> bool:
@@ -129,8 +164,8 @@ func enhance(slot: String, safe: bool) -> bool:
 	profile.enhancement_levels[slot] -= 1
 	return false
 
-func equip(id: String, safe: bool) -> bool:
-	if not safe or not id in profile.owned_equipment:
+func equip(id: String, _safe: bool = true) -> bool:
+	if not id in profile.owned_equipment:
 		return false
 	var slot = DB.items[id].slot
 	var previous = profile.equipped[slot]
@@ -174,11 +209,14 @@ func load_game() -> bool:
 				profile.materials.spirit_sand = int(profile.materials.spirit_sand)
 				for slot in profile.enhancement_levels:
 					profile.enhancement_levels[slot] = int(profile.enhancement_levels[slot])
-				checkpoint = value.checkpoint.duplicate(true)
-				committed = {"schema_version":1,"profile":profile.duplicate(true),"checkpoint":checkpoint.duplicate(true)}
+				ensure_skill_levels()
+				# 不再从存档恢复检查点；每次进关都从山径起点开始。
+				checkpoint = {}
+				committed = {"schema_version":1,"profile":profile.duplicate(true),"checkpoint":{}}
 				recovered_backup = path.ends_with(".bak")
 				return true
 	profile = initial_profile()
+	ensure_skill_levels()
 	checkpoint = {}
 	committed = {"schema_version":1, "profile":profile.duplicate(true), "checkpoint":{}}
 	return false

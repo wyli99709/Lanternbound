@@ -143,6 +143,12 @@ func run() -> void:
 	check(player.position.x>1920,"cleared room allows walking further right")
 	await get_tree().create_timer(0.2).timeout
 	check(game.hp_bar.modulate==Color.WHITE and is_instance_valid(game.skill_bar) and is_instance_valid(game.portrait_level),"portrait HP skill recovery and EXP HUD all present")
+	game.open_bag()
+	await snapshot("bag_in_run")
+	game.close_overlay()
+	game.open_skills()
+	await snapshot("skills_in_run")
+	game.close_overlay()
 	game.show_pause()
 	var before_pos = player.position
 	var cooldown = player.cooldowns.dash

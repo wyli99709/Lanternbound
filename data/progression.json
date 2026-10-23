@@ -44,6 +44,15 @@
     "success_rate": 1,
     "belongs_to_slot": true
   },
+  "skill_upgrade": {
+    "max_level": 3,
+    "cost_by_next_level": {
+      "2": 10,
+      "3": 20
+    },
+    "damage_bonus_per_level": 0.12,
+    "cooldown_reduction_per_level": 0.4
+  },
   "first_clear_boss_xp": 80,
   "notes": "Normal enemy and repeated boss XP are defined in enemies.json; first clear adds equipment, not a second XP grant."
 }

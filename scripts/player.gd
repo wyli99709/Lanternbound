@@ -169,12 +169,15 @@ func start_action(kind: String, config: Dictionary) -> void:
 
 func try_skill(skill: String) -> bool:
 	if not skill in Session.profile.learned_skills:
-		arena.message("三级后在灯台按 C，免费学习回灯轮。")
+		arena.message("三级后打开技能面板，免费学习回灯轮。")
 		return false
 	if state != "idle" or hurt_lock > 0 or not is_on_floor() or cooldowns[skill] > 0:
 		return false
-	cooldowns[skill] = DB.combat.skills[skill].cooldown
-	start_action(skill,DB.combat.skills[skill])
+	cooldowns[skill] = Session.skill_cooldown(skill)
+	var skill_config = DB.combat.skills[skill].duplicate(true)
+	if skill_config.has("damage_multiplier"):
+		skill_config.damage_multiplier = float(skill_config.damage_multiplier)*Session.skill_damage_multiplier(skill)
+	start_action(skill,skill_config)
 	return true
 
 func update_action() -> void:
