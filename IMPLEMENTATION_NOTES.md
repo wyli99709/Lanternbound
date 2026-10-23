@@ -7,6 +7,7 @@
 - **灯台**：只保留场景视觉和一次“前方守卫即将出现”的提示；不回血、不存档、不打开面板、不作为 Boss 门条件。C 区清空后自动发放青竹护符，Boss 入口直接开放。
 - **底部快捷栏**：`main.gd` 的 `build_bottom_bar()` 在左下显示 J/K/U/I 四个技能槽，未学会的回灯轮变暗，冷却/未习得显示在槽内；右下是“背包 B”“技能 V”。B 打开行囊，可换装；**强化按钮只在营地出现**。V 打开技能面板，三级免费学习回灯轮，踏灯击/回灯轮可花灵砂升到 3 级（10/20 灵砂，每级 +12% 伤害、-0.4 秒冷却）。技能等级、冷却和伤害通过 `Session.skill_level()/skill_cooldown()/skill_damage_multiplier()` 统一计算。
 - **主菜单**：删除“继续归途/从归途出发”；地图首关显示“从山径出发”。新增“灯市 · 筹备中”占位入口，后续商店可直接接到该界面。
+- **Boss 前对话**：`level_01.json` 的 `boss.dialogue` 提供 8 句一人一句台词；`level.start_boss()` 先锁住 Boss 场、暂停战斗并发出 `dialogue_requested`，不生成 Boss；`main.show_dialogue()` 逐句显示说话人、文本和进度，点击/空格/Enter 推进，最后一句后 `begin_boss_fight()` 才生成守卫。重试会重新播放；证据 `validation/boss_dialogue.png`。
 - **验证**：规则 50/0；反馈 32/0（含途中背包/技能截图）；`--test-drive` 带死亡重试完整通关 PASS；`--test-drive --clean` 不先死亡完整通关 PASS；`--replay` PASS。运行日志与截图见 `validation/`。
 
 ## 2026-10-22 地图双向封门、加长地图与小怪死亡

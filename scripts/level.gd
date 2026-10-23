@@ -8,6 +8,7 @@ const SandPickup = preload("res://scripts/sand_pickup.gd")
 signal died
 signal finished
 signal notice(text: String)
+signal dialogue_requested(lines: Array)
 var player
 var camera: Camera2D
 var actors: Node2D
@@ -21,6 +22,8 @@ var living: Array = []
 var pickups: Array = []
 var boss
 var boss_done = false
+var boss_started = false
+var boss_dialogue_pending = false
 var shake = 0.0
 var shake_enabled = true
 var elapsed = 0.0
@@ -185,11 +188,25 @@ func spawn_wave() -> void:
 		spawn_enemy(entry.type,Vector2(entry.position[0],entry.position[1]),int(entry.get("hp_override",0)))
 
 func start_boss() -> void:
+	if boss_started:
+		return
+	boss_started = true
 	active = {"id":"boss_01"}
 	lock_bounds(Vector2(boss_left,boss_right))
 	player.position.x = maxf(player.position.x,float(DB.level.boss.player_entry_min_x))
+	var lines: Array = DB.level.boss.get("dialogue",[])
+	if not lines.is_empty():
+		boss_dialogue_pending = true
+		dialogue_requested.emit(lines)
+		return
+	begin_boss_fight()
+
+func begin_boss_fight() -> void:
+	if boss_done or is_instance_valid(boss):
+		return
+	boss_dialogue_pending = false
 	boss = spawn_enemy(DB.level.boss.type,Vector2(DB.level.boss.spawn[0],DB.level.boss.spawn[1]))
-	message("竹甲守卫：灯台重地，来者止步！\n阿烁：别急，我是来修灯的！")
+	message("竹甲守卫举杖拦路 · 战斗开始")
 
 func enemy_defeated(enemy) -> void:
 	living.erase(enemy)

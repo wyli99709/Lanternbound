@@ -218,13 +218,46 @@
       5960
     ],
     "camera_mode": "fixed_arena_center",
-    "requires_checkpoint": "pre_boss_lamp",
     "spawn": [
       5600,
       620
     ],
     "player_entry_min_x": 4720,
-    "lock_gates": true
+    "lock_gates": true,
+    "dialogue": [
+      {
+        "speaker": "竹甲守卫",
+        "text": "站住。灯台重地，闲人不得靠近。"
+      },
+      {
+        "speaker": "阿烁",
+        "text": "我不是来抢灯的。我是修灯人，山径的灯全乱了，山下的人会找不到归途。"
+      },
+      {
+        "speaker": "竹甲守卫",
+        "text": "修灯人？上一个修灯人，把灯里的影子放了出来。"
+      },
+      {
+        "speaker": "阿烁",
+        "text": "影子……灯里到底封着什么？"
+      },
+      {
+        "speaker": "竹甲守卫",
+        "text": "一段不肯散的执念。灯乱，不是因为灯坏了，是因为它醒了。"
+      },
+      {
+        "speaker": "阿烁",
+        "text": "那我更得进去。我要把灯修好，也把这段执念送回去。"
+      },
+      {
+        "speaker": "竹甲守卫",
+        "text": "说得好听。先问过我手里的竹杖。"
+      },
+      {
+        "speaker": "阿烁",
+        "text": "得罪了。等我修好灯，再回来给你赔罪。"
+      }
+    ]
   },
   "exit": {
     "position": [

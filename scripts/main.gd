@@ -24,6 +24,13 @@ var map_buttons: Dictionary = {}
 var toast_text = ""
 var toast_time = 0.0
 var shake_enabled = true
+var dialogue_open = false
+var dialogue_lines: Array = []
+var dialogue_index = 0
+var dialogue_speaker: Label
+var dialogue_body: Label
+var dialogue_progress: Label
+var dialogue_accent: ColorRect
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -266,6 +273,7 @@ func load_level() -> void:
 	level.notice.connect(show_notice)
 	level.died.connect(show_death)
 	level.finished.connect(show_clear)
+	level.dialogue_requested.connect(show_dialogue)
 	level.shake_enabled = shake_enabled
 	add_child(level)
 	build_hud()
@@ -438,9 +446,83 @@ func show_notice(value: String) -> void:
 	toast_text = value
 	toast_time = 6
 
+func show_dialogue(lines: Array) -> void:
+	if dialogue_open:
+		return
+	if lines.is_empty():
+		if is_instance_valid(level):
+			level.begin_boss_fight()
+		return
+	dialogue_open = true
+	dialogue_lines = lines
+	dialogue_index = 0
+	panel_open = true
+	open_overlay("","")
+	for child in overlay.get_children():
+		child.queue_free()
+	var shade = ColorRect.new()
+	shade.color = Color(0.015,0.06,0.05,0.34)
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.add_child(shade)
+	box(overlay,Rect2(110,465,1060,200),Color(0.035,0.11,0.09,0.97))
+	dialogue_accent = ColorRect.new()
+	dialogue_accent.position = Vector2(132,489)
+	dialogue_accent.size = Vector2(4,76)
+	dialogue_accent.color = Color("f6a04d")
+	overlay.add_child(dialogue_accent)
+	dialogue_speaker = text(overlay,"",Vector2(153,486),28,Color("f6a04d"))
+	dialogue_body = text(overlay,"",Vector2(153,531),22,Color("eef2df"))
+	dialogue_body.size = Vector2(980,76)
+	dialogue_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	dialogue_progress = text(overlay,"",Vector2(1030,487),16,Color("9db9a6"))
+	text(overlay,"点击 / 空格继续  ▸",Vector2(153,626),16,Color("9db9a6"))
+	text(overlay,"对话结束后进入战斗",Vector2(950,626),15,Color("728f7c"))
+	render_dialogue()
+
+func render_dialogue() -> void:
+	if dialogue_lines.is_empty():
+		return
+	dialogue_index = clampi(dialogue_index,0,dialogue_lines.size()-1)
+	var line: Dictionary = dialogue_lines[dialogue_index]
+	var speaker = str(line.get("speaker",""))
+	dialogue_speaker.text = speaker
+	dialogue_speaker.add_theme_color_override("font_color",Color("f6a04d") if speaker=="阿烁" else Color("9fd4a8"))
+	dialogue_accent.color = Color("f6a04d") if speaker=="阿烁" else Color("5f9f74")
+	dialogue_body.text = str(line.get("text",""))
+	dialogue_progress.text = "%d / %d" % [dialogue_index+1,dialogue_lines.size()]
+
+func advance_dialogue() -> void:
+	if not dialogue_open:
+		return
+	if dialogue_index < dialogue_lines.size()-1:
+		dialogue_index += 1
+		render_dialogue()
+	else:
+		finish_dialogue()
+
+func finish_dialogue() -> void:
+	if not dialogue_open:
+		return
+	dialogue_open = false
+	panel_open = false
+	close_overlay()
+	if is_instance_valid(level):
+		level.begin_boss_fight()
+
 func _input(event: InputEvent) -> void:
 	if "--ui-smoke" in OS.get_cmdline_user_args() and event is InputEventKey and event.pressed:
 		print("DESKTOP_KEY ",event.as_text()," physical=",event.physical_keycode," logical=",event.keycode," C=",event.is_action_pressed("character_panel")," Esc=",event.is_action_pressed("pause"))
+	if dialogue_open:
+		var advance = false
+		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+			advance = true
+		elif event is InputEventKey and event.pressed and not event.is_echo():
+			if event.keycode in [KEY_SPACE,KEY_ENTER] or event.physical_keycode in [KEY_SPACE,KEY_ENTER]:
+				advance = true
+		if advance:
+			advance_dialogue()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("bag") and not event.is_echo():
 		if panel_open:
 			close_overlay()

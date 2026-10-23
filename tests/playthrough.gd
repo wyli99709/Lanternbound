@@ -18,6 +18,8 @@ var last_phase = ""
 var windup_hp = 0
 var boss_instance = 0
 var lamp_prep_done = false
+var dialogue_seen = false
+var next_dialogue_advance = 0.0
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -95,6 +97,23 @@ func _physics_process(delta: float) -> void:
 		stage = "done"
 		release_inputs()
 		final_checks.call_deferred()
+		return
+	if game.dialogue_open:
+		if not dialogue_seen:
+			dialogue_seen = true
+			check(game.dialogue_lines.size()==8,"Boss dialogue has eight alternating lines")
+			check(game.dialogue_speaker.text=="竹甲守卫" and "灯台重地" in game.dialogue_body.text,"dialogue starts with the guardian warning")
+			snapshot("boss_dialogue")
+		if time>=next_dialogue_advance:
+			var press = InputEventKey.new()
+			press.keycode = KEY_SPACE
+			press.physical_keycode = KEY_SPACE
+			press.pressed = true
+			Input.parse_input_event(press)
+			var release_event = press.duplicate()
+			release_event.pressed = false
+			Input.parse_input_event(release_event)
+			next_dialogue_advance = time+0.25
 		return
 	if not is_instance_valid(game.level) or get_tree().paused:
 		return
