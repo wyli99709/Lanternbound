@@ -300,46 +300,71 @@ func build_hud() -> void:
 	boss_bar = progress(hud,Rect2(420,153,440,14),Color("d96a55"))
 
 func build_bottom_bar(parent: Node) -> void:
-	box(parent,Rect2(16,630,1248,80),Color(0.04,0.13,0.11,0.97))
+	# 不再铺满整条底栏：只保留四个半透明技能卡和右侧两个按钮，
+	# 让中间的台阶、地面和人物脚下保持可见。
 	var definitions := [
-		["attack","staff","J","普攻",28],
-		["jump","","K","跳跃",136],
-		["dash","dash","U","踏灯击",244],
-		["lantern_wheel","lantern_wheel","I","回灯轮",352]
+		["attack","staff","J","普攻",18],
+		["jump","","K","跳跃",120],
+		["dash","dash","U","踏灯击",222],
+		["lantern_wheel","lantern_wheel","I","回灯轮",324]
 	]
 	for definition in definitions:
 		var card := Panel.new()
-		card.position = Vector2(definition[4],638)
-		card.size = Vector2(100,64)
+		card.position = Vector2(definition[4],652)
+		card.size = Vector2(98,58)
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		card.add_theme_stylebox_override("panel",style(Color("102c27"),Color("456653")))
+		var card_style = style(Color(0.03,0.105,0.085,0.55),Color(0.62,0.78,0.62,0.72))
+		card_style.set_corner_radius_all(6)
+		card.add_theme_stylebox_override("panel",card_style)
 		parent.add_child(card)
 		var icon_control: Control
 		if definition[1]!="":
 			var image := TextureRect.new()
 			image.texture = DB.texture("assets/ui/"+definition[1]+".png")
-			image.position = Vector2(7,5)
-			image.size = Vector2(38,38)
+			image.position = Vector2(6,12)
+			image.size = Vector2(32,32)
 			image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 			image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 			image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 			card.add_child(image)
-			image.set_deferred("size",Vector2(38,38))
+			image.set_deferred("size",Vector2(32,32))
 			icon_control = image
 		else:
-			var arrow = text(card,"↑",Vector2(7,1),30,Color("f5e9c7"))
-			arrow.size = Vector2(38,38)
+			var arrow = text(card,"↑",Vector2(6,9),28,Color("f5e9c7"))
+			arrow.size = Vector2(32,36)
 			arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			icon_control = arrow
 		skill_icons[definition[0]] = icon_control
-		text(card,definition[2],Vector2(50,3),18,Color("f5e9c7"))
-		text(card,definition[3],Vector2(50,27),12,Color("a9c4ad"))
-		var status = text(card,"",Vector2(50,43),11,Color("f6a04d"))
-		status.size = Vector2(48,18)
+		# 只给文字加一条半透明暗底，图标区和卡片外仍然透出石阶。
+		var text_back = Panel.new()
+		text_back.position = Vector2(40,0)
+		text_back.size = Vector2(58,58)
+		text_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var text_back_style = style(Color(0.015,0.055,0.045,0.80),Color(0,0,0,0))
+		text_back_style.set_corner_radius_all(0)
+		text_back.add_theme_stylebox_override("panel",text_back_style)
+		card.add_child(text_back)
+		var key_label = text(card,definition[2],Vector2(42,0),18,Color("fff6da"))
+		key_label.add_theme_color_override("font_outline_color",Color("050c0a"))
+		key_label.add_theme_constant_override("outline_size",2)
+		var name_label = text(card,definition[3],Vector2(42,21),11,Color("e4eedb"))
+		name_label.add_theme_color_override("font_outline_color",Color("050c0a"))
+		name_label.add_theme_constant_override("outline_size",2)
+		var status = text(card,"",Vector2(42,37),10,Color("ffc05a"))
+		status.size = Vector2(50,16)
+		status.add_theme_color_override("font_outline_color",Color("050c0a"))
+		status.add_theme_constant_override("outline_size",2)
 		skill_status[definition[0]] = status
-	button(parent,"背包  B",Vector2(900,641),Vector2(130,52),open_bag)
-	button(parent,"技能  V",Vector2(1040,641),Vector2(130,52),open_skills)
-	text(parent,"Esc 暂停",Vector2(1182,654),15,Color("a9c4ad"))
+	var bag_button = button(parent,"背包  B",Vector2(916,657),Vector2(122,46),open_bag)
+	var skills_button = button(parent,"技能  V",Vector2(1048,657),Vector2(122,46),open_skills)
+	for target in [bag_button,skills_button]:
+		for state in ["normal","hover","pressed","disabled","focus"]:
+			var button_style = style(Color(0.03,0.105,0.085,0.78),Color(0.62,0.78,0.62,0.72))
+			button_style.set_corner_radius_all(6)
+			target.add_theme_stylebox_override(state,button_style)
+	var esc = text(parent,"Esc 暂停",Vector2(1180,672),14,Color("d9e4d5"))
+	esc.add_theme_color_override("font_outline_color",Color("081412"))
+	esc.add_theme_constant_override("outline_size",3)
 
 func progress(parent: Node, rect: Rect2, color: Color=Color("72bca3")) -> ProgressBar:
 	var bar = ProgressBar.new()
