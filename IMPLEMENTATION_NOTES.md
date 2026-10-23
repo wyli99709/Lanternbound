@@ -6,6 +6,7 @@
 - **三灯图鉴**：主菜单新增“三灯图鉴 n/3”，显示青竹灯、雾桥灯、云顶灯；亮灯用 `art/ui/lamps/lamp_01_bamboo.png`、`lamp_02_mist.png`、`lamp_03_cloud.png`，三盏全亮显示“三灯归位”。旧存档已通关第一关会自动点亮第一盏。
 - **灯市接口**：主菜单“灯市”在第一关通关前显示未开启；通关后打开空货架界面，只保留武器/护符/消耗品分类、灵砂显示与 `Session.purchase_equipment()` 空接口，后续装备直接接入。
 - **青竹护符**：新增专属图标 `art/ui/items/bamboo_charm.png`，C 区清空后在最后一只怪死亡位置生成 `charm_pickup.gd`；静态落地、脚底接触拾取，已有护符转 5 灵砂。`bamboo_charm` 仍为 +18 生命，旧灯坠 +8；敌人和 Boss 数值未改。
+- **Boss 归灯演出**：`level.begin_victory_cutscene()` 在每次 Boss 死亡后播放：灯落到地面、竹简图鉴展开、灯飞入第一格并点亮；结束后 `victory_ready` 信号让 `main.show_victory_portal()` 在右侧显示 `art/ui/codex/exit_pillar.png` 光柱和“W 返回主菜单”。`victory_exit` 动作绑定 W，点击按钮同样返回主菜单。图鉴/光柱为临时素材。
 - **验证**：定向规则 51/0、定向反馈 32/0、图鉴截图 `validation/feedback_v1/codex.png`；本轮没有跑整轮通关测试。
 
 ## 2026-10-23 取消检查点、底部快捷栏、技能升级

@@ -40,6 +40,9 @@
     "skills": [
       "V"
     ],
+    "victory_exit": [
+      "W"
+    ],
     "pause": [
       "Escape"
     ]

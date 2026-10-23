@@ -31,6 +31,7 @@ var dialogue_speaker: Label
 var dialogue_body: Label
 var dialogue_progress: Label
 var dialogue_accent: ColorRect
+var victory_portal: Control
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -335,6 +336,7 @@ func load_level() -> void:
 	level.died.connect(show_death)
 	level.finished.connect(show_clear)
 	level.dialogue_requested.connect(show_dialogue)
+	level.victory_ready.connect(show_victory_portal)
 	level.shake_enabled = shake_enabled
 	add_child(level)
 	build_hud()
@@ -584,6 +586,14 @@ func _input(event: InputEvent) -> void:
 			advance_dialogue()
 		get_viewport().set_input_as_handled()
 		return
+	if is_instance_valid(level) and level.cutscene_active:
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed("victory_exit") and not event.is_echo():
+		if mode=="play" and is_instance_valid(level) and level.victory_finished:
+			show_menu()
+			get_viewport().set_input_as_handled()
+			return
 	if event.is_action_pressed("bag") and not event.is_echo():
 		if panel_open:
 			close_overlay()
@@ -663,6 +673,29 @@ func show_clear() -> void:
 	button(overlay,"三灯图鉴",Vector2(350,410),Vector2(260,56),show_codex).grab_focus()
 	button(overlay,"返回营地",Vector2(650,410),Vector2(260,56),show_camp)
 	text(overlay,"集齐三盏灯，即可完成归灯之旅。",Vector2(350,480),18,Color("a9c4ad"))
+
+func show_victory_portal() -> void:
+	if is_instance_valid(victory_portal) or not is_instance_valid(hud):
+		return
+	victory_portal = Control.new()
+	victory_portal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	victory_portal.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hud.add_child(victory_portal)
+	var pillar = TextureRect.new()
+	pillar.texture = DB.texture("art/ui/codex/exit_pillar.png")
+	pillar.position = Vector2(990,145)
+	pillar.size = Vector2(240,480)
+	pillar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pillar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	pillar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	victory_portal.add_child(pillar)
+	var title = text(victory_portal,"通 关",Vector2(1020,120),28,Color("f4dfaa"))
+	title.size = Vector2(180,34)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_color_override("font_outline_color",Color("14281f"))
+	title.add_theme_constant_override("outline_size",4)
+	button(victory_portal,"W 返回主菜单",Vector2(970,600),Vector2(270,48),show_menu).grab_focus()
+
 
 func show_error(value: String) -> void:
 	open_overlay("灯火暂未记下",value)
