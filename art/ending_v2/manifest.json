@@ -1,0 +1,26 @@
+[
+  {
+    "file": "codex_landscape.png",
+    "sha256": "2b612cc75ccf4202c2f64634796b262f64f74cd2a6a2fe5d48c3ac62ae9c2a32"
+  },
+  {
+    "file": "homecoming_landscape.png",
+    "sha256": "83d97a02fde971a987900257be040244b5ada317365fb554980bcc3bdb422137"
+  },
+  {
+    "file": "lamp_01_bamboo.png",
+    "sha256": "c64d5b2f29f4b0508cf3838c4b40ff1b3eb2cacf335134c7bda3cb9bc3bf38c4"
+  },
+  {
+    "file": "lamp_02_mist.png",
+    "sha256": "29612b4176c96ae75bec13a1ea6cefec9e85dc3ddcd9857afcca72253d8bfa69"
+  },
+  {
+    "file": "lamp_03_cloud.png",
+    "sha256": "81777af94854e458adb4dd7b60342dff3d81ca6caa54510155b8c36e2de1f13d"
+  },
+  {
+    "file": "victory_scroll_frame.png",
+    "sha256": "2329ed54caba4ec70daa21238b5dab1c95d431998d877be4888e96ba76da2b7d"
+  }
+]
