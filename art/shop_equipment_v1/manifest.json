@@ -1,0 +1,56 @@
+[
+  {
+    "name": "竹心短棍",
+    "file": "01_bamboo_staff_common.png",
+    "sha256": "5bf51d45227f5bee427e55c3f64065196066787ca5eb308677f98d9e945c85f8",
+    "width": 1254,
+    "height": 1254,
+    "format": "PNG RGBA",
+    "status": "pending_user_approval"
+  },
+  {
+    "name": "镇雾竹杖",
+    "file": "02_mist_staff_fine.png",
+    "sha256": "57fdb9120390c19509a1105a6ea0c47ddc98f764f9d90e38dacba8a373818690",
+    "width": 1254,
+    "height": 1254,
+    "format": "PNG RGBA",
+    "status": "pending_user_approval"
+  },
+  {
+    "name": "归明灯杖",
+    "file": "03_returning_light_staff_spirit.png",
+    "sha256": "09bec193a5fbf8a1d07c927ad488058657500a3eed8b4ec4c86757ca0d0c8c4f",
+    "width": 1254,
+    "height": 1254,
+    "format": "PNG RGBA",
+    "status": "pending_user_approval"
+  },
+  {
+    "name": "青竹护符",
+    "file": "04_bamboo_charm_common.png",
+    "sha256": "fc73fa6bdf5d054b078c9e729b85fe6c290dbaab10069efbd3d8e6b8bfd4724e",
+    "width": 1254,
+    "height": 1254,
+    "format": "PNG RGBA",
+    "status": "pending_user_approval"
+  },
+  {
+    "name": "雾渡平安结",
+    "file": "05_mist_peace_knot_fine.png",
+    "sha256": "44af6b76e15c3a96d1cdecc722263ca01606f3af471d44458b60e60f926fdd74",
+    "width": 1254,
+    "height": 1254,
+    "format": "PNG RGBA",
+    "status": "pending_user_approval"
+  },
+  {
+    "name": "长明护心符",
+    "file": "06_everbright_heart_charm_spirit.png",
+    "sha256": "32be5d629e31fa50f64e24ecf8bc47ef9b1f4373a45aeff0f78f6d1a17a58c1f",
+    "width": 1254,
+    "height": 1254,
+    "format": "PNG RGBA",
+    "status": "pending_user_approval"
+  }
+]
