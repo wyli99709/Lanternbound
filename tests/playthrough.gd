@@ -139,13 +139,9 @@ func _physics_process(delta: float) -> void:
 		check(Session.profile.level>=3,"normal clears unlock level 3 before Boss")
 		if not replay_run:
 			check(Session.profile.materials.spirit_sand>0,"death/retry keeps collected sand")
-		if not Session.profile.owned_equipment.has("bamboo_charm"):
-			for pickup in arena.pickups:
-				if str(pickup.get_script().resource_path).ends_with("charm_pickup.gd"):
-					pickup.collect()
-					break
+		check(not Session.profile.owned_equipment.has("bamboo_charm"),"C room grants no equipment")
 		check(Session.learn_wheel() or "lantern_wheel" in Session.profile.learned_skills,"learn wheel from skill panel")
-		check(Session.equip("bamboo_charm"),"pick up and equip C-room charm")
+
 		# 途中可学习/升级技能；不能强化装备（强化只在营地）。沙不够时只学技能。
 		if not replay_run:
 			if Session.profile.materials.spirit_sand>=10:

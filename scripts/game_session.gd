@@ -11,6 +11,8 @@ var recovered_backup = false
 func _ready() -> void:
 	if "--feedback-test" in OS.get_cmdline_user_args():
 		save_path = "user://feedback_verification.json"
+	elif "--shop-test" in OS.get_cmdline_user_args():
+		save_path = "user://shop_verification.json"
 	elif "--test-drive" in OS.get_cmdline_user_args() or "--rules" in OS.get_cmdline_user_args() or "--ui-smoke" in OS.get_cmdline_user_args() or "--anim-preview" in OS.get_cmdline_user_args():
 		save_path = "user://verification.json"
 	load_game()
@@ -126,23 +128,41 @@ func all_lamps_lit() -> bool:
 func shop_unlocked() -> bool:
 	return has_lamp("level_01")
 
-## 灯市购买接口：目前没有上架装备，后续由 shop 数据接入。
-func purchase_equipment(_id: String) -> bool:
+func shop_item_unlocked(id: String) -> bool:
+	if not shop_unlocked() or not id in DB.equipment.shop_items:
+		return false
+	return DB.items[id].get("rarity","") != "spirit" or "level_03_rest" in profile.get("shop_flags",[])
+
+## 供未来第三关首个休整点调用；仅通关第二关或攒钱不能开放灵品。
+func unlock_spirit_at_rest() -> bool:
+	if checkpoint.get("level_id","") != "level_03" or not has_lamp("level_02"):
+		return false
+	if "level_03_rest" in profile.get("shop_flags",[]):
+		return true
+	var backup = profile.duplicate(true)
+	profile["shop_flags"] = profile.get("shop_flags",[]).duplicate()
+	profile.shop_flags.append("level_03_rest")
+	if commit():
+		return true
+	profile = backup
 	return false
 
-## C 区清空后拾取青竹护符；已有则转为 5 灵砂。
-func collect_bamboo_charm() -> Dictionary:
+func purchase_equipment(id: String) -> bool:
+	if not DB.items.has(id) or not shop_item_unlocked(id) or id in profile.owned_equipment:
+		return false
+	var price = int(DB.items[id].get("price",0))
+	if price<=0 or profile.materials.spirit_sand<price:
+		return false
 	var backup = profile.duplicate(true)
-	if "bamboo_charm" in profile.owned_equipment:
-		profile.materials.spirit_sand += 5
-		if commit():
-			return {"duplicate":true,"sand":5}
-		profile = backup
-		return {"duplicate":false,"sand":0,"error":true}
-	profile.owned_equipment.append("bamboo_charm")
+	profile.materials.spirit_sand -= price
+	profile.owned_equipment.append(id)
 	if commit():
-		return {"duplicate":false,"sand":0}
+		return true
 	profile = backup
+	return false
+
+## 兼容旧拾取脚本；关卡不再发放护符或重复兑换灵砂。
+func collect_bamboo_charm() -> Dictionary:
 	return {"duplicate":false,"sand":0,"error":true}
 
 func learn_wheel(_safe: bool = true) -> bool:

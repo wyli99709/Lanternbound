@@ -5,7 +5,6 @@ const Enemy = preload("res://scripts/enemy.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const GateFX = preload("res://scripts/gate_fx.gd")
 const SandPickup = preload("res://scripts/sand_pickup.gd")
-const CharmPickup = preload("res://scripts/charm_pickup.gd")
 signal died
 signal finished
 signal notice(text: String)
@@ -250,29 +249,16 @@ func spawn_sand_pickup(pos: Vector2, amount: int) -> void:
 	pickups.append(pickup)
 	add_child(pickup)
 
-func spawn_charm_pickup(pos: Vector2) -> void:
-	var pickup = CharmPickup.new()
-	pickup.arena = self
-	pickup.player = player
-	pickup.position = Vector2(pos.x,float(DB.level.floor_y))
-	pickups.append(pickup)
-	add_child(pickup)
-
 func advance_wave() -> void:
 	clear_shots()
 	wave += 1
 	if wave<active.waves.size():
 		spawn_wave()
 	else:
-		var finished_id: String = active.id
-		cleared.append(finished_id)
+		cleared.append(active.id)
 		active = {}
 		clear_gates()
-		if finished_id=="encounter_c":
-			spawn_charm_pickup(last_enemy_position)
-			message("山门已开 · 青竹护符落在地上，脚触碰拾取。")
-		else:
-			message("山门已开 · 左右均可通行")
+		message("山门已开 · 左右均可通行")
 
 func begin_victory_cutscene() -> void:
 	if cutscene_active or victory_finished:

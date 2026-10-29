@@ -20,7 +20,8 @@
       "attack": 0,
       "max_hp": 0,
       "icon": "assets/ui/staff.png",
-      "description": "师傅留下的短棍，结实耐用。"
+      "description": "师傅留下的短棍，结实耐用。",
+      "price": 0
     },
     {
       "id": "old_lamp_charm",
@@ -29,16 +30,8 @@
       "attack": 0,
       "max_hp": 8,
       "icon": "assets/ui/charm.png",
-      "description": "旧灯火仍记得回家的路。"
-    },
-    {
-      "id": "bamboo_charm",
-      "name": "青竹护符",
-      "slot": "charm",
-      "attack": 0,
-      "max_hp": 18,
-      "icon": "art/ui/items/bamboo_charm.png",
-      "description": "青竹山径 C 区清空后落地，脚触碰拾取；重复获得转为 5 灵砂。"
+      "description": "旧灯火仍记得回家的路。",
+      "price": 0
     },
     {
       "id": "bamboo_staff",
@@ -46,16 +39,74 @@
       "slot": "weapon",
       "attack": 4,
       "max_hp": 0,
-      "icon": "assets/ui/staff.png",
-      "description": "后续灯市上架的守卫武器。"
+      "rarity": "common",
+      "price": 22,
+      "icon": "art/shop_equipment_v2/01_bamboo_staff_common.png",
+      "description": "修灯靠手艺，讲理靠这根。"
+    },
+    {
+      "id": "mist_staff",
+      "name": "镇雾竹杖",
+      "slot": "weapon",
+      "attack": 7,
+      "max_hp": 0,
+      "rarity": "fine",
+      "price": 46,
+      "icon": "art/shop_equipment_v2/02_mist_staff_fine.png",
+      "description": "雾散不散随它，挡路的先散。"
+    },
+    {
+      "id": "returning_light_staff",
+      "name": "归明灯杖",
+      "slot": "weapon",
+      "attack": 10,
+      "max_hp": 0,
+      "rarity": "spirit",
+      "price": 96,
+      "icon": "art/shop_equipment_v2/03_returning_light_staff_spirit.png",
+      "description": "灯照有缘人，棍劝不听人。"
+    },
+    {
+      "id": "bamboo_charm",
+      "name": "青竹护符",
+      "slot": "charm",
+      "attack": 0,
+      "max_hp": 18,
+      "rarity": "common",
+      "price": 20,
+      "icon": "art/shop_equipment_v2/04_bamboo_charm_common.png",
+      "description": "保平安尽力，躲竹杖靠你。"
+    },
+    {
+      "id": "mist_peace_knot",
+      "name": "雾渡平安结",
+      "slot": "charm",
+      "attack": 0,
+      "max_hp": 30,
+      "rarity": "fine",
+      "price": 40,
+      "icon": "art/shop_equipment_v2/05_mist_peace_knot_fine.png",
+      "description": "结打得很牢，命还得自己保。"
+    },
+    {
+      "id": "everbright_heart_charm",
+      "name": "长明护心符",
+      "slot": "charm",
+      "attack": 0,
+      "max_hp": 45,
+      "rarity": "spirit",
+      "price": 80,
+      "icon": "art/shop_equipment_v2/06_everbright_heart_charm_spirit.png",
+      "description": "祖传保命符，祖师建议别硬接。"
     }
   ],
-  "rewards": {
-    "bamboo_charm_drop": {
-      "item": "bamboo_charm",
-      "trigger": "encounter_c_cleared_visible_drop",
-      "once_per_run": false,
-      "duplicate_conversion_sand": 5
-    }
-  }
+  "shop_items": [
+    "bamboo_staff",
+    "mist_staff",
+    "returning_light_staff",
+    "bamboo_charm",
+    "mist_peace_knot",
+    "everbright_heart_charm"
+  ],
+  "rewards": {}
 }

@@ -27,11 +27,11 @@ func run() -> void:
 	var pre = Session.profile.duplicate(true)
 	check(not Session.enhance("weapon",false) and Session.profile==pre,"unsafe enhancement unchanged")
 	check(not Session.enhance("invalid",true),"unknown slot rejected")
-	var charm_first: Dictionary = Session.collect_bamboo_charm()
-	check(not charm_first.duplicate and Session.profile.owned_equipment.has("bamboo_charm"),"C-room charm collected")
-	var charm_duplicate: Dictionary = Session.collect_bamboo_charm()
-	check(charm_duplicate.duplicate and Session.profile.materials.spirit_sand==37,"duplicate charm converts to five sand")
-	Session.profile.materials.spirit_sand = 32
+	var before_removed_drop = Session.profile.duplicate(true)
+	check(Session.collect_bamboo_charm().get("error",false) and Session.profile==before_removed_drop,"removed C-room charm grants neither gear nor sand")
+	# Old saves may still own this item; verify their stat and equipment behavior.
+	Session.profile.owned_equipment.append("bamboo_charm")
+
 	check(Session.learn_wheel(true) and not Session.learn_wheel(true),"wheel learn exactly once")
 	check(Session.enhance("weapon",true) and Session.enhance("weapon",true),"enhance successive costs")
 	check(Session.profile.materials.spirit_sand==10 and Session.stats().attack==20,"slot +2 costs 8+14")

@@ -33,6 +33,7 @@ var dialogue_body: Label
 var dialogue_progress: Label
 var dialogue_accent: ColorRect
 var victory_portal: Control
+var equipment_tooltip: Control
 
 const C_INK := Color("102622")
 const C_PANEL := Color("183b34")
@@ -89,6 +90,18 @@ func _ready() -> void:
 		var preview = load("res://tests/animation_preview.gd").new()
 		preview.game = self
 		add_child(preview)
+
+	if "--shop-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/shop.gd").new()
+		test.game = self
+		add_child(test)
+
+func equipment_icon(parent: Node, id: String, pos: Vector2, side: float) -> void:
+	var image = preload("res://scripts/equipment_icon.gd").new()
+	image.item_id = id
+	image.display_side = side
+	image.position = pos
+	parent.add_child(image)
 
 func style(fill: Color, border: Color) -> StyleBoxFlat:
 	var s = StyleBoxFlat.new()
@@ -199,6 +212,7 @@ func icon_path(parent: Node, path: String, pos: Vector2, side: float=52) -> void
 	image.set_deferred("size",Vector2.ONE*side)
 
 func clear_ui() -> void:
+	hide_equipment_tooltip()
 	for child in ui.get_children():
 		ui.remove_child(child)
 		child.queue_free()
@@ -316,22 +330,18 @@ func show_shop() -> void:
 		open_overlay("灯市","击败青竹山径的竹甲守卫，点亮第一盏灯后，货架便会开放。")
 		action_button(overlay,"返回旅程地图",Vector2(360,410),Vector2(560,52),show_menu,"secondary")
 		return
-	open_overlay("山径灯市","灵砂 %d    ·    货架整理中" % Session.profile.materials.spirit_sand)
-	var shelf = Panel.new()
-	shelf.position = Vector2(330,330)
-	shelf.size = Vector2(620,118)
-	shelf.add_theme_stylebox_override("panel",style(Color("142f29"),Color("486b5d")))
-	overlay.add_child(shelf)
-	icon(shelf,"staff",Vector2(24,24),64)
-	icon(shelf,"charm",Vector2(100,24),64)
-	icon(shelf,"lantern",Vector2(176,24),64)
-	text(shelf,"武器 · 护符 · 消耗品",Vector2(270,24),19,C_GOLD)
-	text(shelf,"新装备与交易即将开放",Vector2(270,58),15,C_MUTED)
-	action_button(overlay,"返回旅程地图",Vector2(330,480),Vector2(620,50),show_menu,"secondary")
+	discard_level()
+	get_tree().paused = false
+	clear_ui()
+	mode = "shop"
+	var shop = preload("res://scripts/shop_view.gd").new()
+	shop.game = self
+	ui.add_child(shop)
 
 func show_codex() -> void:
 	open_overlay("","")
 	for child in overlay.get_children():
+		overlay.remove_child(child)
 		child.queue_free()
 	var shade = ColorRect.new()
 	shade.color = Color(0.02,0.08,0.065,0.72)
@@ -682,6 +692,7 @@ func show_dialogue(lines: Array) -> void:
 	panel_open = true
 	open_overlay("","")
 	for child in overlay.get_children():
+		overlay.remove_child(child)
 		child.queue_free()
 	var shade = ColorRect.new()
 	shade.color = Color(0.015,0.06,0.05,0.34)
@@ -764,13 +775,13 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("bag") and not event.is_echo():
 		if panel_open:
 			close_overlay()
-		elif mode in ["play","camp"]:
+		elif mode in ["play","camp","shop"]:
 			open_bag()
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("skills") and not event.is_echo():
 		if panel_open:
 			close_overlay()
-		elif mode in ["play","camp"]:
+		elif mode in ["play","camp","shop"]:
 			open_skills()
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("character_panel") and not event.is_echo():
@@ -782,13 +793,16 @@ func _input(event: InputEvent) -> void:
 			open_bag()
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("pause") and not event.is_echo():
-		if is_instance_valid(overlay) and mode in ["play","camp"]:
+		if is_instance_valid(overlay) and mode in ["play","camp","shop"]:
 			close_overlay()
 		elif mode=="play":
 			show_pause()
+		elif mode=="shop":
+			show_menu()
 		get_viewport().set_input_as_handled()
 
 func open_overlay(title: String, subtitle: String="") -> void:
+	hide_equipment_tooltip()
 	if is_instance_valid(overlay):
 		ui.remove_child(overlay)
 		overlay.queue_free()
@@ -810,6 +824,7 @@ func open_overlay(title: String, subtitle: String="") -> void:
 		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func close_overlay() -> void:
+	hide_equipment_tooltip()
 	if is_instance_valid(overlay):
 		ui.remove_child(overlay)
 		overlay.queue_free()
@@ -818,6 +833,10 @@ func close_overlay() -> void:
 	get_tree().paused = false
 	if mode=="camp":
 		show_camp()
+	elif mode=="shop":
+		for child in ui.get_children():
+			if child.has_method("rebuild"):
+				child.rebuild()
 
 func show_pause() -> void:
 	open_overlay("旅程暂停","已获得的经验、灵砂、装备和技能会保留。返回营地将结束本次关卡进度。")
@@ -877,6 +896,7 @@ func open_bag() -> void:
 	panel_open = true
 	open_overlay("","")
 	for child in overlay.get_children():
+		overlay.remove_child(child)
 		child.queue_free()
 	var shade = ColorRect.new()
 	shade.color = Color(0.025,0.09,0.07,0.78)
@@ -914,10 +934,11 @@ func open_bag() -> void:
 		row.size = Vector2(972 if alternates.is_empty() else 402,116)
 		row.add_theme_stylebox_override("panel",style(Color("1b3b32"),Color("35574b")))
 		equipped_panel.add_child(row)
-		icon_path(row,item.icon,Vector2(12,24),62)
+		equipment_icon(row,p.equipped[target_slot],Vector2(12,24),62)
+		attach_equipment_hover(row,p.equipped[target_slot])
 		var rank = int(p.enhancement_levels[target_slot])
 		text(row,"武器" if target_slot=="weapon" else "护符",Vector2(86,14),12,C_MUTED)
-		text(row,item.name,Vector2(86,34),19,C_TEXT)
+		text(row,item.name,Vector2(86,34),19,preload("res://scripts/equipment_icon.gd").rarity_color(item.get("rarity","")))
 		var bonus_text = "攻击 +%d" % (item.attack+rank*DB.growth.enhancement.weapon_attack_per_level) if target_slot=="weapon" else "生命 +%d" % (item.max_hp+rank*DB.growth.enhancement.charm_hp_per_level)
 		text(row,bonus_text,Vector2(86,66),14,C_MINT)
 		text(row,"+%d" % rank,Vector2(900 if alternates.is_empty() else 330,31),22,C_GOLD)
@@ -934,38 +955,45 @@ func open_bag() -> void:
 	owned_panel.size = Vector2(550,338)
 	owned_panel.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
 	overlay.add_child(owned_panel)
-	if alternates.is_empty():
-		owned_panel.visible = false
+	owned_panel.visible = not alternates.is_empty()
 	text(owned_panel,"收藏装备",Vector2(20,16),18,C_TEXT)
-	text(owned_panel,"点击装备",Vector2(430,20),12,C_MUTED)
+	text(owned_panel,"可滚动查看",Vector2(424,20),12,C_MUTED)
+	var scroll = ScrollContainer.new()
+	scroll.name = "EquipmentScroll"
+	scroll.position = Vector2(14,52)
+	scroll.size = Vector2(522,272)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	owned_panel.add_child(scroll)
+	var collection = Control.new()
+	collection.custom_minimum_size = Vector2(500,ceilf(p.owned_equipment.size()/2.0)*124)
+	scroll.add_child(collection)
 	var index = 0
 	for id in p.owned_equipment:
 		var target_id: String = id
 		var item = DB.items[target_id]
-		var col = index%2
-		var row_index = floori(index/2.0)
 		var item_row = Panel.new()
-		item_row.position = Vector2(14+col*260,60+row_index*120)
-		item_row.size = Vector2(248,108)
+		item_row.position = Vector2((index%2)*250,floori(index/2.0)*124)
+		item_row.size = Vector2(240,116)
 		item_row.add_theme_stylebox_override("panel",style(Color("1a3931"),Color("36594d")))
-		owned_panel.add_child(item_row)
-		icon_path(item_row,item.icon,Vector2(10,16),48)
-		text(item_row,"武器" if item.slot=="weapon" else "护符",Vector2(66,10),11,C_MUTED)
-		var name_label = text(item_row,item.name,Vector2(66,29),15,C_TEXT)
-		name_label.size = Vector2(171,24)
-		var item_bonus = "攻击 +%d" % item.attack if item.attack>0 else "生命 +%d" % item.max_hp
-		text(item_row,item_bonus,Vector2(66,52),12,C_MINT)
+		collection.add_child(item_row)
+		equipment_icon(item_row,target_id,Vector2(6,18),56)
+		attach_equipment_hover(item_row,target_id)
+		var rarity: String = item.get("rarity","")
+		var accent = preload("res://scripts/equipment_icon.gd").rarity_color(rarity)
+		text(item_row,preload("res://scripts/equipment_icon.gd").rarity_name(rarity)+" · "+("武器" if item.slot=="weapon" else "护符"),Vector2(68,9),11,accent)
+		var name_label = text(item_row,item.name,Vector2(68,30),15,accent)
+		name_label.size = Vector2(166,24)
+		name_label.clip_text = true
+		var item_bonus = "攻击 +%d" % item.attack if item.slot=="weapon" else "生命 +%d" % item.max_hp
+		text(item_row,item_bonus,Vector2(68,54),12,C_MINT)
 		var equipped_now: bool = p.equipped[item.slot]==target_id
-		if equipped_now:
-			var equipped_badge = text(item_row,"当前装备",Vector2(66,77),11,C_GOLD)
-			equipped_badge.size = Vector2(166,18)
-		else:
-			action_button(item_row,"装备",Vector2(66,72),Vector2(166,28),func():
-				var old_hp = Session.stats().hp
-				if Session.equip(target_id):
-					adjust_hp(old_hp)
-				open_bag(),"secondary")
+		action_button(item_row,"当前装备" if equipped_now else "装备",Vector2(68,78),Vector2(160,28),func():
+			var old_hp = Session.stats().hp
+			if Session.equip(target_id):
+				adjust_hp(old_hp)
+			open_bag(),"secondary",equipped_now)
 		index+=1
+
 	action_button(overlay,"技能修习  V",Vector2(590,580),Vector2(205,46),open_skills,"secondary")
 	action_button(overlay,"关闭  B / Esc",Vector2(935,580),Vector2(205,46),close_overlay,"primary").grab_focus()
 	if not Session.save_error.is_empty():
@@ -975,6 +1003,7 @@ func open_skills() -> void:
 	panel_open = true
 	open_overlay("","")
 	for child in overlay.get_children():
+		overlay.remove_child(child)
 		child.queue_free()
 	var shade = ColorRect.new()
 	shade.color = Color(0.012,0.035,0.03,0.78)
@@ -1041,3 +1070,22 @@ func open_character() -> void:
 func adjust_hp(_old_hp: int) -> void:
 	if is_instance_valid(level):
 		level.player.hp = mini(level.player.hp,Session.stats().hp)
+
+func hide_equipment_tooltip() -> void:
+	if is_instance_valid(equipment_tooltip):
+		equipment_tooltip.get_parent().remove_child(equipment_tooltip)
+		equipment_tooltip.queue_free()
+	equipment_tooltip = null
+
+func show_equipment_tooltip(id: String, avoid: Rect2) -> void:
+	hide_equipment_tooltip()
+	var tip = preload("res://scripts/equipment_tooltip.gd").new()
+	tip.game = self
+	tip.item_id = id
+	tip.avoid_rect = avoid
+	equipment_tooltip = tip
+	ui.add_child(tip)
+
+func attach_equipment_hover(control: Control, id: String) -> void:
+	control.mouse_entered.connect(func(): show_equipment_tooltip(id,control.get_global_rect()))
+	control.mouse_exited.connect(hide_equipment_tooltip)
