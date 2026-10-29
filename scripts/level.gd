@@ -9,6 +9,8 @@ signal died
 signal finished
 signal notice(text: String)
 signal dialogue_requested(lines: Array)
+signal victory_started
+signal victory_save_failed
 signal victory_ready
 var player
 var camera: Camera2D
@@ -268,81 +270,32 @@ func begin_victory_cutscene() -> void:
 	clear_shots()
 	player.set_physics_process(false)
 	player.velocity = Vector2.ZERO
-	victory_root = Node2D.new()
-	victory_root.z_index = 50
-	add_child(victory_root)
-
-	var lamp := Sprite2D.new()
-	lamp.texture = DB.texture("art/ui/lamps/lamp_01_bamboo.png")
-	lamp.position = victory_boss_position+Vector2(0,-42)
-	lamp.scale = Vector2.ONE*0.32
-	lamp.z_index = 3
-	victory_root.add_child(lamp)
-
-	var codex := Sprite2D.new()
-	codex.texture = DB.texture("art/ui/codex/codex_scroll.png")
-	codex.position = Vector2(boss_camera_x,225)
-	codex.scale = Vector2.ONE*0.72
-	codex.modulate.a = 0.0
-	codex.z_index = 2
-	victory_root.add_child(codex)
-
-	var ground := Vector2(victory_boss_position.x,float(DB.level.floor_y)-24)
-	var target := codex.position+Vector2(-128,42)*0.88
-	var tween := create_tween()
-	victory_tween = tween
-	tween.tween_property(lamp,"position",ground,0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-	tween.tween_property(lamp,"scale",Vector2.ONE*0.36,0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	tween.tween_interval(0.12)
-	tween.tween_property(codex,"modulate:a",1.0,0.48).set_trans(Tween.TRANS_SINE)
-	tween.parallel().tween_property(codex,"scale",Vector2.ONE*0.88,0.48).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	tween.tween_property(lamp,"position",target,1.5).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
-	tween.parallel().tween_property(lamp,"scale",Vector2.ONE*0.20,1.5)
-	tween.parallel().tween_property(lamp,"rotation",TAU,1.5)
-	tween.tween_callback(func(): _light_victory_slot(lamp,codex,target))
-	tween.tween_interval(0.85)
-	tween.tween_callback(finish_victory_cutscene)
+	victory_started.emit()
 
 func skip_victory_cutscene() -> void:
-	if not cutscene_active:
-		return
-	if victory_tween:
-		victory_tween.kill()
-		victory_tween = null
-	finish_victory_cutscene()
-
-func _light_victory_slot(lamp: Sprite2D, _codex: Sprite2D, target: Vector2) -> void:
-	lamp.position = target
-	lamp.modulate = Color(1.18,1.18,1.18,1.0)
-	var glow := Sprite2D.new()
-	glow.texture = DB.texture("art/ui/codex/exit_pillar.png")
-	glow.position = target
-	glow.scale = Vector2.ONE*0.20
-	glow.modulate = Color(1,0.85,0.45,0.30)
-	glow.z_index = 1
-	victory_root.add_child(glow)
-	var tween := create_tween()
-	tween.tween_property(glow,"modulate:a",0.55,0.35)
-	tween.tween_property(glow,"modulate:a",0.22,0.65)
-	message("第一盏灯 · 青竹山径")
+	if cutscene_active:
+		finish_victory_cutscene()
 
 func finish_victory_cutscene() -> void:
+	if victory_finished:
+		return
 	cutscene_active = false
 	victory_tween = null
 	if not Session.complete_level():
 		pending_victory = true
-		player.set_physics_process(true)
 		message(Session.save_error+" 存档失败，请检查写入权限。")
+		victory_save_failed.emit()
 		return
+	pending_victory = false
 	boss_done = true
 	cleared.append("boss_01")
 	active = {}
 	clear_gates()
 	get_node("RestoredShrine").modulate = Color.WHITE
-	player.set_physics_process(true)
+	# Full-screen homecoming and results own input until returning to the map.
 	victory_finished = true
 	victory_ready.emit()
-	message("第一盏灯已归位 · 按 W 返回主菜单")
+
 
 
 func player_died() -> void:

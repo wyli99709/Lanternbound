@@ -9,7 +9,9 @@ var save_path = "user://journey.json"
 var recovered_backup = false
 
 func _ready() -> void:
-	if "--feedback-test" in OS.get_cmdline_user_args():
+	if "--ending-test" in OS.get_cmdline_user_args():
+		save_path = "user://ending_verification.json"
+	elif "--feedback-test" in OS.get_cmdline_user_args():
 		save_path = "user://feedback_verification.json"
 	elif "--shop-test" in OS.get_cmdline_user_args():
 		save_path = "user://shop_verification.json"

@@ -34,6 +34,8 @@ var dialogue_progress: Label
 var dialogue_accent: ColorRect
 var victory_portal: Control
 var equipment_tooltip: Control
+var ending_view
+var world_ceremony
 
 const C_INK := Color("102622")
 const C_PANEL := Color("183b34")
@@ -93,6 +95,11 @@ func _ready() -> void:
 
 	if "--shop-test" in OS.get_cmdline_user_args():
 		var test = load("res://tests/shop.gd").new()
+		test.game = self
+		add_child(test)
+
+	if "--ending-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/ending.gd").new()
 		test.game = self
 		add_child(test)
 
@@ -218,6 +225,8 @@ func clear_ui() -> void:
 		child.queue_free()
 	overlay = null
 	hud = null
+	ending_view = null
+	world_ceremony = null
 	panel_open = false
 
 func backdrop() -> void:
@@ -339,62 +348,14 @@ func show_shop() -> void:
 	ui.add_child(shop)
 
 func show_codex() -> void:
+	panel_open = true
 	open_overlay("","")
 	for child in overlay.get_children():
 		overlay.remove_child(child)
 		child.queue_free()
-	var shade = ColorRect.new()
-	shade.color = Color(0.02,0.08,0.065,0.72)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(shade)
-	box(overlay,Rect2(70,42,1140,636),Color("102922"))
-	text(overlay,"三灯图鉴",Vector2(110,67),32)
-	text(overlay,"收集进度  %d / 3" % Session.lamp_count(),Vector2(850,78),17,C_GOLD)
-	var header_rule = ColorRect.new()
-	header_rule.position = Vector2(110,116)
-	header_rule.size = Vector2(52,3)
-	header_rule.color = C_GOLD
-	overlay.add_child(header_rule)
-	var lamps := [
-		["level_01","青竹灯","青竹山径","竹影守山，灯芯初醒","art/ui/lamps/lamp_01_bamboo.png",Color("8fda96")],
-		["level_02","雾桥灯","雾桥旧渡","雾渡旧桥，灯照归人","art/ui/lamps/lamp_02_mist.png",Color("89c9e6")],
-		["level_03","云顶灯","云顶归灯","云开见顶，万灯归乡","art/ui/lamps/lamp_03_cloud.png",Color("e2ad6b")]
-	]
-	var index = 0
-	for lamp in lamps:
-		var lit: bool = Session.has_lamp(lamp[0])
-		var x = 110+index*350
-		var card = Panel.new()
-		card.position = Vector2(x,155)
-		card.size = Vector2(320,390)
-		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var card_style = style(Color("142f29"),lamp[5].darkened(0.25))
-		card.add_theme_stylebox_override("panel",card_style)
-		overlay.add_child(card)
-		var image = TextureRect.new()
-		image.texture = DB.texture(lamp[4])
-		image.position = Vector2(35,18)
-		image.size = Vector2(250,250)
-		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		image.modulate = Color.WHITE if lit else Color(0.46,0.53,0.56,0.95)
-		card.add_child(image)
-		var title = text(card,lamp[1],Vector2(0,278),25,C_TEXT)
-		title.size = Vector2(320,34)
-		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var place = text(card,lamp[2],Vector2(0,312),14,lamp[5] if lit else C_MUTED)
-		place.size = Vector2(320,22)
-		place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var status = text(card,"已点亮" if lit else "尚未点亮",Vector2(0,342),14,lamp[5] if lit else Color("71867d"))
-		status.size = Vector2(320,20)
-		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var desc = text(card,lamp[3],Vector2(18,370),13,C_MUTED)
-		desc.size = Vector2(284,20)
-		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		index += 1
-	var footer = "三灯归位 · 归灯之旅完成" if Session.all_lamps_lit() else "第一关的灯已亮，后续两盏灯等待点亮"
-	text(overlay,footer,Vector2(110,570),17,C_GOLD)
-	action_button(overlay,"合上图鉴  Esc",Vector2(470,606),Vector2(340,46),close_overlay,"secondary").grab_focus()
+	var codex = preload("res://scripts/lantern_codex.gd").new()
+	codex.game = self
+	overlay.add_child(codex)
 
 func select_map(id: String) -> bool:
 	if not DB.level_enterable(id,Session.profile):
@@ -497,7 +458,9 @@ func load_level() -> void:
 	level.died.connect(show_death)
 	level.finished.connect(show_clear)
 	level.dialogue_requested.connect(show_dialogue)
-	level.victory_ready.connect(show_victory_portal)
+	level.victory_started.connect(show_victory_ceremony)
+	level.victory_ready.connect(show_clear)
+	level.victory_save_failed.connect(show_victory_save_error)
 	level.shake_enabled = shake_enabled
 	add_child(level)
 	build_hud()
@@ -760,9 +723,14 @@ func _input(event: InputEvent) -> void:
 	if is_instance_valid(level) and level.cutscene_active:
 		if event.is_action_pressed("victory_exit") and not event.is_echo():
 			level.skip_victory_cutscene()
-			show_menu()
-		get_viewport().set_input_as_handled()
+			if not level.pending_victory:
+				show_menu()
+			get_viewport().set_input_as_handled()
+		elif event is InputEventKey and event.pressed and not event.is_echo() and event.keycode==KEY_ENTER:
+			level.skip_victory_cutscene()
+			get_viewport().set_input_as_handled()
 		return
+
 	if event.is_action_pressed("victory_exit") and not event.is_echo():
 		if mode=="play" and is_instance_valid(level) and level.victory_finished:
 			show_menu()
@@ -770,6 +738,11 @@ func _input(event: InputEvent) -> void:
 			return
 		if mode=="clear":
 			show_menu()
+			get_viewport().set_input_as_handled()
+			return
+	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode==KEY_ENTER:
+		if mode=="play" and not panel_open and is_instance_valid(level) and level.victory_finished:
+			show_clear()
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("bag") and not event.is_echo():
@@ -793,11 +766,11 @@ func _input(event: InputEvent) -> void:
 			open_bag()
 		get_viewport().set_input_as_handled()
 	if event.is_action_pressed("pause") and not event.is_echo():
-		if is_instance_valid(overlay) and mode in ["play","camp","shop"]:
+		if is_instance_valid(overlay) and mode in ["play","camp","shop","menu","clear"]:
 			close_overlay()
 		elif mode=="play":
 			show_pause()
-		elif mode=="shop":
+		elif mode in ["shop","clear"]:
 			show_menu()
 		get_viewport().set_input_as_handled()
 
@@ -856,37 +829,86 @@ func show_death() -> void:
 func retry() -> void:
 	load_level()
 
+func show_victory_ceremony() -> void:
+	mode = "ceremony"
+	toast_time = 0.0
+	if is_instance_valid(hud):
+		hud.visible = false
+	hide_equipment_tooltip()
+	if is_instance_valid(overlay):
+		close_overlay()
+	world_ceremony = preload("res://scripts/victory_scroll.gd").new()
+	world_ceremony.game = self
+	world_ceremony.collection_finished.connect(begin_homecoming)
+	ui.add_child(world_ceremony)
+
+func remove_world_ceremony() -> void:
+	if is_instance_valid(world_ceremony):
+		ui.remove_child(world_ceremony)
+		world_ceremony.queue_free()
+	world_ceremony = null
+
+func begin_homecoming() -> void:
+	if not is_instance_valid(level) or not level.cutscene_active:
+		return
+	if is_instance_valid(world_ceremony):
+		var fade = world_ceremony.create_tween()
+		fade.tween_property(world_ceremony,"modulate:a",0.0,0.25)
+		fade.tween_callback(start_homecoming_scene)
+	else:
+		start_homecoming_scene()
+
+func start_homecoming_scene() -> void:
+	if not is_instance_valid(level) or not level.cutscene_active:
+		return
+	remove_world_ceremony()
+	ending_view = preload("res://scripts/ending_view.gd").new()
+	ending_view.game = self
+	ending_view.ceremony_finished.connect(func():
+		if is_instance_valid(level) and level.cutscene_active:
+			level.finish_victory_cutscene())
+	ui.add_child(ending_view)
+
 func show_clear() -> void:
 	if mode=="clear":
 		return
 	mode = "clear"
-	open_overlay("第一盏灯，亮了","青竹灯已收入三灯图鉴。灯市现已开放，后续旅程正在筹备。")
-	action_button(overlay,"查看三灯图鉴",Vector2(315,385),Vector2(270,54),show_codex,"primary").grab_focus()
-	action_button(overlay,"返回营地",Vector2(605,385),Vector2(270,54),show_camp,"secondary")
-	text(overlay,"集齐三盏灵灯，完成归灯之旅。",Vector2(315,470),15,C_MUTED)
+	remove_world_ceremony()
+	toast_time = 0.0
+	if is_instance_valid(hud):
+		hud.visible = false
+	if is_instance_valid(ending_view):
+		ending_view.show_completion()
+	else:
+		ending_view = preload("res://scripts/ending_view.gd").new()
+		ending_view.game = self
+		ending_view.kind = "clear"
+		ui.add_child(ending_view)
 
-func show_victory_portal() -> void:
-	if is_instance_valid(victory_portal) or not is_instance_valid(hud):
+func show_victory_save_error() -> void:
+	remove_world_ceremony()
+	mode = "ceremony"
+	if not is_instance_valid(ending_view):
+		ending_view = preload("res://scripts/ending_view.gd").new()
+		ending_view.game = self
+		ending_view.kind = "save_error"
+		ui.add_child(ending_view)
+	ending_view.show_save_error(Session.save_error)
+
+func revisit_cleared_path() -> void:
+	if not is_instance_valid(level):
+		show_menu()
 		return
-	victory_portal = Control.new()
-	victory_portal.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	victory_portal.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hud.add_child(victory_portal)
-	var pillar = TextureRect.new()
-	pillar.texture = DB.texture("art/ui/codex/exit_pillar.png")
-	pillar.position = Vector2(990,145)
-	pillar.size = Vector2(240,480)
-	pillar.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pillar.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	pillar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	victory_portal.add_child(pillar)
-	var title = text(victory_portal,"通 关",Vector2(1020,120),28,Color("f4dfaa"))
-	title.size = Vector2(180,34)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_color_override("font_outline_color",Color("14281f"))
-	title.add_theme_constant_override("outline_size",4)
-	action_button(victory_portal,"返回主菜单  W",Vector2(970,600),Vector2(270,48),show_menu,"primary").grab_focus()
-
+	if is_instance_valid(ending_view):
+		ui.remove_child(ending_view)
+		ending_view.queue_free()
+	ending_view = null
+	mode = "play"
+	level.player.set_physics_process(true)
+	world_ceremony = preload("res://scripts/victory_scroll.gd").new()
+	world_ceremony.game = self
+	world_ceremony.final_state = true
+	ui.add_child(world_ceremony)
 
 func show_error(value: String) -> void:
 	open_overlay("灯火暂未记下",value)
@@ -1073,7 +1095,8 @@ func adjust_hp(_old_hp: int) -> void:
 
 func hide_equipment_tooltip() -> void:
 	if is_instance_valid(equipment_tooltip):
-		equipment_tooltip.get_parent().remove_child(equipment_tooltip)
+		# Mouse-exit may fire while the UI tree itself is being removed.
+		equipment_tooltip.hide()
 		equipment_tooltip.queue_free()
 	equipment_tooltip = null
 
