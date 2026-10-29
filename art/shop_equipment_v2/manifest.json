@@ -1,0 +1,68 @@
+[
+  {
+    "file": "01_bamboo_staff_common.png",
+    "sha256": "9bd1d03be1e85b5b176d0e11f24cb235ea2c84660630084f8f3ded0c647d9ade",
+    "width": 1254,
+    "height": 1254,
+    "format": "Format32bppArgb",
+    "transparent_samples": 21066,
+    "solid_samples": 3414,
+    "strong_edge_pixels": 0,
+    "status": "pending_user_approval"
+  },
+  {
+    "file": "02_mist_staff_fine.png",
+    "sha256": "af437939b15da49beccde2e53b1fece87494b13d3cdc34d11401c311e8b1bbab",
+    "width": 1254,
+    "height": 1254,
+    "format": "Format32bppArgb",
+    "transparent_samples": 20032,
+    "solid_samples": 4334,
+    "strong_edge_pixels": 0,
+    "status": "pending_user_approval"
+  },
+  {
+    "file": "03_returning_light_staff_spirit.png",
+    "sha256": "7c4e18d641306a9451c09650a171c06d0bd77c76feeecaff2dd169399d78c304",
+    "width": 1254,
+    "height": 1254,
+    "format": "Format32bppArgb",
+    "transparent_samples": 20196,
+    "solid_samples": 4261,
+    "strong_edge_pixels": 0,
+    "status": "pending_user_approval"
+  },
+  {
+    "file": "04_bamboo_charm_common.png",
+    "sha256": "811e2c96ee261cd754d6e8b9b82c8458dceac3fc9717e2f320e64424f5e4ba71",
+    "width": 1254,
+    "height": 1254,
+    "format": "Format32bppArgb",
+    "transparent_samples": 20921,
+    "solid_samples": 3581,
+    "strong_edge_pixels": 0,
+    "status": "pending_user_approval"
+  },
+  {
+    "file": "05_mist_peace_knot_fine.png",
+    "sha256": "3e88d6b757d3743e20827a284e634ffc5cdfe6c666224d5bd8a15264a376d70f",
+    "width": 1254,
+    "height": 1254,
+    "format": "Format32bppArgb",
+    "transparent_samples": 20078,
+    "solid_samples": 4369,
+    "strong_edge_pixels": 0,
+    "status": "pending_user_approval"
+  },
+  {
+    "file": "06_everbright_heart_charm_spirit.png",
+    "sha256": "a0fe347c60668bfec189bc5d0d9692bae7ee06b8c75d3806da2356f632e85e35",
+    "width": 1254,
+    "height": 1254,
+    "format": "Format32bppArgb",
+    "transparent_samples": 19989,
+    "solid_samples": 4517,
+    "strong_edge_pixels": 0,
+    "status": "pending_user_approval"
+  }
+]
