@@ -1,85 +1,44 @@
 extends Node2D
-## 阿烁跑动：不切图，用网格蒙皮对整张 run_a 做腿部形变。
-## 双手、灯坠、短棍、披风始终是一整张完整图像，不会再出现
-## “手少一截”或“后腿只剩一只鞋”的接缝问题。
+## 阿烁跑动：按实际位移播放 6 张完整关键帧（run_1..run_6），
+## 一个循环覆盖左右各一步，不再切分肢体或做网格蒙皮。
 
 signal footstep(side: int)
 
 const TEX_ANCHOR := Vector2(256.0, 456.0)
-const GRID := 32
+const FRAME_COUNT := 6
+## 19 世界像素一帧：260 的移动速度下约 13.7 帧/秒、2.3 个完整步态循环/秒。
+const STEP_DISTANCE := 19.0
 
-var mesh_instance: MeshInstance2D
-var shader_material: ShaderMaterial
-var phase := 0.0
-var speed_mix := 1.0
+var frame_sprite: Sprite2D
+var run_frames: Array[Texture2D] = []
+var total_distance := 0.0
+var frame_step := 0
 
 func _ready() -> void:
-	position = -TEX_ANCHOR
-	mesh_instance = MeshInstance2D.new()
-	mesh_instance.texture = DB.pose("hero", "run_a")
-	mesh_instance.mesh = build_mesh()
-	mesh_instance.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
-	shader_material = ShaderMaterial.new()
-	shader_material.shader = load("res://scripts/run_warp.gdshader")
-	mesh_instance.material = shader_material
-	add_child(mesh_instance)
+	for i in range(1, FRAME_COUNT + 1):
+		run_frames.append(DB.pose("hero", "run_%d" % i))
+	frame_sprite = Sprite2D.new()
+	frame_sprite.centered = false
+	frame_sprite.position = -TEX_ANCHOR
+	frame_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+	add_child(frame_sprite)
 	reset()
 
-func build_mesh() -> ArrayMesh:
-	var vertices := PackedVector3Array()
-	var uvs := PackedVector2Array()
-	var indices := PackedInt32Array()
-	var size := 512.0
-	for y in range(GRID + 1):
-		for x in range(GRID + 1):
-			var px := size * x / GRID
-			var py := size * y / GRID
-			vertices.append(Vector3(px, py, 0.0))
-			uvs.append(Vector2(px / size, py / size))
-	for y in range(GRID):
-		for x in range(GRID):
-			var i := y * (GRID + 1) + x
-			var i_right := i + 1
-			var i_below := i + (GRID + 1)
-			var i_below_right := i_below + 1
-			indices.append(i)
-			indices.append(i_below)
-			indices.append(i_right)
-			indices.append(i_right)
-			indices.append(i_below)
-			indices.append(i_below_right)
-	var arrays := []
-	arrays.resize(Mesh.ARRAY_MAX)
-	arrays[Mesh.ARRAY_VERTEX] = vertices
-	arrays[Mesh.ARRAY_TEX_UV] = uvs
-	arrays[Mesh.ARRAY_INDEX] = indices
-	var mesh := ArrayMesh.new()
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
-
 func reset() -> void:
-	phase = 0.0
-	update_material()
+	total_distance = 0.0
+	frame_step = 0
+	if frame_sprite != null and not run_frames.is_empty():
+		frame_sprite.texture = run_frames[0]
 
-## distance 为世界像素。130 世界像素一个完整步态周期，
-## 与 260 的移动速度配合约 2 个周期/秒。
 func advance(distance: float, speed_ratio: float) -> void:
-	var previous := phase
-	phase = fposmod(phase + distance / 130.0 * TAU, TAU)
-	speed_mix = clampf(speed_ratio, 0.0, 1.0)
-	# 两次落脚：phase 过 0 和过 PI 各一次，用来在脚下生成尘点。
-	if previous > phase and distance > 0.0:
-		footstep.emit(0)
-	if previous < PI and phase >= PI:
-		footstep.emit(1)
-	update_material()
-
-func update_material() -> void:
-	if shader_material == null:
+	if distance <= 0.0 or speed_ratio <= 0.0 or run_frames.is_empty():
 		return
-	shader_material.set_shader_parameter("phase", phase)
-	shader_material.set_shader_parameter("leg_amp", 15.0 * speed_mix)
-	shader_material.set_shader_parameter("leg_lift", 10.0 * speed_mix)
-	shader_material.set_shader_parameter("lean", 0.038 + 0.008 * sin(phase * 2.0))
-	shader_material.set_shader_parameter("bob", 3.2 * (0.5 - 0.5 * cos(phase * 2.0 * TAU)))
-	shader_material.set_shader_parameter("cape_amp", 2.2 * speed_mix)
+	var previous_step := frame_step
+	total_distance += distance
+	frame_step = int(floor(total_distance / STEP_DISTANCE))
+	for step in range(previous_step + 1, frame_step + 1):
+		var frame_index := step % run_frames.size()
+		frame_sprite.texture = run_frames[frame_index]
+		# 第 2、5 张是关键落地帧：左右脚各发一次尘点。
+		if frame_index == 1 or frame_index == 4:
+			footstep.emit(0 if frame_index == 1 else 1)

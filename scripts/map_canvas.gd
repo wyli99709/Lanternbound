@@ -1,5 +1,11 @@
 extends Control
 
+## 第二、三关整块用绘制好的章节图，rect 与灯位按各自的构图定。
+const NODE_ICONS := {
+	1: {"path": "art/ui/map/island_02_mist.png", "rect": Rect2(-130, -176, 260, 260), "lamp": Vector2(-12, -78)},
+	2: {"path": "art/ui/map/island_03_cloud.png", "rect": Rect2(-130, -176, 260, 260), "lamp": Vector2(-3, -53)},
+}
+
 var clock = 0.0
 
 func _ready() -> void:
@@ -13,10 +19,10 @@ func _draw() -> void:
 	# World-map scenery is drawn in the game's own palette and uses its own art.
 	for i in 3:
 		var entry = DB.registry.levels[i]
-		var pos = Vector2(entry.map_position[0],entry.map_position[1])
+		var pos = Vector2(entry.map_position[0],entry.map_position[1]-52)
 		if i>0:
 			var previous = DB.registry.levels[i-1]
-			var from = Vector2(previous.map_position[0],previous.map_position[1])+Vector2(80,35)
+			var from = Vector2(previous.map_position[0],previous.map_position[1]-52)+Vector2(80,35)
 			var to = pos+Vector2(-90,25)
 			for step in 24:
 				var point = from.bezier_interpolate(from+Vector2(80,65),to+Vector2(-80,65),to,step/23.0)
@@ -32,14 +38,22 @@ func _draw() -> void:
 func island(pos: Vector2, index: int, entry: Dictionary) -> void:
 	var enterable = DB.level_enterable(entry.id,Session.profile)
 	var unlocked = DB.level_unlocked(entry.id,Session.profile)
-	var light = Color("d7dba3") if index==0 else Color("99bcb3")
-	var rock = Color("476854") if index==0 else Color("456b76")
+	var light = Color("d7dba3")
+	var rock = Color("476854")
 	if not unlocked:
 		light = Color("77918b")
 		rock = Color("3c5558")
 	draw_set_transform(pos+Vector2(0,68),0,Vector2(1.8,0.26))
 	draw_circle(Vector2.ZERO,80,Color(0.04,0.17,0.15,0.18))
 	draw_set_transform(pos)
+	# 第二、三关整块换成画好的章节图：岛、亭、灯、石桥/云峰都在图里。
+	if index>=1:
+		var cfg: Dictionary = NODE_ICONS[index]
+		var tint := Color.WHITE if enterable else (Color(0.88,0.93,0.91,0.98) if unlocked else Color(0.72,0.81,0.79,0.95))
+		draw_texture_rect(DB.texture(cfg.path),cfg.rect,false,tint)
+		island_badge(enterable,unlocked,index,cfg.lamp)
+		draw_set_transform(Vector2.ZERO)
+		return
 	var ridge = PackedVector2Array([Vector2(-118,-10),Vector2(-91,-31),Vector2(-42,-26),Vector2(-17,-41),Vector2(27,-33),Vector2(61,-43),Vector2(117,-12),Vector2(104,24),Vector2(66,34),Vector2(32,76),Vector2(4,60),Vector2(-30,88),Vector2(-63,48),Vector2(-107,30)])
 	draw_colored_polygon(ridge,rock)
 	var top = PackedVector2Array([Vector2(-118,-10),Vector2(-91,-31),Vector2(-42,-26),Vector2(-17,-41),Vector2(27,-33),Vector2(61,-43),Vector2(117,-12),Vector2(83,12),Vector2(23,21),Vector2(-43,13),Vector2(-96,14)])
@@ -51,24 +65,24 @@ func island(pos: Vector2, index: int, entry: Dictionary) -> void:
 	for i in 4:
 		var x = -77+i*48
 		draw_line(Vector2(x,23),Vector2(x+9,46+(i%2)*13),Color(0.75,0.88,0.71,0.16),3,true)
-	if index==0:
-		for x in [-78,83]:
-			draw_line(Vector2(x,-12),Vector2(x-4,-126),Color("325a3b"),6,true)
-			for y in [-50,-80,-105]:
-				draw_line(Vector2(x,y),Vector2(x+22,y-14),Color("5b8b59"),5,true)
-				draw_line(Vector2(x,y+5),Vector2(x-22,y-8),Color("4c7d50"),5,true)
-	elif index==1:
-		draw_arc(Vector2(0,-30),67,PI,TAU,28,Color("c7d9cc"),10,true)
-		draw_line(Vector2(-79,-26),Vector2(79,-26),Color("b5cdbd"),8,true)
-	else:
-		draw_colored_polygon(PackedVector2Array([Vector2(-85,-14),Vector2(-31,-155),Vector2(18,-54),Vector2(45,-126),Vector2(93,-11)]),Color("789e9b"))
-		draw_colored_polygon(PackedVector2Array([Vector2(-48,-109),Vector2(-31,-155),Vector2(-10,-109),Vector2(-28,-119)]),Color("d9e6d7"))
+	for x in [-78,83]:
+		draw_line(Vector2(x,-12),Vector2(x-4,-126),Color("325a3b"),6,true)
+		for y in [-50,-80,-105]:
+			draw_line(Vector2(x,y),Vector2(x+22,y-14),Color("5b8b59"),5,true)
+			draw_line(Vector2(x,y+5),Vector2(x-22,y-8),Color("4c7d50"),5,true)
+	island_badge(enterable,unlocked,index)
+	draw_set_transform(Vector2.ZERO)
+
+## 灯、锁与可进入光圈；三种岛共用同一套状态标记。
+func island_badge(enterable: bool, unlocked: bool, index: int, lamp_pos: Vector2 = Vector2(0,-89)) -> void:
+	var glow_center := Vector2(0,-89) if index==0 else lamp_pos
 	var glow = (0.19+sin(clock*2)*0.035) if enterable else 0.04
-	draw_circle(Vector2(0,-89),66,Color(1,0.77,0.35,glow))
-	var shrine = DB.texture("assets/environment/lantern_shrine.png")
-	draw_texture_rect(shrine,Rect2(-58,-173,116,155),false,Color.WHITE if enterable else Color(0.69,0.8,0.78,0.7))
+	draw_circle(glow_center,66,Color(1,0.77,0.35,glow))
+	if index==0:
+		var shrine = DB.texture("assets/environment/lantern_shrine.png")
+		draw_texture_rect(shrine,Rect2(-58,-173,116,155),false,Color.WHITE if enterable else Color(0.69,0.8,0.78,0.7))
 	if not enterable:
-		var lock_center = Vector2(0,-72)
+		var lock_center := Vector2(0,-72) if index==0 else lamp_pos+Vector2(0,2)
 		draw_circle(lock_center,27,Color(0.06,0.18,0.18,0.92))
 		if not unlocked:
 			draw_arc(lock_center+Vector2(0,-5),9,PI,TAU,15,Color("d8d4b5"),3,true)
@@ -79,4 +93,3 @@ func island(pos: Vector2, index: int, entry: Dictionary) -> void:
 				draw_circle(lock_center+Vector2(x,0),2.5,Color("d8d4b5"))
 	else:
 		draw_arc(Vector2(0,-10),42+sin(clock*2)*2,0,TAU,40,Color(1,0.78,0.36,0.7),2,true)
-	draw_set_transform(Vector2.ZERO)

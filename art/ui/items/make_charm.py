@@ -1,4 +1,8 @@
-"""Dedicated 青竹护符 icon (green jade charm with bamboo leaves)."""
+"""Dedicated 青竹护符 icon (green jade charm with bamboo leaves).
+
+注意：bamboo_charm.png 已在 2026-10-25 换成水彩绘制版，
+重跑本脚本会用旧的扁平版覆盖它。旧图备份在 art/ui/legacy/。
+"""
 from __future__ import annotations
 
 import math

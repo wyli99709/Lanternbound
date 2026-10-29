@@ -20,6 +20,7 @@ var hp_text: Label
 var xp_text: Label
 var readiness_text: Label
 var portrait_level: Label
+var hint_panel: Panel
 var map_buttons: Dictionary = {}
 var toast_text = ""
 var toast_time = 0.0
@@ -33,6 +34,17 @@ var dialogue_progress: Label
 var dialogue_accent: ColorRect
 var victory_portal: Control
 
+const C_INK := Color("102622")
+const C_PANEL := Color("183b34")
+const C_PANEL_RAISED := Color("204a40")
+const C_LINE := Color("557b6d")
+const C_TEXT := Color("f3efdf")
+const C_MUTED := Color("a8c0b4")
+const C_GOLD := Color("e9b85f")
+const C_MINT := Color("70c6a2")
+const C_SKY := Color("71b9d2")
+const C_CORAL := Color("df7867")
+
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	var layer = CanvasLayer.new()
@@ -45,14 +57,21 @@ func _ready() -> void:
 	var font = SystemFont.new()
 	font.font_names = PackedStringArray(["Microsoft YaHei UI","Microsoft YaHei","Noto Sans CJK SC","sans-serif"])
 	theme.default_font = font
-	theme.default_font_size = 20
-	theme.set_color("font_color","Label",Color("f5e9c7"))
-	theme.set_color("font_color","Button",Color("f5e9c7"))
-	theme.set_color("font_disabled_color","Button",Color("81968a"))
-	for state in ["normal","hover","pressed","disabled","focus"]:
-		theme.set_stylebox(state,"Button",style(Color("386852") if state=="hover" else Color("244c41"),Color("f6a04d") if state in ["hover","focus"] else Color("668d72")))
-	theme.set_stylebox("background","ProgressBar",style(Color("102c27"),Color("456653")))
-	theme.set_stylebox("fill","ProgressBar",style(Color("72bca3"),Color("72bca3")))
+	theme.default_font_size = 18
+	theme.set_color("font_color","Label",C_TEXT)
+	theme.set_color("font_color","Button",C_TEXT)
+	theme.set_color("font_hover_color","Button",Color.WHITE)
+	theme.set_color("font_pressed_color","Button",C_GOLD)
+	theme.set_color("font_disabled_color","Button",Color("71867d"))
+	theme.set_constant("h_separation","Button",10)
+	theme.set_constant("outline_size","Label",0)
+	theme.set_stylebox("normal","Button",style(C_PANEL_RAISED,C_LINE))
+	theme.set_stylebox("hover","Button",style(Color("2a5b4b"),C_MINT))
+	theme.set_stylebox("pressed","Button",style(Color("142f29"),C_GOLD))
+	theme.set_stylebox("disabled","Button",style(Color("1a332e"),Color("344f46")))
+	theme.set_stylebox("focus","Button",style(Color("244d40"),C_GOLD))
+	theme.set_stylebox("background","ProgressBar",style(Color("0e211e"),Color("38574d")))
+	theme.set_stylebox("fill","ProgressBar",style(C_MINT,C_MINT))
 	ui.theme = theme
 	layer.add_child(ui)
 	show_menu()
@@ -76,14 +95,22 @@ func style(fill: Color, border: Color) -> StyleBoxFlat:
 	s.bg_color = fill
 	s.border_color = border
 	s.set_border_width_all(1)
-	s.set_corner_radius_all(10)
+	s.set_corner_radius_all(6)
+	s.content_margin_left = 12
+	s.content_margin_right = 12
+	s.content_margin_top = 7
+	s.content_margin_bottom = 7
 	return s
 
 func box(parent: Node, rect: Rect2, fill: Color=Color("183d36")) -> Panel:
 	var panel = Panel.new()
 	panel.position = rect.position
 	panel.size = rect.size
-	panel.add_theme_stylebox_override("panel",style(fill,Color("668d72")))
+	var panel_style = style(fill,Color("46695d"))
+	panel_style.shadow_color = Color(0.01,0.04,0.035,0.25)
+	panel_style.shadow_size = 10
+	panel_style.shadow_offset = Vector2(0,4)
+	panel.add_theme_stylebox_override("panel",panel_style)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(panel)
 	return panel
@@ -108,9 +135,61 @@ func button(parent: Node, caption: String, pos: Vector2, dims: Vector2, callback
 	parent.add_child(b)
 	return b
 
+func action_button(parent: Node, caption: String, pos: Vector2, dims: Vector2, callback: Callable, variant: String="primary", disabled: bool=false) -> Button:
+	var b = button(parent,caption,pos,dims,callback,disabled)
+	var colors := {
+		"primary":[Color("8d6432"),C_GOLD,Color("a97739")],
+		"secondary":[C_PANEL_RAISED,C_LINE,Color("2a5b4b")],
+		"quiet":[Color(0.055,0.12,0.105,0.82),Color("48685c"),Color("1a3a32")],
+		"danger":[Color("5a3935"),Color("a76559"),Color("71443d")]
+	}
+	var palette: Array = colors.get(variant,colors.secondary)
+	for state in ["normal","hover","pressed","disabled","focus"]:
+		var fill: Color = palette[0]
+		var border: Color = palette[1]
+		if state=="hover":
+			fill = palette[2]
+		elif state=="pressed":
+			fill = C_INK
+		elif state=="disabled":
+			fill = Color("1b302b")
+			border = Color("344b43")
+		elif state=="focus":
+			border = C_GOLD
+		b.add_theme_stylebox_override(state,style(fill,border))
+	return b
+
+func panel_header(parent: Node, title: String, subtitle: String, right_text: String="", origin: Vector2=Vector2.ZERO) -> void:
+	text(parent,title,origin+Vector2(46,28),30,C_TEXT)
+	var rule = ColorRect.new()
+	rule.position = origin+Vector2(46,76)
+	rule.size = Vector2(54,3)
+	rule.color = C_GOLD
+	parent.add_child(rule)
+	if not subtitle.is_empty():
+		text(parent,subtitle,origin+Vector2(46,91),16,C_MUTED)
+	if not right_text.is_empty():
+		var badge = text(parent,right_text,origin+Vector2(775,38),17,C_GOLD)
+		badge.size = Vector2(270,28)
+		badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+
+func stat_chip(parent: Node, label: String, value: String, pos: Vector2, width: float=145.0, accent: Color=C_GOLD) -> void:
+	var chip = Panel.new()
+	chip.position = pos
+	chip.size = Vector2(width,54)
+	chip.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	chip.add_theme_stylebox_override("panel",style(Color("142f29"),Color("36584d")))
+	parent.add_child(chip)
+	text(chip,label,Vector2(12,6),12,C_MUTED)
+	text(chip,value,Vector2(12,24),19,accent)
+
 func icon(parent: Node, id: String, pos: Vector2, side: float=52) -> void:
+	icon_path(parent,"assets/ui/"+id+".png",pos,side)
+
+## 装备图标来自 data/equipment.json 的 icon 字段，允许 assets/ui 以外的路径。
+func icon_path(parent: Node, path: String, pos: Vector2, side: float=52) -> void:
 	var image = TextureRect.new()
-	image.texture = DB.texture("assets/ui/"+id+".png")
+	image.texture = DB.texture(path)
 	image.position = pos
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.size = Vector2.ONE*side
@@ -135,24 +214,23 @@ func backdrop() -> void:
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	ui.add_child(background)
 	var shade = ColorRect.new()
-	shade.color = Color(0.035,0.12,0.10,0.38)
+	shade.color = Color(0.035,0.12,0.10,0.28)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(shade)
 	var shrine = TextureRect.new()
 	shrine.texture = DB.texture("assets/environment/lantern_shrine.png")
-	shrine.position = Vector2(895,300)
+	shrine.position = Vector2(930,285)
 	shrine.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	shrine.size = Vector2(220,294)
+	shrine.size = Vector2(190,255)
 	ui.add_child(shrine)
-	shrine.set_deferred("size",Vector2(220,294))
+	shrine.set_deferred("size",Vector2(190,255))
 	var hero = TextureRect.new()
 	hero.texture = DB.pose("hero","idle")
-	hero.position = Vector2(590,208)
+	hero.position = Vector2(565,208)
 	hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	hero.size = Vector2(440,440)
+	hero.size = Vector2(430,430)
 	ui.add_child(hero)
-	hero.set_deferred("size",Vector2(440,440))
-	text(ui,"山间的灯，记得每个人回家的方向。",Vector2(695,635),20)
+	hero.set_deferred("size",Vector2(430,430))
 
 func show_menu() -> void:
 	discard_level()
@@ -173,14 +251,29 @@ func show_menu() -> void:
 	var world_map = preload("res://scripts/map_canvas.gd").new()
 	world_map.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(world_map)
-	box(ui,Rect2(24,20,1232,94),Color(0.045,0.13,0.12,0.94))
-	text(ui,"归灯记",Vector2(49,31),38)
-	text(ui,"山 海 归 途",Vector2(225,46),24,Color("dfc78c"))
-	text(ui,"三盏灯，一条归乡路",Vector2(50,124),20,Color("163c36"))
-	text(ui,"阿烁  Lv.%d     灵砂 %d" % [Session.profile.level,Session.profile.materials.spirit_sand],Vector2(905,52),20)
+	var header = Panel.new()
+	header.position = Vector2(24,20)
+	header.size = Vector2(1232,88)
+	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	header.add_theme_stylebox_override("panel",style(Color(0.035,0.095,0.082,0.94),Color("4b7061")))
+	ui.add_child(header)
+	text(header,"归灯记",Vector2(24,13),36)
+	text(header,"山海归途  /  青竹山径",Vector2(175,28),17,C_GOLD)
+	var accent = ColorRect.new()
+	accent.position = Vector2(24,70)
+	accent.size = Vector2(52,3)
+	accent.color = C_GOLD
+	header.add_child(accent)
+	text(header,"阿烁",Vector2(930,15),15,C_MUTED)
+	text(header,"Lv.%d" % Session.profile.level,Vector2(930,39),22,C_TEXT)
+	icon(header,"spirit_sand",Vector2(1090,22),34)
+	text(header,str(Session.profile.materials.spirit_sand),Vector2(1132,24),19,C_GOLD)
+	var map_kicker = text(ui,"旅程地图",Vector2(34,126),14,C_TEXT)
+	map_kicker.add_theme_color_override("font_outline_color",C_INK)
+	map_kicker.add_theme_constant_override("outline_size",3)
 	map_buttons.clear()
 	for entry in DB.registry.levels:
-		var pos = Vector2(entry.map_position[0],entry.map_position[1])
+		var pos = Vector2(entry.map_position[0],entry.map_position[1]-52)
 		var enterable = DB.level_enterable(entry.id,Session.profile)
 		var unlocked = DB.level_unlocked(entry.id,Session.profile)
 		var map_button = button(ui,"",pos+Vector2(-113,-190),Vector2(226,251),func():select_map(entry.id),not enterable)
@@ -191,38 +284,50 @@ func show_menu() -> void:
 		map_button.add_theme_stylebox_override("hover",style(Color(1,0.9,0.6,0.035),Color(1,0.9,0.6,0.06)))
 		map_button.add_theme_stylebox_override("focus",StyleBoxEmpty.new())
 		map_buttons[entry.id] = map_button
-		var title = text(ui,"%02d  %s" % [entry.chapter_number,entry.title],pos+Vector2(-130,68),25,Color("f5e9c7"))
+		var title = text(ui,"%02d  %s" % [entry.chapter_number,entry.title],pos+Vector2(-145,66),23,C_TEXT)
 		title.size = Vector2(260,38)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		title.add_theme_color_override("font_outline_color",Color("183d36"))
-		title.add_theme_constant_override("outline_size",6)
+		title.add_theme_color_override("font_outline_color",C_INK)
+		title.add_theme_constant_override("outline_size",5)
 		var state_text = ("已修复 · 可重游" if entry.id in Session.profile.cleared_levels else "从山径出发") if enterable else ("已解锁 · 筹备中" if unlocked else "尚未解锁 · 需通关上一关")
-		var caption = text(ui,state_text,pos+Vector2(-155,108),17,Color("f5e9c7"))
+		var caption = text(ui,state_text,pos+Vector2(-155,105),15,C_TEXT)
 		caption.size = Vector2(310,30)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		caption.add_theme_color_override("font_outline_color",Color("183d36"))
-		caption.add_theme_constant_override("outline_size",5)
-	box(ui,Rect2(24,610,1232,88),Color(0.045,0.13,0.12,0.96))
-	button(ui,"新的旅程",Vector2(44,631),Vector2(170,45),confirm_new)
-	button(ui,"营地整备",Vector2(231,631),Vector2(170,45),show_camp)
-	button(ui,"灯市" if Session.shop_unlocked() else "灯市 · 未开启",Vector2(418,631),Vector2(170,45),show_shop)
-	button(ui,"三灯图鉴 %d/3" % Session.lamp_count(),Vector2(605,631),Vector2(170,45),show_codex)
-	button(ui,"离开",Vector2(1080,631),Vector2(150,45),func():get_tree().quit())
-	text(ui,"B 背包 · V 技能 · Esc 暂停",Vector2(800,641),15,Color("a9c4ad"))
+	var footer = Panel.new()
+	footer.position = Vector2(24,615)
+	footer.size = Vector2(1232,80)
+	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	footer.add_theme_stylebox_override("panel",style(Color(0.035,0.095,0.082,0.97),Color("4b7061")))
+	ui.add_child(footer)
+	action_button(footer,"开始新旅程",Vector2(16,16),Vector2(190,48),confirm_new,"primary")
+	action_button(footer,"营地整备  C",Vector2(218,16),Vector2(190,48),show_camp,"secondary")
+	action_button(footer,"灯市" if Session.shop_unlocked() else "灯市 · 未开启",Vector2(420,16),Vector2(170,48),show_shop,"quiet")
+	action_button(footer,"三灯图鉴  %d/3" % Session.lamp_count(),Vector2(603,16),Vector2(205,48),show_codex,"secondary")
+	var journey_state = text(footer,"第一盏灯尚待点亮",Vector2(842,27),15,C_MUTED)
+	if Session.has_lamp("level_01"):
+		journey_state.text = "青竹灯已归位  ·  下一段旅程筹备中"
+	action_button(footer,"退出",Vector2(1086,16),Vector2(124,48),func():get_tree().quit(),"quiet")
 	map_buttons.level_01.grab_focus()
 	if Session.recovered_backup:
 		text(ui,"已从上一份有效存档恢复。",Vector2(50,565),18)
 
 func show_shop() -> void:
 	if not Session.shop_unlocked():
-		open_overlay("灯市","击败青竹山径的竹甲守卫，点亮第一盏灯后，灯市才会开门。")
-		button(overlay,"返回地图",Vector2(350,410),Vector2(560,52),show_menu)
+		open_overlay("灯市","击败青竹山径的竹甲守卫，点亮第一盏灯后，货架便会开放。")
+		action_button(overlay,"返回旅程地图",Vector2(360,410),Vector2(560,52),show_menu,"secondary")
 		return
-	open_overlay("灯市","灵砂 %d    第一档货架筹备中" % Session.profile.materials.spirit_sand)
-	box(overlay,Rect2(350,330,580,130),Color(0.04,0.12,0.10,0.9))
-	text(overlay,"武器 · 护符 · 消耗品",Vector2(385,350),20,Color("dfc78c"))
-	text(overlay,"后续装备上架后，这里会显示价格和购买按钮。",Vector2(385,390),17,Color("a9c4ad"))
-	button(overlay,"返回地图",Vector2(350,500),Vector2(560,52),show_menu)
+	open_overlay("山径灯市","灵砂 %d    ·    货架整理中" % Session.profile.materials.spirit_sand)
+	var shelf = Panel.new()
+	shelf.position = Vector2(330,330)
+	shelf.size = Vector2(620,118)
+	shelf.add_theme_stylebox_override("panel",style(Color("142f29"),Color("486b5d")))
+	overlay.add_child(shelf)
+	icon(shelf,"staff",Vector2(24,24),64)
+	icon(shelf,"charm",Vector2(100,24),64)
+	icon(shelf,"lantern",Vector2(176,24),64)
+	text(shelf,"武器 · 护符 · 消耗品",Vector2(270,24),19,C_GOLD)
+	text(shelf,"新装备与交易即将开放",Vector2(270,58),15,C_MUTED)
+	action_button(overlay,"返回旅程地图",Vector2(330,480),Vector2(620,50),show_menu,"secondary")
 
 func show_codex() -> void:
 	open_overlay("","")
@@ -232,9 +337,14 @@ func show_codex() -> void:
 	shade.color = Color(0.02,0.08,0.065,0.72)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(shade)
-	box(overlay,Rect2(70,50,1140,620),Color(0.035,0.11,0.09,0.97))
-	text(overlay,"三灯图鉴",Vector2(110,78),34)
-	text(overlay,"%d / 3    集齐三盏灯，山海归途" % Session.lamp_count(),Vector2(850,88),18,Color("dfc78c"))
+	box(overlay,Rect2(70,42,1140,636),Color("102922"))
+	text(overlay,"三灯图鉴",Vector2(110,67),32)
+	text(overlay,"收集进度  %d / 3" % Session.lamp_count(),Vector2(850,78),17,C_GOLD)
+	var header_rule = ColorRect.new()
+	header_rule.position = Vector2(110,116)
+	header_rule.size = Vector2(52,3)
+	header_rule.color = C_GOLD
+	overlay.add_child(header_rule)
 	var lamps := [
 		["level_01","青竹灯","青竹山径","竹影守山，灯芯初醒","art/ui/lamps/lamp_01_bamboo.png",Color("8fda96")],
 		["level_02","雾桥灯","雾桥旧渡","雾渡旧桥，灯照归人","art/ui/lamps/lamp_02_mist.png",Color("89c9e6")],
@@ -248,8 +358,7 @@ func show_codex() -> void:
 		card.position = Vector2(x,155)
 		card.size = Vector2(320,390)
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var card_style = style(Color(0.055,0.16,0.13,0.95),lamp[5].darkened(0.25))
-		card_style.set_corner_radius_all(10)
+		var card_style = style(Color("142f29"),lamp[5].darkened(0.25))
 		card.add_theme_stylebox_override("panel",card_style)
 		overlay.add_child(card)
 		var image = TextureRect.new()
@@ -258,24 +367,24 @@ func show_codex() -> void:
 		image.size = Vector2(250,250)
 		image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		image.modulate = Color.WHITE if lit else Color(0.25,0.32,0.28,0.9)
+		image.modulate = Color.WHITE if lit else Color(0.46,0.53,0.56,0.95)
 		card.add_child(image)
-		var title = text(card,lamp[1],Vector2(0,278),27,Color("f4e6c8"))
+		var title = text(card,lamp[1],Vector2(0,278),25,C_TEXT)
 		title.size = Vector2(320,34)
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var place = text(card,lamp[2],Vector2(0,312),15,lamp[5] if lit else Color("7d9582"))
+		var place = text(card,lamp[2],Vector2(0,312),14,lamp[5] if lit else C_MUTED)
 		place.size = Vector2(320,22)
 		place.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var status = text(card,"已点亮" if lit else "未点亮",Vector2(0,342),14,lamp[5] if lit else Color("6f8372"))
+		var status = text(card,"已点亮" if lit else "尚未点亮",Vector2(0,342),14,lamp[5] if lit else Color("71867d"))
 		status.size = Vector2(320,20)
 		status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		var desc = text(card,lamp[3],Vector2(18,370),13,Color("9bb19d"))
+		var desc = text(card,lamp[3],Vector2(18,370),13,C_MUTED)
 		desc.size = Vector2(284,20)
 		desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		index += 1
 	var footer = "三灯归位 · 归灯之旅完成" if Session.all_lamps_lit() else "第一关的灯已亮，后续两盏灯等待点亮"
-	text(overlay,footer,Vector2(110,575),20,Color("dfc78c"))
-	button(overlay,"合上图鉴  [Esc]",Vector2(470,600),Vector2(340,48),close_overlay).grab_focus()
+	text(overlay,footer,Vector2(110,570),17,C_GOLD)
+	action_button(overlay,"合上图鉴  Esc",Vector2(470,606),Vector2(340,46),close_overlay,"secondary").grab_focus()
 
 func select_map(id: String) -> bool:
 	if not DB.level_enterable(id,Session.profile):
@@ -287,8 +396,8 @@ func select_map(id: String) -> bool:
 
 func confirm_new() -> void:
 	open_overlay("开启新的旅程","这将覆盖本机的旅程存档。")
-	button(overlay,"确认新游戏",Vector2(350,410),Vector2(260,55),new_game)
-	button(overlay,"保留现有旅程",Vector2(650,410),Vector2(260,55),show_menu)
+	action_button(overlay,"开启新旅程",Vector2(335,410),Vector2(280,54),new_game,"danger")
+	action_button(overlay,"保留现有旅程",Vector2(635,410),Vector2(310,54),show_menu,"secondary")
 
 func new_game() -> void:
 	if Session.new_game():
@@ -309,15 +418,57 @@ func show_camp() -> void:
 	mode = "camp"
 	clear_ui()
 	backdrop()
-	box(ui,Rect2(65,65,500,620),Color(0.06,0.19,0.16,0.96))
-	text(ui,"修灯人的营地",Vector2(102,95),38)
-	text(ui,"阿烁 · Lv.%d    灵砂 %d" % [Session.profile.level,Session.profile.materials.spirit_sand],Vector2(106,155),23,Color("f6a04d"))
-	text(ui,"师傅说，山路上的灯不只是照路，\n也记得每个人回家的方向。\n\n可今天，青竹山径的灯全都乱了。\n我得去灯台看看。",Vector2(106,210),22)
-	button(ui,"出发 · 青竹山径" if not "level_01" in Session.profile.cleared_levels else "重游 · 青竹山径",Vector2(105,407),Vector2(420,52),start_run).grab_focus()
-	button(ui,"装备 / 强化  [C]",Vector2(105,476),Vector2(420,52),open_character)
-	button(ui,"技能学习 / 升级  [V]",Vector2(105,545),Vector2(420,52),open_skills)
-	button(ui,"返回主菜单",Vector2(105,614),Vector2(420,52),show_menu)
-	text(ui,"第二章 · 后续旅程尚未开放",Vector2(650,110),24)
+	var left_panel = Panel.new()
+	left_panel.position = Vector2(40,44)
+	left_panel.size = Vector2(470,632)
+	left_panel.add_theme_stylebox_override("panel",style(Color("102922"),Color("4d7564")))
+	ui.add_child(left_panel)
+	text(left_panel,"营地整备",Vector2(28,24),13,C_GOLD)
+	text(left_panel,"修灯人的营地",Vector2(28,50),34,C_TEXT)
+	text(left_panel,"阿烁的行前记录",Vector2(30,96),16,C_MUTED)
+	var divider = ColorRect.new()
+	divider.position = Vector2(28,130)
+	divider.size = Vector2(414,1)
+	divider.color = Color("46675a")
+	left_panel.add_child(divider)
+	text(left_panel,"山路上的灯，记得每个人回家的方向。",Vector2(28,154),17,C_TEXT)
+	text(left_panel,"青竹山径的灯火失序了。\n我得去灯台看看。",Vector2(28,186),16,C_MUTED)
+	var stats = Session.stats()
+	stat_chip(left_panel,"角色等级","Lv.%d" % Session.profile.level,Vector2(28,257),120,C_GOLD)
+	stat_chip(left_panel,"攻击力",str(stats.attack),Vector2(160,257),120,C_CORAL)
+	stat_chip(left_panel,"生命上限",str(stats.hp),Vector2(292,257),150,C_MINT)
+	var materials = Panel.new()
+	materials.position = Vector2(28,327)
+	materials.size = Vector2(414,48)
+	materials.add_theme_stylebox_override("panel",style(Color("142f29"),Color("36584d")))
+	left_panel.add_child(materials)
+	icon(materials,"spirit_sand",Vector2(10,8),32)
+	text(materials,"灵砂",Vector2(54,12),15,C_MUTED)
+	text(materials,str(Session.profile.materials.spirit_sand),Vector2(352,8),22,C_GOLD)
+	action_button(left_panel,"出发 · 青竹山径" if not "level_01" in Session.profile.cleared_levels else "重游 · 青竹山径",Vector2(28,395),Vector2(414,50),start_run,"primary").grab_focus()
+	action_button(left_panel,"装备 / 强化  C",Vector2(28,455),Vector2(198,48),open_character,"secondary")
+	action_button(left_panel,"技能修习  V",Vector2(244,455),Vector2(198,48),open_skills,"secondary")
+	action_button(left_panel,"返回主菜单",Vector2(28,516),Vector2(414,44),show_menu,"quiet")
+	var right_panel = Panel.new()
+	right_panel.position = Vector2(785,70)
+	right_panel.size = Vector2(445,240)
+	right_panel.add_theme_stylebox_override("panel",style(Color(0.06,0.13,0.11,0.88),Color("527762")))
+	ui.add_child(right_panel)
+	text(right_panel,"当前旅程",Vector2(24,19),13,C_GOLD)
+	text(right_panel,"第一章  /  青竹山径",Vector2(24,47),23,C_TEXT)
+	text(right_panel,"竹影深处的灵灯，等待重新点亮。",Vector2(24,86),15,C_MUTED)
+	var map_status = "已完成 · 可重游" if Session.has_lamp("level_01") else "进行中 · 从起点出发"
+	text(right_panel,map_status,Vector2(24,128),16,C_MINT)
+	var progress_track = ColorRect.new()
+	progress_track.position = Vector2(24,163)
+	progress_track.size = Vector2(397,6)
+	progress_track.color = Color("29473e")
+	right_panel.add_child(progress_track)
+	var progress_fill = ColorRect.new()
+	progress_fill.size = Vector2(132 if Session.has_lamp("level_01") else 34,6)
+	progress_fill.color = C_GOLD
+	progress_track.add_child(progress_fill)
+	text(right_panel,"下一章 · 雾桥旧渡",Vector2(24,187),14,C_MUTED)
 
 func start_run() -> void:
 	if not DB.level_enterable("level_01",Session.profile):
@@ -345,28 +496,40 @@ func build_hud() -> void:
 	hud = Control.new()
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(hud)
-	box(hud,Rect2(22,19,405,125),Color(0.035,0.07,0.065,0.95))
+	box(hud,Rect2(22,19,405,125),Color(0.035,0.075,0.065,0.94))
 	var portrait = preload("res://scripts/portrait.gd").new()
 	portrait.position = Vector2(23,21)
 	hud.add_child(portrait)
 	portrait_level = text(hud,"",Vector2(27,101),20)
 	portrait_level.size = Vector2(36,28)
 	portrait_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hud_text = text(hud,"阿烁",Vector2(139,25),19,Color("e6bd6d"))
-	hp_bar = progress(hud,Rect2(135,57,270,21),Color("dc4047"))
-	skill_bar = progress(hud,Rect2(135,85,270,18),Color("39a9da"))
-	xp_bar = progress(hud,Rect2(135,111,270,15),Color("e2c445"))
-	hp_text = text(hud,"",Vector2(143,57),14)
-	readiness_text = text(hud,"",Vector2(143,84),13)
-	xp_text = text(hud,"",Vector2(143,108),12)
-	objective = text(hud,"",Vector2(900,27),20,Color("183d36"))
-	text(hud,"青竹山径  /  第一章",Vector2(930,60),19,Color("183d36"))
+	hud_text = text(hud,"阿烁",Vector2(139,24),18,C_GOLD)
+	hp_bar = progress(hud,Rect2(135,54,270,22),Color("df7665"))
+	skill_bar = progress(hud,Rect2(135,83,270,18),C_SKY)
+	xp_bar = progress(hud,Rect2(135,108,270,14),C_GOLD)
+	hp_text = text(hud,"",Vector2(143,56),13)
+	readiness_text = text(hud,"",Vector2(143,83),12)
+	xp_text = text(hud,"",Vector2(143,106),11)
+	var quest_panel = Panel.new()
+	quest_panel.position = Vector2(885,20)
+	quest_panel.size = Vector2(360,77)
+	quest_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	quest_panel.add_theme_stylebox_override("panel",style(Color(0.035,0.075,0.065,0.9),Color("47685b")))
+	hud.add_child(quest_panel)
+	text(quest_panel,"青竹山径  /  第一章",Vector2(15,9),13,C_GOLD)
+	objective = text(quest_panel,"",Vector2(15,32),17,C_TEXT)
 	build_bottom_bar(hud)
-	hint = text(hud,"",Vector2(180,192),20)
-	hint.size = Vector2(920,78)
+	hint_panel = Panel.new()
+	hint_panel.position = Vector2(310,108)
+	hint_panel.size = Vector2(660,52)
+	hint_panel.visible = false
+	hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint_panel.add_theme_stylebox_override("panel",style(Color(0.035,0.075,0.065,0.93),Color("557a69")))
+	hud.add_child(hint_panel)
+	hint = text(hint_panel,"",Vector2(16,0),16,C_TEXT)
+	hint.size = Vector2(628,52)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_color_override("font_outline_color",Color("183d36"))
-	hint.add_theme_constant_override("outline_size",7)
+	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	boss_title = text(hud,"竹甲守卫",Vector2(575,111),23)
 	boss_bar = progress(hud,Rect2(420,153,440,14),Color("d96a55"))
 
@@ -381,10 +544,10 @@ func build_bottom_bar(parent: Node) -> void:
 	]
 	for definition in definitions:
 		var card := Panel.new()
-		card.position = Vector2(definition[4],652)
-		card.size = Vector2(98,58)
+		card.position = Vector2(18+definition[4],647)
+		card.size = Vector2(94,56)
 		card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var card_style = style(Color(0.03,0.105,0.085,0.55),Color(0.62,0.78,0.62,0.72))
+		var card_style = style(Color(0.035,0.09,0.078,0.84),Color(0.48,0.68,0.57,0.82))
 		card_style.set_corner_radius_all(6)
 		card.add_theme_stylebox_override("panel",card_style)
 		parent.add_child(card)
@@ -411,29 +574,24 @@ func build_bottom_bar(parent: Node) -> void:
 		text_back.position = Vector2(40,0)
 		text_back.size = Vector2(58,58)
 		text_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var text_back_style = style(Color(0.015,0.055,0.045,0.80),Color(0,0,0,0))
+		var text_back_style = style(Color(0.015,0.055,0.045,0.84),Color(0,0,0,0))
 		text_back_style.set_corner_radius_all(0)
 		text_back.add_theme_stylebox_override("panel",text_back_style)
 		card.add_child(text_back)
-		var key_label = text(card,definition[2],Vector2(42,0),18,Color("fff6da"))
+		var key_label = text(card,definition[2],Vector2(42,0),17,Color("fff6da"))
 		key_label.add_theme_color_override("font_outline_color",Color("050c0a"))
 		key_label.add_theme_constant_override("outline_size",2)
-		var name_label = text(card,definition[3],Vector2(42,21),11,Color("e4eedb"))
+		var name_label = text(card,definition[3],Vector2(42,21),10,Color("e4eedb"))
 		name_label.add_theme_color_override("font_outline_color",Color("050c0a"))
 		name_label.add_theme_constant_override("outline_size",2)
-		var status = text(card,"",Vector2(42,37),10,Color("ffc05a"))
+		var status = text(card,"",Vector2(42,37),9,C_GOLD)
 		status.size = Vector2(50,16)
 		status.add_theme_color_override("font_outline_color",Color("050c0a"))
 		status.add_theme_constant_override("outline_size",2)
 		skill_status[definition[0]] = status
-	var bag_button = button(parent,"背包  B",Vector2(916,657),Vector2(122,46),open_bag)
-	var skills_button = button(parent,"技能  V",Vector2(1048,657),Vector2(122,46),open_skills)
-	for target in [bag_button,skills_button]:
-		for state in ["normal","hover","pressed","disabled","focus"]:
-			var button_style = style(Color(0.03,0.105,0.085,0.78),Color(0.62,0.78,0.62,0.72))
-			button_style.set_corner_radius_all(6)
-			target.add_theme_stylebox_override(state,button_style)
-	var esc = text(parent,"Esc 暂停",Vector2(1180,672),14,Color("d9e4d5"))
+	action_button(parent,"背包  B",Vector2(910,657),Vector2(122,46),open_bag,"secondary")
+	action_button(parent,"技能  V",Vector2(1042,657),Vector2(122,46),open_skills,"secondary")
+	var esc = text(parent,"Esc 暂停",Vector2(1176,671),12,Color("d9e4d5"))
 	esc.add_theme_color_override("font_outline_color",Color("081412"))
 	esc.add_theme_constant_override("outline_size",3)
 
@@ -500,10 +658,12 @@ func _process(delta: float) -> void:
 		toast_time = maxf(0,toast_time-delta)
 	if level.pending_victory:
 		hint.text = "存档失败，请检查写入权限。"
+		hint_panel.visible = true
 	elif toast_time>0:
 		hint.text = toast_text
+		hint_panel.visible = true
 	else:
-		hint.text = "第三击施加灯印 · U / I 技能引爆 · B 背包 · V 技能" if p.level>=2 else "A/D 移动 · K 二段跳 · 逐次按 J 衔接三段 · B 背包 · V 技能"
+		hint_panel.visible = false
 
 func show_notice(value: String) -> void:
 	toast_text = value
@@ -637,12 +797,17 @@ func open_overlay(title: String, subtitle: String="") -> void:
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	ui.add_child(overlay)
 	var shade = ColorRect.new()
-	shade.color = Color(0.025,0.09,0.07,0.72)
+	shade.color = Color(0.012,0.035,0.03,0.76)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(shade)
-	box(overlay,Rect2(300,170,680,360))
-	text(overlay,title,Vector2(350,205),35)
-	text(overlay,subtitle,Vector2(350,282),21)
+	var modal = box(overlay,Rect2(250,145,780,430),Color("102922"))
+	modal.add_theme_stylebox_override("panel",style(Color("102922"),Color("658575")))
+	if not title.is_empty():
+		panel_header(overlay,title,"", "",Vector2(250,145))
+	if not subtitle.is_empty():
+		var detail = text(overlay,subtitle,Vector2(315,255),17,C_MUTED)
+		detail.size = Vector2(650,70)
+		detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 
 func close_overlay() -> void:
 	if is_instance_valid(overlay):
@@ -655,19 +820,19 @@ func close_overlay() -> void:
 		show_camp()
 
 func show_pause() -> void:
-	open_overlay("歇一会儿","经验、灵砂、装备和技能都会保留；返回营地将放弃本关进度。")
-	button(overlay,"继续战斗",Vector2(350,360),Vector2(260,55),close_overlay).grab_focus()
-	button(overlay,"返回营地",Vector2(650,360),Vector2(260,55),show_camp)
-	button(overlay,"镜头震动："+("开" if shake_enabled else "关"),Vector2(350,440),Vector2(560,45),func():
+	open_overlay("旅程暂停","已获得的经验、灵砂、装备和技能会保留。返回营地将结束本次关卡进度。")
+	action_button(overlay,"继续旅程",Vector2(315,360),Vector2(270,54),close_overlay,"primary").grab_focus()
+	action_button(overlay,"返回营地",Vector2(605,360),Vector2(270,54),show_camp,"secondary")
+	action_button(overlay,"镜头震动  ·  "+("关闭" if shake_enabled else "开启"),Vector2(315,430),Vector2(560,48),func():
 		shake_enabled = not shake_enabled
 		level.shake_enabled = shake_enabled
-		show_pause())
+		show_pause(),"quiet")
 
 func show_death() -> void:
 	mode = "dead"
-	open_overlay("灯火未熄，再试一次","本局获得的经验、灵砂、装备和技能都已保留。\n这一关从山径起点重新开始。")
-	button(overlay,"从山径起点重试",Vector2(350,390),Vector2(260,58),retry).grab_focus()
-	button(overlay,"返回营地",Vector2(650,390),Vector2(260,58),show_camp)
+	open_overlay("灯火未熄","成长与收获已记下。重新出发会从山径起点开始。")
+	action_button(overlay,"从山径起点重试",Vector2(315,385),Vector2(270,54),retry,"primary").grab_focus()
+	action_button(overlay,"返回营地",Vector2(605,385),Vector2(270,54),show_camp,"secondary")
 
 func retry() -> void:
 	load_level()
@@ -676,10 +841,10 @@ func show_clear() -> void:
 	if mode=="clear":
 		return
 	mode = "clear"
-	open_overlay("第一盏灯，亮了","第一关完成 · 第一盏灯已收入三灯图鉴\n灯市已开启，后续旅程尚未开放。")
-	button(overlay,"三灯图鉴",Vector2(350,410),Vector2(260,56),show_codex).grab_focus()
-	button(overlay,"返回营地",Vector2(650,410),Vector2(260,56),show_camp)
-	text(overlay,"集齐三盏灯，即可完成归灯之旅。",Vector2(350,480),18,Color("a9c4ad"))
+	open_overlay("第一盏灯，亮了","青竹灯已收入三灯图鉴。灯市现已开放，后续旅程正在筹备。")
+	action_button(overlay,"查看三灯图鉴",Vector2(315,385),Vector2(270,54),show_codex,"primary").grab_focus()
+	action_button(overlay,"返回营地",Vector2(605,385),Vector2(270,54),show_camp,"secondary")
+	text(overlay,"集齐三盏灵灯，完成归灯之旅。",Vector2(315,470),15,C_MUTED)
 
 func show_victory_portal() -> void:
 	if is_instance_valid(victory_portal) or not is_instance_valid(hud):
@@ -701,12 +866,12 @@ func show_victory_portal() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_color_override("font_outline_color",Color("14281f"))
 	title.add_theme_constant_override("outline_size",4)
-	button(victory_portal,"W 返回主菜单",Vector2(970,600),Vector2(270,48),show_menu).grab_focus()
+	action_button(victory_portal,"返回主菜单  W",Vector2(970,600),Vector2(270,48),show_menu,"primary").grab_focus()
 
 
 func show_error(value: String) -> void:
 	open_overlay("灯火暂未记下",value)
-	button(overlay,"返回",Vector2(350,410),Vector2(560,55),show_menu)
+	action_button(overlay,"返回旅程地图",Vector2(315,410),Vector2(560,52),show_menu,"secondary")
 
 func open_bag() -> void:
 	panel_open = true
@@ -717,47 +882,94 @@ func open_bag() -> void:
 	shade.color = Color(0.025,0.09,0.07,0.78)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(shade)
-	box(overlay,Rect2(120,45,1040,630))
+	box(overlay,Rect2(100,38,1080,644),Color("102922"))
 	var can_enhance = mode=="camp"
 	var p = Session.profile
 	var st = Session.stats()
-	text(overlay,"行囊 · 装备",Vector2(155,70),33)
-	text(overlay,"Lv.%d    攻击 %d    生命 %d    灵砂 %d" % [p.level,st.attack,st.hp,p.materials.spirit_sand],Vector2(157,124),22,Color("f6a04d"))
-	text(overlay,"营地内可强化；战斗中可换装，但不能强化。" if can_enhance else "战斗中可换装；强化只能在营地。",Vector2(157,169),19,Color("a9c4ad"))
-	text(overlay,"当前装备",Vector2(157,215),23)
-	var y = 260
+	# 只有“拥有但没穿”的装备才需要换装区；默认两件都已装备时整块不显示。
+	var alternates: Array = []
+	for id in p.owned_equipment:
+		if p.equipped[DB.items[id].slot] != id:
+			alternates.append(id)
+	var subtitle := "整理装备并查看当前属性" if can_enhance else "当前关卡可更换装备，强化需回到营地。"
+	if not can_enhance and alternates.is_empty():
+		subtitle = "查看当前装备与属性；强化需回到营地。"
+	panel_header(overlay,"装备与行囊" if can_enhance else "行囊装备",subtitle,"灵砂  %d" % p.materials.spirit_sand,Vector2(100,38))
+	stat_chip(overlay,"角色等级","Lv.%d" % p.level,Vector2(150,155),140,C_GOLD)
+	stat_chip(overlay,"攻击力",str(st.attack),Vector2(304,155),140,C_CORAL)
+	stat_chip(overlay,"生命上限",str(st.hp),Vector2(458,155),150,C_MINT)
+	var equipped_panel = Panel.new()
+	equipped_panel.position = Vector2(140,224)
+	equipped_panel.size = Vector2(1000 if alternates.is_empty() else 430,338)
+	equipped_panel.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
+	overlay.add_child(equipped_panel)
+	text(equipped_panel,"已装备",Vector2(20,16),18,C_TEXT)
+	text(equipped_panel,"强化等级",Vector2(880 if alternates.is_empty() else 310,18),12,C_MUTED)
+	var y = 64
 	for slot in ["weapon","charm"]:
 		var target_slot: String = slot
 		var item = DB.items[p.equipped[target_slot]]
-		icon(overlay,"staff" if target_slot=="weapon" else "charm",Vector2(155,y),52)
+		var row = Panel.new()
+		row.position = Vector2(14,y)
+		row.size = Vector2(972 if alternates.is_empty() else 402,116)
+		row.add_theme_stylebox_override("panel",style(Color("1b3b32"),Color("35574b")))
+		equipped_panel.add_child(row)
+		icon_path(row,item.icon,Vector2(12,24),62)
 		var rank = int(p.enhancement_levels[target_slot])
-		text(overlay,item.name+"  +"+str(rank),Vector2(222,y),21)
+		text(row,"武器" if target_slot=="weapon" else "护符",Vector2(86,14),12,C_MUTED)
+		text(row,item.name,Vector2(86,34),19,C_TEXT)
+		var bonus_text = "攻击 +%d" % (item.attack+rank*DB.growth.enhancement.weapon_attack_per_level) if target_slot=="weapon" else "生命 +%d" % (item.max_hp+rank*DB.growth.enhancement.charm_hp_per_level)
+		text(row,bonus_text,Vector2(86,66),14,C_MINT)
+		text(row,"+%d" % rank,Vector2(900 if alternates.is_empty() else 330,31),22,C_GOLD)
 		if can_enhance:
 			var cost = int(DB.growth.enhancement.cost_by_next_level.get(str(rank+1),999))
-			text(overlay,("攻击 +2" if target_slot=="weapon" else "生命 +5")+" / 下次 "+(str(cost) if rank<3 else "—")+" 灵砂",Vector2(222,y+31),17,Color("a9c4ad"))
-			button(overlay,"强化" if rank<3 else "已满级",Vector2(525,y+3),Vector2(150,49),func():
+			action_button(row,"强化  ·  %d 灵砂" % cost if rank<3 else "最高等级",Vector2(700 if alternates.is_empty() else 230,73),Vector2(158,34),func():
 				var old_hp = Session.stats().hp
 				if Session.enhance(target_slot,true):
 					adjust_hp(old_hp)
-				open_bag(),rank>=3 or p.materials.spirit_sand<cost)
-		else:
-			text(overlay,"强化请在营地",Vector2(222,y+31),17,Color("a9c4ad"))
-		y += 92
-	text(overlay,"行囊 · 点击换装",Vector2(157,455),19,Color("a9c4ad"))
+				open_bag(),"secondary",rank>=3 or p.materials.spirit_sand<cost)
+		y += 130
+	var owned_panel = Panel.new()
+	owned_panel.position = Vector2(590,224)
+	owned_panel.size = Vector2(550,338)
+	owned_panel.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
+	overlay.add_child(owned_panel)
+	if alternates.is_empty():
+		owned_panel.visible = false
+	text(owned_panel,"收藏装备",Vector2(20,16),18,C_TEXT)
+	text(owned_panel,"点击装备",Vector2(430,20),12,C_MUTED)
 	var index = 0
 	for id in p.owned_equipment:
 		var target_id: String = id
 		var item = DB.items[target_id]
-		button(overlay,item.name+(" ✓" if p.equipped[item.slot]==target_id else ""),Vector2(157+(index%2)*265,495+floori(index/2.0)*52),Vector2(250,43),func():
-			var old_hp = Session.stats().hp
-			if Session.equip(target_id):
-				adjust_hp(old_hp)
-			open_bag())
+		var col = index%2
+		var row_index = floori(index/2.0)
+		var item_row = Panel.new()
+		item_row.position = Vector2(14+col*260,60+row_index*120)
+		item_row.size = Vector2(248,108)
+		item_row.add_theme_stylebox_override("panel",style(Color("1a3931"),Color("36594d")))
+		owned_panel.add_child(item_row)
+		icon_path(item_row,item.icon,Vector2(10,16),48)
+		text(item_row,"武器" if item.slot=="weapon" else "护符",Vector2(66,10),11,C_MUTED)
+		var name_label = text(item_row,item.name,Vector2(66,29),15,C_TEXT)
+		name_label.size = Vector2(171,24)
+		var item_bonus = "攻击 +%d" % item.attack if item.attack>0 else "生命 +%d" % item.max_hp
+		text(item_row,item_bonus,Vector2(66,52),12,C_MINT)
+		var equipped_now: bool = p.equipped[item.slot]==target_id
+		if equipped_now:
+			var equipped_badge = text(item_row,"当前装备",Vector2(66,77),11,C_GOLD)
+			equipped_badge.size = Vector2(166,18)
+		else:
+			action_button(item_row,"装备",Vector2(66,72),Vector2(166,28),func():
+				var old_hp = Session.stats().hp
+				if Session.equip(target_id):
+					adjust_hp(old_hp)
+				open_bag(),"secondary")
 		index+=1
-	button(overlay,"技能  [V]",Vector2(600,390),Vector2(240,52),open_skills)
-	button(overlay,"合上行囊  [B / Esc]",Vector2(600,455),Vector2(240,52),close_overlay).grab_focus()
+	action_button(overlay,"技能修习  V",Vector2(590,580),Vector2(205,46),open_skills,"secondary")
+	action_button(overlay,"关闭  B / Esc",Vector2(935,580),Vector2(205,46),close_overlay,"primary").grab_focus()
 	if not Session.save_error.is_empty():
-		text(overlay,Session.save_error,Vector2(157,632),16,Color("d96a55"))
+		text(overlay,Session.save_error,Vector2(150,636),14,C_CORAL)
 
 func open_skills() -> void:
 	panel_open = true
@@ -765,110 +977,66 @@ func open_skills() -> void:
 	for child in overlay.get_children():
 		child.queue_free()
 	var shade = ColorRect.new()
-	shade.color = Color(0.025,0.09,0.07,0.78)
+	shade.color = Color(0.012,0.035,0.03,0.78)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	overlay.add_child(shade)
-	box(overlay,Rect2(170,45,940,630))
+	box(overlay,Rect2(150,38,980,644),Color("102922"))
 	var p = Session.profile
 	var st = Session.stats()
-	text(overlay,"技能学习 / 升级",Vector2(205,70),33)
-	text(overlay,"Lv.%d    灵砂 %d    攻击 %d    生命 %d" % [p.level,p.materials.spirit_sand,st.attack,st.hp],Vector2(207,124),22,Color("f6a04d"))
-	text(overlay,"学习回灯轮免费；技能升级消耗灵砂。装备强化只能在营地。",Vector2(207,169),19,Color("a9c4ad"))
+	panel_header(overlay,"技能修习","查看技能等级、战斗参数与灯印连携","灵砂  %d" % p.materials.spirit_sand,Vector2(150,38))
+	stat_chip(overlay,"角色等级","Lv.%d" % p.level,Vector2(205,155),140,C_GOLD)
+	stat_chip(overlay,"攻击力",str(st.attack),Vector2(360,155),140,C_CORAL)
+	stat_chip(overlay,"生命上限",str(st.hp),Vector2(515,155),150,C_MINT)
 	var definitions := [
-		["dash","dash","踏灯击  [U]","向前短距离突进，对沿途敌人造成一次伤害。"],
-		["lantern_wheel","lantern_wheel","回灯轮  [I]","灯轮飞出再返回，对每个敌人去程/回程各命中一次。"]
+		["dash","dash","踏灯击","U  ·  向前突进并造成一次伤害。"],
+		["lantern_wheel","lantern_wheel","回灯轮","I  ·  灯轮飞出再返回，每程均可命中。"]
 	]
-	var y = 215
-	for data in definitions:
+	var y = 225
+	for i in definitions.size():
+		var data: Array = definitions[i]
 		var skill: String = data[0]
 		var target_skill: String = skill
 		var learned = target_skill in p.learned_skills
-		var level = Session.skill_level(target_skill)
-		icon(overlay,data[1],Vector2(205,y),64)
-		text(overlay,data[2],Vector2(285,y+4),24)
+		var skill_level = Session.skill_level(target_skill)
+		var skill_card = Panel.new()
+		skill_card.position = Vector2(195,y)
+		skill_card.size = Vector2(890,136)
+		skill_card.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
+		overlay.add_child(skill_card)
+		icon(skill_card,data[1],Vector2(20,32),66)
+		text(skill_card,data[2],Vector2(104,19),21,C_TEXT)
+		text(skill_card,data[3],Vector2(104,51),14,C_MUTED)
 		if learned:
-			text(overlay,"Lv.%d / %d" % [level,int(DB.growth.skill_upgrade.max_level)],Vector2(520,y+7),19,Color("f6a04d"))
+			text(skill_card,"Lv.%d / %d" % [skill_level,int(DB.growth.skill_upgrade.max_level)],Vector2(104,79),14,C_GOLD)
 			var base = float(DB.combat.skills[target_skill].get("damage_multiplier",DB.combat.skills[target_skill].get("damage_multiplier_per_pass",1.0)))
-			text(overlay,data[3],Vector2(285,y+42),17,Color("a9c4ad"))
-			text(overlay,"冷却 %.1fs · 伤害倍率 %.2f" % [Session.skill_cooldown(target_skill),base*Session.skill_damage_multiplier(target_skill)],Vector2(285,y+74),16,Color("dfc78c"))
+			text(skill_card,"冷却 %.1fs  ·  伤害倍率 %.2f" % [Session.skill_cooldown(target_skill),base*Session.skill_damage_multiplier(target_skill)],Vector2(104,103),13,C_MUTED)
 			var cost = Session.skill_upgrade_cost(target_skill)
 			var maxed = cost<0
-			text(overlay,"已满级" if maxed else "升级需要 %d 灵砂" % cost,Vector2(720,y+42),16,Color("a9c4ad"))
-			button(overlay,"已满级" if maxed else "升级",Vector2(850,y+30),Vector2(180,48),func():
+			text(skill_card,"最高等级" if maxed else "升级需要 %d 灵砂" % cost,Vector2(650,46),13,C_MUTED)
+			action_button(skill_card,"已满级" if maxed else "升级技能",Vector2(650,72),Vector2(205,42),func():
 				if Session.upgrade_skill(target_skill):
-					open_skills(),maxed or p.materials.spirit_sand<cost)
+					open_skills(),"primary",maxed or p.materials.spirit_sand<cost)
 		else:
-			text(overlay,"未习得 · 三级免费学习",Vector2(285,y+42),18,Color("d96a55"))
-			text(overlay,data[3],Vector2(285,y+74),16,Color("a9c4ad"))
-			button(overlay,"学习",Vector2(850,y+42),Vector2(180,48),func():
+			text(skill_card,"尚未习得 · 角色三级时可免费学习",Vector2(650,48),13,C_CORAL)
+			action_button(skill_card,"免费学习",Vector2(650,78),Vector2(205,42),func():
 				if Session.learn_wheel():
-					open_skills(),p.level<3)
-		y += 155
-	icon(overlay,"lamp_mark",Vector2(205,y),58)
-	text(overlay,"灯印连携"+("  已习得" if p.level>=2 else "  二级自动习得"),Vector2(285,y+4),22)
-	text(overlay,"第三击对存活敌人施印；技能命中带印目标时引爆，额外造成伤害。",Vector2(285,y+42),17,Color("a9c4ad"))
-	button(overlay,"合上技能  [V / Esc]",Vector2(600,600),Vector2(260,50),close_overlay).grab_focus()
-	button(overlay,"行囊  [B]",Vector2(880,600),Vector2(180,50),open_bag)
+					open_skills(),"primary",p.level<3)
+		y += 150
+	var passive = Panel.new()
+	passive.position = Vector2(195,530)
+	passive.size = Vector2(890,74)
+	passive.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
+	overlay.add_child(passive)
+	icon(passive,"lamp_mark",Vector2(16,9),54)
+	text(passive,"灯印连携  ·  "+("已习得" if p.level>=2 else "二级自动习得"),Vector2(84,11),17,C_GOLD if p.level>=2 else C_CORAL)
+	text(passive,"第三击施印，技能命中带印目标时引爆并造成额外伤害。",Vector2(84,39),13,C_MUTED)
+	action_button(overlay,"行囊  B",Vector2(195,610),Vector2(205,44),open_bag,"secondary")
+	action_button(overlay,"关闭  V / Esc",Vector2(880,610),Vector2(205,44),close_overlay,"primary").grab_focus()
 	if not Session.save_error.is_empty():
-		text(overlay,Session.save_error,Vector2(207,632),16,Color("d96a55"))
+		text(overlay,Session.save_error,Vector2(205,662),13,C_CORAL)
 
 func open_character() -> void:
-	panel_open = true
-	open_overlay("","")
-	for child in overlay.get_children():
-		child.queue_free()
-	var shade = ColorRect.new()
-	shade.color = Color(0.025,0.09,0.07,0.78)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(shade)
-	box(overlay,Rect2(100,45,1080,630))
-	var safe = mode=="camp"
-	var p = Session.profile
-	var st = Session.stats()
-	text(overlay,"阿烁 · 修灯手记",Vector2(135,70),33)
-	text(overlay,"Lv.%d    攻击 %d    生命 %d    灵砂 %d" % [p.level,st.attack,st.hp,p.materials.spirit_sand],Vector2(137,124),22,Color("f6a04d"))
-	text(overlay,"营地内可强化与换装；战斗中请用底部背包换装。" if safe else "战斗中仅可查看，请用底部背包换装。",Vector2(137,169),19,Color("a9c4ad"))
-	text(overlay,"当前装备",Vector2(137,222),23)
-	text(overlay,"修习",Vector2(725,222),23)
-	var y = 267
-	for slot in ["weapon","charm"]:
-		var target_slot: String = slot
-		var item = DB.items[p.equipped[target_slot]]
-		icon(overlay,"staff" if target_slot=="weapon" else "charm",Vector2(135,y),52)
-		var rank = int(p.enhancement_levels[target_slot])
-		text(overlay,item.name+"  +"+str(rank),Vector2(202,y),21)
-		var cost = int(DB.growth.enhancement.cost_by_next_level.get(str(rank+1),999))
-		text(overlay,("攻击 +2" if target_slot=="weapon" else "生命 +5")+" / 下次 "+(str(cost) if rank<3 else "—")+" 灵砂",Vector2(202,y+31),17,Color("a9c4ad"))
-		button(overlay,"强化" if rank<3 else "已满级",Vector2(505,y+3),Vector2(150,49),func():
-			var old_hp = Session.stats().hp
-			if Session.enhance(target_slot,safe):
-				adjust_hp(old_hp)
-			open_character(),not safe or rank>=3 or p.materials.spirit_sand<cost)
-		y += 86
-	var learned = "lantern_wheel" in p.learned_skills
-	icon(overlay,"lantern_wheel",Vector2(720,265),66)
-	text(overlay,"回灯轮  [I]",Vector2(802,269),23)
-	text(overlay,"飞出再回转，每程命中一次。",Vector2(728,345),18,Color("a9c4ad"))
-	button(overlay,"已习得" if learned else "免费学习 · 需三级",Vector2(728,389),Vector2(310,52),func():
-		Session.learn_wheel()
-		open_character(),not safe or learned or p.level<3)
-	text(overlay,"灯印连携："+("已自动习得" if p.level>=2 else "二级自动习得"),Vector2(728,465),21)
-	text(overlay,"第三击施印，技能命中引爆。",Vector2(728,504),18,Color("a9c4ad"))
-	text(overlay,"行囊 · 点击切换装备",Vector2(137,455),19,Color("a9c4ad"))
-	var index = 0
-	for id in p.owned_equipment:
-		var target_id: String = id
-		var item = DB.items[target_id]
-		button(overlay,item.name+(" ✓" if p.equipped[item.slot]==target_id else ""),Vector2(137+(index%2)*265,495+floori(index/2.0)*52),Vector2(250,43),func():
-			var old_hp = Session.stats().hp
-			if Session.equip(target_id):
-				adjust_hp(old_hp)
-			open_character(),not safe)
-		index+=1
-	button(overlay,"技能升级  [V]",Vector2(350,585),Vector2(300,50),open_skills)
-	button(overlay,"合上手记  [C / Esc]",Vector2(728,585),Vector2(310,50),close_overlay).grab_focus()
-	if not Session.save_error.is_empty():
-		text(overlay,Session.save_error,Vector2(135,632),16,Color("d96a55"))
+	open_bag()
 
 func adjust_hp(_old_hp: int) -> void:
 	if is_instance_valid(level):

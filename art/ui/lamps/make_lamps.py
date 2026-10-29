@@ -1,5 +1,8 @@
 """First-pass lamp art for the three-lamp codex.
 
+注意：art/ui/lamps/ 下三张图标已在 2026-10-25 换成水彩绘制版，
+重跑本脚本会用旧的扁平版覆盖它们。旧图备份在 art/ui/legacy/。
+
 The three icons are color-graded variants of the existing lantern UI art with
 distinct bamboo / mist-bridge / cloud motifs, so they stay in the same visual
 family as the game. Run from the project root:

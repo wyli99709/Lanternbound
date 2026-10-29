@@ -81,7 +81,7 @@ func _physics_process(delta: float) -> void:
 		if not is_on_floor() or velocity.y<0:
 			pose("jump")
 		elif direction != 0:
-			pose("run_a")
+			pose("run_1")
 		else:
 			pose("idle")
 	elif hurt_lock > 0:
@@ -122,7 +122,7 @@ func update_locomotion(delta: float, distance: float) -> void:
 	var running = is_on_floor() and distance>0.05 and state=="idle" and hurt_lock<=0
 	var can_blend = state=="idle" and hurt_lock<=0 and is_on_floor()
 	var was_stopped = run_weight<=0.001
-	run_weight = move_toward(run_weight,1.0 if running else 0.0,delta/0.10) if can_blend else 0.0
+	run_weight = 1.0 if running and can_blend else 0.0
 	if running and was_stopped:
 		run_rig.reset()
 	run_rig.visible = run_weight>0
