@@ -3,7 +3,6 @@ extends Node2D
 const Player = preload("res://scripts/player.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const Projectile = preload("res://scripts/projectile.gd")
-const GateFX = preload("res://scripts/gate_fx.gd")
 const SandPickup = preload("res://scripts/sand_pickup.gd")
 signal died
 signal finished
@@ -166,15 +165,12 @@ func lock_bounds(value: Vector2) -> void:
 	clear_gates()
 	bounds = value
 	player.position.x = clampf(player.position.x,bounds.x+45,bounds.y-45)
-	add_gate(bounds.x,false)
-	add_gate(bounds.y,false)
+	add_gate(bounds.x)
+	add_gate(bounds.y)
 
-func add_gate(x: float, sealed: bool) -> void:
+## 战斗区域仅保留不可见碰撞，不生成竹栅、雾墙或封印图标。
+func add_gate(x: float) -> void:
 	wall(Vector2(x,300),Vector2(20,1200),gates)
-	var fx = GateFX.new()
-	fx.position = Vector2(x,620)
-	fx.sealed = sealed
-	gates.add_child(fx)
 
 func clear_gates() -> void:
 	for child in gates.get_children():

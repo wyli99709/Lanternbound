@@ -129,7 +129,10 @@ func run() -> void:
 	# The complete playthrough regression traverses the real map separately.
 	player.position = Vector2(880,620)
 	game.level.lock_bounds(Vector2(820,1920))
-	check(game.level.gates.get_child_count()==4,"room lock creates two visible gates and two colliders")
+	var only_colliders: bool = game.level.gates.get_child_count()==2
+	for boundary in game.level.gates.get_children():
+		only_colliders = only_colliders and boundary is StaticBody2D
+	check(only_colliders,"room boundaries contain only two invisible colliders")
 	await snapshot("room_gates")
 	key(KEY_A,true)
 	await get_tree().create_timer(0.5).timeout
@@ -142,7 +145,7 @@ func run() -> void:
 	key(KEY_D,false)
 	game.level.clear_gates()
 	await get_tree().process_frame
-	check(game.level.gates.get_child_count()==0,"cleared room removes both visible gates")
+	check(game.level.gates.get_child_count()==0,"cleared room removes both invisible boundaries")
 	player.position = Vector2(880,620)
 	key(KEY_A,true)
 	await get_tree().create_timer(0.8).timeout
