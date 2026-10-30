@@ -13,6 +13,7 @@ var frame_sprite: Sprite2D
 var run_frames: Array[Texture2D] = []
 var total_distance := 0.0
 var frame_step := 0
+var held_weapon: Node2D
 
 func _ready() -> void:
 	for i in range(1, FRAME_COUNT + 1):
@@ -22,6 +23,9 @@ func _ready() -> void:
 	frame_sprite.position = -TEX_ANCHOR
 	frame_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(frame_sprite)
+	held_weapon = preload("res://scripts/held_weapon.gd").new()
+	frame_sprite.add_child(held_weapon)
+	held_weapon.setup(frame_sprite)
 	reset()
 
 func reset() -> void:

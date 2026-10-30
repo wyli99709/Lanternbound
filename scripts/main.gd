@@ -102,6 +102,10 @@ func _ready() -> void:
 		var test = load("res://tests/ending.gd").new()
 		test.game = self
 		add_child(test)
+	if "--weapon-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/weapons.gd").new()
+		test.game = self
+		add_child(test)
 
 func equipment_icon(parent: Node, id: String, pos: Vector2, side: float) -> void:
 	var image = preload("res://scripts/equipment_icon.gd").new()

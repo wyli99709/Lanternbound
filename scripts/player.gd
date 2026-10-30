@@ -21,10 +21,14 @@ var run_rig: Node2D
 var run_weight = 0.0
 var landing = 0.0
 var jump_spring = 0.0
+var held_weapon: Node2D
 
 func _ready() -> void:
 	group = "hero"
 	build_actor(Vector2(38,128),Vector2(0,-64),2,8)
+	held_weapon = preload("res://scripts/held_weapon.gd").new()
+	sprite.add_child(held_weapon)
+	held_weapon.setup(sprite)
 	run_rig = preload("res://scripts/run_rig.gd").new()
 	run_rig.visible = false
 	run_rig.footstep.connect(_on_footstep)
