@@ -65,10 +65,20 @@ func refresh_pose() -> void:
 	var direction = point(pose_data.direction).normalized()
 	grip_position = point(pose_data.grip)
 	# 翻转装饰所在侧，让流苏和丝带避开脸部；棍轴与握持点保持不变。
-	var roll = Vector2(1,-1) if pose_data.get("flip",false) else Vector2.ONE
-	weapon.rotation = direction.angle() - ((tip-butt)*roll).angle()
-	weapon.scale = roll * float(item.length)/(tip-butt).length()
-	weapon.position = grip_position - (grip*weapon.scale).rotated(weapon.rotation)
+	var axis = (tip-butt).normalized()
+	var across = Vector2(-axis.y,axis.x)
+	var target_across = Vector2(-direction.y,direction.x)
+	if pose_data.get("flip",false):
+		target_across *= -1
+	var length_scale = float(item.length)/(tip-butt).length()
+	var width_scale = length_scale*float(item.get("width_ratio",1.0))
+	# 图片里的棍轴是斜向的：在棍轴的垂直方向收细，保持棍长与手中锚点。
+	var placement = Transform2D(
+		direction*axis.x*length_scale + target_across*across.x*width_scale,
+		direction*axis.y*length_scale + target_across*across.y*width_scale,
+		Vector2.ZERO)
+	placement.origin = grip_position - placement*grip
+	weapon.transform = placement
 
 static func point(value: Array) -> Vector2:
 	return Vector2(value[0],value[1])

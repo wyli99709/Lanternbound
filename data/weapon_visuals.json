@@ -1,6 +1,6 @@
 {
   "items": {
-    "bamboo_staff": {"tip":[300,230],"butt":[1030,986],"grip":[740,680],"length":220},
+    "bamboo_staff": {"tip":[300,230],"butt":[1030,986],"grip":[740,680],"length":220,"width_ratio":0.60},
     "mist_staff": {"tip":[320,260],"butt":[1050,1050],"grip":[760,730],"length":240},
     "returning_light_staff": {"tip":[330,270],"butt":[1040,1070],"grip":[750,745],"length":255}
   },
