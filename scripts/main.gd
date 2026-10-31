@@ -78,6 +78,10 @@ func _ready() -> void:
 	ui.theme = theme
 	layer.add_child(ui)
 	show_menu()
+	if "--journal-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/journal.gd").new()
+		test.game = self
+		add_child(test)
 	if "--test-drive" in OS.get_cmdline_user_args():
 		var test = load("res://tests/playthrough.gd").new()
 		test.game = self
@@ -392,58 +396,10 @@ func show_camp() -> void:
 	Session.rollback()
 	mode = "camp"
 	clear_ui()
-	backdrop()
-	var left_panel = Panel.new()
-	left_panel.position = Vector2(40,44)
-	left_panel.size = Vector2(470,632)
-	left_panel.add_theme_stylebox_override("panel",style(Color("102922"),Color("4d7564")))
-	ui.add_child(left_panel)
-	text(left_panel,"营地整备",Vector2(28,24),13,C_GOLD)
-	text(left_panel,"修灯人的营地",Vector2(28,50),34,C_TEXT)
-	text(left_panel,"阿烁的行前记录",Vector2(30,96),16,C_MUTED)
-	var divider = ColorRect.new()
-	divider.position = Vector2(28,130)
-	divider.size = Vector2(414,1)
-	divider.color = Color("46675a")
-	left_panel.add_child(divider)
-	text(left_panel,"山路上的灯，记得每个人回家的方向。",Vector2(28,154),17,C_TEXT)
-	text(left_panel,"青竹山径的灯火失序了。\n我得去灯台看看。",Vector2(28,186),16,C_MUTED)
-	var stats = Session.stats()
-	stat_chip(left_panel,"角色等级","Lv.%d" % Session.profile.level,Vector2(28,257),120,C_GOLD)
-	stat_chip(left_panel,"攻击力",str(stats.attack),Vector2(160,257),120,C_CORAL)
-	stat_chip(left_panel,"生命上限",str(stats.hp),Vector2(292,257),150,C_MINT)
-	var materials = Panel.new()
-	materials.position = Vector2(28,327)
-	materials.size = Vector2(414,48)
-	materials.add_theme_stylebox_override("panel",style(Color("142f29"),Color("36584d")))
-	left_panel.add_child(materials)
-	icon(materials,"spirit_sand",Vector2(10,8),32)
-	text(materials,"灵砂",Vector2(54,12),15,C_MUTED)
-	text(materials,str(Session.profile.materials.spirit_sand),Vector2(352,8),22,C_GOLD)
-	action_button(left_panel,"出发 · 青竹山径" if not "level_01" in Session.profile.cleared_levels else "重游 · 青竹山径",Vector2(28,395),Vector2(414,50),start_run,"primary").grab_focus()
-	action_button(left_panel,"装备 / 强化  C",Vector2(28,455),Vector2(198,48),open_character,"secondary")
-	action_button(left_panel,"技能修习  V",Vector2(244,455),Vector2(198,48),open_skills,"secondary")
-	action_button(left_panel,"返回主菜单",Vector2(28,516),Vector2(414,44),show_menu,"quiet")
-	var right_panel = Panel.new()
-	right_panel.position = Vector2(785,70)
-	right_panel.size = Vector2(445,240)
-	right_panel.add_theme_stylebox_override("panel",style(Color(0.06,0.13,0.11,0.88),Color("527762")))
-	ui.add_child(right_panel)
-	text(right_panel,"当前旅程",Vector2(24,19),13,C_GOLD)
-	text(right_panel,"第一章  /  青竹山径",Vector2(24,47),23,C_TEXT)
-	text(right_panel,"竹影深处的灵灯，等待重新点亮。",Vector2(24,86),15,C_MUTED)
-	var map_status = "已完成 · 可重游" if Session.has_lamp("level_01") else "进行中 · 从起点出发"
-	text(right_panel,map_status,Vector2(24,128),16,C_MINT)
-	var progress_track = ColorRect.new()
-	progress_track.position = Vector2(24,163)
-	progress_track.size = Vector2(397,6)
-	progress_track.color = Color("29473e")
-	right_panel.add_child(progress_track)
-	var progress_fill = ColorRect.new()
-	progress_fill.size = Vector2(132 if Session.has_lamp("level_01") else 34,6)
-	progress_fill.color = C_GOLD
-	progress_track.add_child(progress_fill)
-	text(right_panel,"下一章 · 雾桥旧渡",Vector2(24,187),14,C_MUTED)
+	var view = preload("res://scripts/travel_journal.gd").new()
+	view.game = self
+	view.page = "camp"
+	ui.add_child(view)
 
 func start_run() -> void:
 	if not DB.level_enterable("level_01",Session.profile):
@@ -918,177 +874,22 @@ func show_error(value: String) -> void:
 	open_overlay("灯火暂未记下",value)
 	action_button(overlay,"返回旅程地图",Vector2(315,410),Vector2(560,52),show_menu,"secondary")
 
-func open_bag() -> void:
+func open_journal(page: String) -> void:
 	panel_open = true
 	open_overlay("","")
 	for child in overlay.get_children():
 		overlay.remove_child(child)
 		child.queue_free()
-	var shade = ColorRect.new()
-	shade.color = Color(0.025,0.09,0.07,0.78)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(shade)
-	box(overlay,Rect2(100,38,1080,644),Color("102922"))
-	var can_enhance = mode=="camp"
-	var p = Session.profile
-	var st = Session.stats()
-	# 只有“拥有但没穿”的装备才需要换装区；默认两件都已装备时整块不显示。
-	var alternates: Array = []
-	for id in p.owned_equipment:
-		if p.equipped[DB.items[id].slot] != id:
-			alternates.append(id)
-	var subtitle := "整理装备并查看当前属性" if can_enhance else "当前关卡可更换装备，强化需回到营地。"
-	if not can_enhance and alternates.is_empty():
-		subtitle = "查看当前装备与属性；强化需回到营地。"
-	panel_header(overlay,"装备与行囊" if can_enhance else "行囊装备",subtitle,"灵砂  %d" % p.materials.spirit_sand,Vector2(100,38))
-	stat_chip(overlay,"角色等级","Lv.%d" % p.level,Vector2(150,155),140,C_GOLD)
-	stat_chip(overlay,"攻击力",str(st.attack),Vector2(304,155),140,C_CORAL)
-	stat_chip(overlay,"生命上限",str(st.hp),Vector2(458,155),150,C_MINT)
-	var equipped_panel = Panel.new()
-	equipped_panel.position = Vector2(140,224)
-	equipped_panel.size = Vector2(1000 if alternates.is_empty() else 430,338)
-	equipped_panel.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
-	overlay.add_child(equipped_panel)
-	text(equipped_panel,"已装备",Vector2(20,16),18,C_TEXT)
-	text(equipped_panel,"强化等级",Vector2(880 if alternates.is_empty() else 310,18),12,C_MUTED)
-	var y = 64
-	for slot in ["weapon","charm"]:
-		var target_slot: String = slot
-		var item = DB.items[p.equipped[target_slot]]
-		var row = Panel.new()
-		row.position = Vector2(14,y)
-		row.size = Vector2(972 if alternates.is_empty() else 402,116)
-		row.add_theme_stylebox_override("panel",style(Color("1b3b32"),Color("35574b")))
-		equipped_panel.add_child(row)
-		equipment_icon(row,p.equipped[target_slot],Vector2(12,24),62)
-		attach_equipment_hover(row,p.equipped[target_slot])
-		var rank = int(p.enhancement_levels[target_slot])
-		text(row,"武器" if target_slot=="weapon" else "护符",Vector2(86,14),12,C_MUTED)
-		text(row,item.name,Vector2(86,34),19,preload("res://scripts/equipment_icon.gd").rarity_color(item.get("rarity","")))
-		var bonus_text = "攻击 +%d" % (item.attack+rank*DB.growth.enhancement.weapon_attack_per_level) if target_slot=="weapon" else "生命 +%d" % (item.max_hp+rank*DB.growth.enhancement.charm_hp_per_level)
-		text(row,bonus_text,Vector2(86,66),14,C_MINT)
-		text(row,"+%d" % rank,Vector2(900 if alternates.is_empty() else 330,31),22,C_GOLD)
-		if can_enhance:
-			var cost = int(DB.growth.enhancement.cost_by_next_level.get(str(rank+1),999))
-			action_button(row,"强化  ·  %d 灵砂" % cost if rank<3 else "最高等级",Vector2(700 if alternates.is_empty() else 230,73),Vector2(158,34),func():
-				var old_hp = Session.stats().hp
-				if Session.enhance(target_slot,true):
-					adjust_hp(old_hp)
-				open_bag(),"secondary",rank>=3 or p.materials.spirit_sand<cost)
-		y += 130
-	var owned_panel = Panel.new()
-	owned_panel.position = Vector2(590,224)
-	owned_panel.size = Vector2(550,338)
-	owned_panel.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
-	overlay.add_child(owned_panel)
-	owned_panel.visible = not alternates.is_empty()
-	text(owned_panel,"收藏装备",Vector2(20,16),18,C_TEXT)
-	text(owned_panel,"可滚动查看",Vector2(424,20),12,C_MUTED)
-	var scroll = ScrollContainer.new()
-	scroll.name = "EquipmentScroll"
-	scroll.position = Vector2(14,52)
-	scroll.size = Vector2(522,272)
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	owned_panel.add_child(scroll)
-	var collection = Control.new()
-	collection.custom_minimum_size = Vector2(500,ceilf(p.owned_equipment.size()/2.0)*124)
-	scroll.add_child(collection)
-	var index = 0
-	for id in p.owned_equipment:
-		var target_id: String = id
-		var item = DB.items[target_id]
-		var item_row = Panel.new()
-		item_row.position = Vector2((index%2)*250,floori(index/2.0)*124)
-		item_row.size = Vector2(240,116)
-		item_row.add_theme_stylebox_override("panel",style(Color("1a3931"),Color("36594d")))
-		collection.add_child(item_row)
-		equipment_icon(item_row,target_id,Vector2(6,18),56)
-		attach_equipment_hover(item_row,target_id)
-		var rarity: String = item.get("rarity","")
-		var accent = preload("res://scripts/equipment_icon.gd").rarity_color(rarity)
-		text(item_row,preload("res://scripts/equipment_icon.gd").rarity_name(rarity)+" · "+("武器" if item.slot=="weapon" else "护符"),Vector2(68,9),11,accent)
-		var name_label = text(item_row,item.name,Vector2(68,30),15,accent)
-		name_label.size = Vector2(166,24)
-		name_label.clip_text = true
-		var item_bonus = "攻击 +%d" % item.attack if item.slot=="weapon" else "生命 +%d" % item.max_hp
-		text(item_row,item_bonus,Vector2(68,54),12,C_MINT)
-		var equipped_now: bool = p.equipped[item.slot]==target_id
-		action_button(item_row,"当前装备" if equipped_now else "装备",Vector2(68,78),Vector2(160,28),func():
-			var old_hp = Session.stats().hp
-			if Session.equip(target_id):
-				adjust_hp(old_hp)
-			open_bag(),"secondary",equipped_now)
-		index+=1
+	var view = preload("res://scripts/travel_journal.gd").new()
+	view.game = self
+	view.page = page
+	overlay.add_child(view)
 
-	action_button(overlay,"技能修习  V",Vector2(590,580),Vector2(205,46),open_skills,"secondary")
-	action_button(overlay,"关闭  B / Esc",Vector2(935,580),Vector2(205,46),close_overlay,"primary").grab_focus()
-	if not Session.save_error.is_empty():
-		text(overlay,Session.save_error,Vector2(150,636),14,C_CORAL)
+func open_bag() -> void:
+	open_journal("bag")
 
 func open_skills() -> void:
-	panel_open = true
-	open_overlay("","")
-	for child in overlay.get_children():
-		overlay.remove_child(child)
-		child.queue_free()
-	var shade = ColorRect.new()
-	shade.color = Color(0.012,0.035,0.03,0.78)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(shade)
-	box(overlay,Rect2(150,38,980,644),Color("102922"))
-	var p = Session.profile
-	var st = Session.stats()
-	panel_header(overlay,"技能修习","查看技能等级、战斗参数与灯印连携","灵砂  %d" % p.materials.spirit_sand,Vector2(150,38))
-	stat_chip(overlay,"角色等级","Lv.%d" % p.level,Vector2(205,155),140,C_GOLD)
-	stat_chip(overlay,"攻击力",str(st.attack),Vector2(360,155),140,C_CORAL)
-	stat_chip(overlay,"生命上限",str(st.hp),Vector2(515,155),150,C_MINT)
-	var definitions := [
-		["dash","dash","踏灯击","U  ·  向前突进并造成一次伤害。"],
-		["lantern_wheel","lantern_wheel","回灯轮","I  ·  灯轮飞出再返回，每程均可命中。"]
-	]
-	var y = 225
-	for i in definitions.size():
-		var data: Array = definitions[i]
-		var skill: String = data[0]
-		var target_skill: String = skill
-		var learned = target_skill in p.learned_skills
-		var skill_level = Session.skill_level(target_skill)
-		var skill_card = Panel.new()
-		skill_card.position = Vector2(195,y)
-		skill_card.size = Vector2(890,136)
-		skill_card.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
-		overlay.add_child(skill_card)
-		icon(skill_card,data[1],Vector2(20,32),66)
-		text(skill_card,data[2],Vector2(104,19),21,C_TEXT)
-		text(skill_card,data[3],Vector2(104,51),14,C_MUTED)
-		if learned:
-			text(skill_card,"Lv.%d / %d" % [skill_level,int(DB.growth.skill_upgrade.max_level)],Vector2(104,79),14,C_GOLD)
-			var base = float(DB.combat.skills[target_skill].get("damage_multiplier",DB.combat.skills[target_skill].get("damage_multiplier_per_pass",1.0)))
-			text(skill_card,"冷却 %.1fs  ·  伤害倍率 %.2f" % [Session.skill_cooldown(target_skill),base*Session.skill_damage_multiplier(target_skill)],Vector2(104,103),13,C_MUTED)
-			var cost = Session.skill_upgrade_cost(target_skill)
-			var maxed = cost<0
-			text(skill_card,"最高等级" if maxed else "升级需要 %d 灵砂" % cost,Vector2(650,46),13,C_MUTED)
-			action_button(skill_card,"已满级" if maxed else "升级技能",Vector2(650,72),Vector2(205,42),func():
-				if Session.upgrade_skill(target_skill):
-					open_skills(),"primary",maxed or p.materials.spirit_sand<cost)
-		else:
-			text(skill_card,"尚未习得 · 角色三级时可免费学习",Vector2(650,48),13,C_CORAL)
-			action_button(skill_card,"免费学习",Vector2(650,78),Vector2(205,42),func():
-				if Session.learn_wheel():
-					open_skills(),"primary",p.level<3)
-		y += 150
-	var passive = Panel.new()
-	passive.position = Vector2(195,530)
-	passive.size = Vector2(890,74)
-	passive.add_theme_stylebox_override("panel",style(Color("142f29"),Color("3e6254")))
-	overlay.add_child(passive)
-	icon(passive,"lamp_mark",Vector2(16,9),54)
-	text(passive,"灯印连携  ·  "+("已习得" if p.level>=2 else "二级自动习得"),Vector2(84,11),17,C_GOLD if p.level>=2 else C_CORAL)
-	text(passive,"第三击施印，技能命中带印目标时引爆并造成额外伤害。",Vector2(84,39),13,C_MUTED)
-	action_button(overlay,"行囊  B",Vector2(195,610),Vector2(205,44),open_bag,"secondary")
-	action_button(overlay,"关闭  V / Esc",Vector2(880,610),Vector2(205,44),close_overlay,"primary").grab_focus()
-	if not Session.save_error.is_empty():
-		text(overlay,Session.save_error,Vector2(205,662),13,C_CORAL)
+	open_journal("skills")
 
 func open_character() -> void:
 	open_bag()

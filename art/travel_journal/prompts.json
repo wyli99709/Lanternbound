@@ -1,0 +1,14 @@
+{
+  "tool": "built-in imagegen",
+  "date": "2026-10-31",
+  "assets": [
+    {
+      "file": "camp.png",
+      "prompt": "Create a finished 16:9 landscape background illustration for a Chinese fantasy cozy 2D chibi adventure game UI, called Lanternbound. Hand painted stylized cel shaded illustration, warm parchment gold, bamboo jade green, dark ink brown outlines, beautiful premium game art, not realistic, not 3D. Composition is CRITICAL: entire LEFT 46 percent is a large open blank cream parchment sheet resting against a wooden stand, softly textured, very readable empty ivory with NO markings or words, modest curled paper edges, extends from x5% to46%, y8% to91%. RIGHT side is a beautiful misty bamboo mountain roadside lantern repair camp at dusk: weathered wood workbench at far right with little tools, golden glowing hanging Chinese lantern at top right, bamboo branches framing upper corners, bedroll and ceramic tea pot bottom right, stone paving and soft warm firelight foreground. Leave center-right x52%-72%, y30%-83% spacious and uncluttered for a live chibi hero sprite. Rich scene depth, distant emerald mountains, warm welcoming luminous atmosphere. No characters, no text, no symbols, no UI buttons, no rectangular UI boxes, no watermark. Deliver landscape 1536x1024 or wide 16:9."
+    },
+    {
+      "file": "book.png",
+      "prompt": "A premium blank open illustrated journal spread for a Chinese fantasy 2D chibi adventure game's inventory and skill interface. Wide landscape composition 16:9. Entire image a beautiful large open antique travel book, ivory parchment pages filling x6%-94% y8%-92%, shallow curved gutter precisely at x43%, left page narrower (x8%-41%) right page wider (x46%-92%). Pages are FLAT, very pale warm ivory with subtle paper fibers and enormous EMPTY readable space. Delicate ornamental bamboo drawings ONLY at outer page corners. Dark weathered wood desk visible thinly around edges, jade green cloth beneath book, warm gold lantern light at upper right, a brush and small inkstone bottom outer left edge. A red woven bookmark hanging from bottom gutter. Dark brown ink outlined hand painted cel shaded fantasy game art, charming refined cartoon, matches a hand painted Chinese bamboo forest game. NO text, NO glyphs, NO writing, NO icons, NO UI buttons, NO inset panels, NO fake contents. Clear elegant artistic parchment surface, NOT photorealistic, NOT 3D. Landscape wide aspect ratio."
+    }
+  ]
+}
