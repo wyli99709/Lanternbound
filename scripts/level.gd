@@ -61,8 +61,10 @@ func _ready() -> void:
 	bounds = Vector2(0,world_width)
 
 	var background_layer = CanvasLayer.new()
+	background_layer.name = "LevelBackground"
 	background_layer.layer = -10
-	var background = TextureRect.new()
+	var background = preload("res://scripts/bamboo_background.gd").new()
+	background.name = "LivingBamboo"
 	background.texture = DB.texture(DB.level.background)
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

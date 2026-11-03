@@ -156,7 +156,7 @@ func run() -> void:
 	await snapshot("codex_1920")
 	game.close_overlay()
 	game.show_menu()
-	check(not DB.level_entry("level_02").enabled and not DB.level_entry("level_03").enabled,"future levels remain disabled")
+	check(DB.level_entry("level_02").enabled and not DB.level_entry("level_03").enabled,"sea available and third level remains in preparation")
 	var report = FileAccess.open("res://validation/ending_report.json",FileAccess.WRITE)
 	report.store_string(JSON.stringify({"checks":checks,"failures":failures},"  "))
 	report.close()

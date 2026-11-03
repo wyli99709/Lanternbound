@@ -47,7 +47,16 @@ func island(pos: Vector2, index: int, entry: Dictionary) -> void:
 	draw_circle(Vector2.ZERO,80,Color(0.04,0.17,0.15,0.18))
 	draw_set_transform(pos)
 	# 第二、三关整块换成画好的章节图：岛、亭、灯、石桥/云峰都在图里。
-	if index>=1:
+	if index==1:
+		var reef = preload("res://scripts/sea_art.gd").texture("reef")
+		var arch = preload("res://scripts/sea_art.gd").texture("arch")
+		draw_texture_rect(reef,Rect2(-125,-12,250,75),false)
+		draw_texture_rect(arch,Rect2(-78,-161,156,155),false)
+		for i in 4: draw_arc(Vector2(-67+i*43,-72+sin(clock+i)*24),3.5,0,TAU,12,Color(0.77,0.92,0.85,0.24),1,true)
+		island_badge(enterable,unlocked,index,Vector2(14,-71))
+		draw_set_transform(Vector2.ZERO)
+		return
+	if index>=2:
 		var cfg: Dictionary = NODE_ICONS[index]
 		var tint := Color.WHITE if enterable else (Color(0.88,0.93,0.91,0.98) if unlocked else Color(0.72,0.81,0.79,0.95))
 		draw_texture_rect(DB.texture(cfg.path),cfg.rect,false,tint)

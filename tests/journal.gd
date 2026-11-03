@@ -69,10 +69,11 @@ func run() -> void:
 		await shot("camp_%d" % dimensions.x)
 		game.open_skills()
 	get_window().size = Vector2i(1280,720)
-	Session.profile.skill_levels.dash = 3
-	Session.profile.skill_levels.lantern_wheel = 3
-	Session.profile.enhancement_levels.weapon = 3
-	Session.profile.enhancement_levels.charm = 3
+	Session.profile.level = 7
+	Session.profile.skill_levels.dash = int(DB.growth.skill_upgrade.max_level)
+	Session.profile.skill_levels.lantern_wheel = int(DB.growth.skill_upgrade.max_level)
+	Session.profile.enhancement_levels.weapon = int(DB.growth.enhancement.max_level)
+	Session.profile.enhancement_levels.charm = int(DB.growth.enhancement.max_level)
 	Session.commit()
 	game.open_skills()
 	check(buttons("已臻圆满",game.overlay).size()==2 and buttons("已臻圆满",game.overlay)[0].disabled,"maxed skill buttons disabled")

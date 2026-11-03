@@ -21,7 +21,7 @@ func _ready() -> void:
 		enemies[e.id] = e
 	for item in equipment.items:
 		items[item.id] = item
-	var keys = {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "jump":[KEY_K], "attack":[KEY_J], "dash":[KEY_U], "lantern_wheel":[KEY_I], "interact":[KEY_E], "character_panel":[KEY_C], "bag":[KEY_B], "skills":[KEY_V], "victory_exit":[KEY_W], "pause":[KEY_ESCAPE]}
+	var keys = {"move_left":[KEY_A, KEY_LEFT], "move_right":[KEY_D, KEY_RIGHT], "jump":[KEY_K], "attack":[KEY_J], "dash":[KEY_U], "lantern_wheel":[KEY_I], "tidal_spin":[KEY_O], "interact":[KEY_E], "character_panel":[KEY_C], "bag":[KEY_B], "skills":[KEY_V], "victory_exit":[KEY_W], "pause":[KEY_ESCAPE]}
 	for action in keys:
 		if not InputMap.has_action(action):
 			InputMap.add_action(action)
@@ -30,6 +30,9 @@ func _ready() -> void:
 			var event = InputEventKey.new()
 			event.physical_keycode = key
 			InputMap.action_add_event(action, event)
+
+func select_level(id: String) -> void:
+	level = read_json(id)
 
 func read_json(id: String) -> Dictionary:
 	var value = JSON.parse_string(FileAccess.get_file_as_string("res://data/" + id + ".json"))

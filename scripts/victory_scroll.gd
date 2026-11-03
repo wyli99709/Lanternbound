@@ -1,6 +1,8 @@
 extends Control
 signal collection_finished
 var game
+var index := 0
+var target := Vector2(430,214)
 var final_state := false
 var age := 0.0
 var sent := false
@@ -13,6 +15,7 @@ var status_labels: Array = []
 const TARGET = Vector2(430,214)
 
 func _ready() -> void:
+	target = TARGET+Vector2(index*210,0)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if is_instance_valid(game.level):
@@ -34,7 +37,7 @@ func _ready() -> void:
 	frame.scale.x = 0.18
 	create_tween().tween_property(frame,"scale:x",1.0,0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	title = centered("灯 火 归 藏",Rect2(440,110,400,34),24,Color("654721"))
-	var labels = ["青竹灯","雾桥灯","云顶灯"]
+	var labels = ["青竹灯","海渊灯","云顶灯"]
 	for i in 3:
 		var art = preload("res://scripts/lantern_art.gd").new()
 		art.index = i
@@ -52,6 +55,7 @@ func _ready() -> void:
 		status.visible = false
 		status_labels.append(status)
 	incoming = preload("res://scripts/lantern_art.gd").new()
+	incoming.index = index
 	incoming.side = 115
 	incoming.ambient = false
 	incoming.position = start
@@ -60,7 +64,7 @@ func _ready() -> void:
 	if final_state:
 		game.action_button(self,"查看通关结算  Enter",Vector2(431,636),Vector2(270,46),game.show_clear,"primary")
 		game.action_button(self,"返回地图  W",Vector2(721,636),Vector2(190,46),game.show_menu,"quiet")
-		title.text = "青 竹 灯 已 归 藏"
+		title.text = ("海 渊 灯 已 归 藏" if index==1 else "青 竹 灯 已 归 藏")
 	else:
 		centered("灯火正在归位……   Enter 查看结算 · W 返回地图",Rect2(310,649,660,28),14,Color("fff0c9")).add_theme_constant_override("outline_size",3)
 	modulate.a = 0.0
@@ -79,15 +83,15 @@ func _process(delta: float) -> void:
 	if not final_state:
 		var p = clampf((age-0.4)/2.2,0.0,1.0)
 		var e = p*p*(3.0-2.0*p)
-		incoming.position = start.bezier_interpolate(start+Vector2(-80,-240),TARGET+Vector2(130,-150),TARGET,e)
+		incoming.position = start.bezier_interpolate(start+Vector2(-80,-240),target+Vector2(130,-150),target,e)
 		incoming.rotation = sin(p*PI)*0.12
 		incoming.glow_strength = 1.0+p
 		if p>=1.0 and not collected:
 			collected = true
 			incoming.visible = false
-			artifacts[0].set_lit(true)
-			status_labels[0].text = "已归藏"
-			title.text = "青 竹 灯 已 归 藏"
+			artifacts[index].set_lit(true)
+			status_labels[index].text = "已归藏"
+			title.text = ("海 渊 灯 已 归 藏" if index==1 else "青 竹 灯 已 归 藏")
 		if age>=3.7 and not sent:
 			sent = true
 			collection_finished.emit()
@@ -99,5 +103,5 @@ func _draw() -> void:
 		for i in 16:
 			var q = maxf(0,p-float(i)*0.018)
 			var e = q*q*(3.0-2.0*q)
-			var pos = start.bezier_interpolate(start+Vector2(-80,-240),TARGET+Vector2(130,-150),TARGET,e)
+			var pos = start.bezier_interpolate(start+Vector2(-80,-240),target+Vector2(130,-150),target,e)
 			draw_circle(pos,1.7,Color(1,0.8,0.36,(1-float(i)/16.0)*0.5))

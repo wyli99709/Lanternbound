@@ -11,7 +11,14 @@
     160,
     620
   ],
-  "background": "assets/environment/bamboo_background.png",
+  "background": "assets/environment/bamboo_path_story_v2.png",
+  "menu_background": "assets/environment/bamboo_background.png",
+  "background_motion": {
+    "enabled": true,
+    "wind_strength": 0.85,
+    "leaf_count": 18,
+    "lantern_strength": 0.16
+  },
   "ground": "assets/environment/ground_strip.png",
   "floors": [
     {

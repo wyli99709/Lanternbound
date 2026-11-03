@@ -45,6 +45,9 @@
     ],
     "pause": [
       "Escape"
+    ],
+    "tidal_spin": [
+      "O"
     ]
   },
   "player": {
@@ -213,6 +216,27 @@
       "max_hits_per_target_per_pass": 1,
       "wall_behavior": "return",
       "hitbox_radius": 36
+    },
+    "tidal_spin": {
+      "name": "回潮旋舞",
+      "learn_level": 4,
+      "cooldown": 7.5,
+      "duration": 0.55,
+      "active": [
+        0.14,
+        0.36
+      ],
+      "damage_multiplier": 2.2,
+      "hitbox_size": [
+        390,
+        140
+      ],
+      "hitbox_offset": [
+        0,
+        -70
+      ],
+      "grants_invulnerability": false,
+      "learn_cost": 0
     }
   },
   "lamp_mark": {

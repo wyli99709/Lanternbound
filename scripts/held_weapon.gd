@@ -42,18 +42,18 @@ func refresh_equipment() -> void:
 	item_id = Session.profile.get("equipped",{}).get("weapon","repair_staff")
 	refresh_pose()
 
-func refresh_pose() -> void:
+func refresh_pose(force_weapon: bool = false) -> void:
 	if source.texture == null:
 		return
 	pose_id = source.texture.resource_path.get_file().get_basename()
-	var active = definitions.items.has(item_id) and definitions.poses.has(pose_id)
+	var active = (definitions.items.has(item_id) or force_weapon) and definitions.poses.has(pose_id)
 	visible = active
 	# 原始短棍完全走原绘制路径，避免重复显示或改变原角色。
 	source.material = body_material if active else null
 	if not active:
 		return
 	var pose_data: Dictionary = definitions.poses[pose_id]
-	var item: Dictionary = definitions.items[item_id]
+	var item: Dictionary = definitions.items.get(item_id,{"tip":[55,45],"butt":[190,195],"grip":[140,125],"length":220})
 	var mask = get_pose_mask(pose_id,pose_data)
 	body_material.set_shader_parameter("pose_mask",mask)
 	hand_material.set_shader_parameter("pose_mask",mask)
@@ -79,6 +79,16 @@ func refresh_pose() -> void:
 		Vector2.ZERO)
 	placement.origin = grip_position - placement*grip
 	weapon.transform = placement
+
+func spin(progress: float) -> void:
+	arc_swing(TAU*progress)
+
+func arc_swing(angle: float) -> void:
+	refresh_pose(true)
+	if not visible: return
+	var turn = Transform2D(angle,Vector2.ZERO)
+	var before = weapon.transform
+	weapon.transform = Transform2D(turn*before.x,turn*before.y,grip_position+turn*(before.origin-grip_position))
 
 static func point(value: Array) -> Vector2:
 	return Vector2(value[0],value[1])

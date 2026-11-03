@@ -1,0 +1,1132 @@
+{
+  "schema_version": 1,
+  "id": "level_02",
+  "title": "沉灯海渊",
+  "world_size": [
+    15600,
+    1100
+  ],
+  "floor_y": 620,
+  "spawn": [
+    160,
+    620
+  ],
+  "background": "assets/sea/background.png",
+  "encounters": [
+    {
+      "id": "sea_0"
+    },
+    {
+      "id": "sea_1"
+    },
+    {
+      "id": "sea_2"
+    },
+    {
+      "id": "sea_3"
+    },
+    {
+      "id": "sea_4"
+    },
+    {
+      "id": "sea_5"
+    },
+    {
+      "id": "sea_6"
+    },
+    {
+      "id": "sea_7"
+    }
+  ],
+  "checkpoint": {
+    "position": [
+      14300,
+      620
+    ]
+  },
+  "restored_shrine": {
+    "position": [
+      15400,
+      620
+    ]
+  },
+  "boss": {
+    "bounds": [
+      14320,
+      15500
+    ],
+    "spawn": [
+      15160,
+      620
+    ],
+    "dialogue": [
+      {
+        "speaker": "沉灯螭龙",
+        "text": "旧灯台已经沉下去。谁也休想带走这盏灯。"
+      },
+      {
+        "speaker": "阿烁",
+        "text": "灯火还在等归人。把它困在海底，岸上的人就永远看不见了。"
+      },
+      {
+        "speaker": "沉灯螭龙",
+        "text": "我守了百年的灯，如何信你能护它周全？"
+      },
+      {
+        "speaker": "阿烁",
+        "text": "那就请你看清，我手里的灯会照向哪里。"
+      }
+    ]
+  },
+  "exit": {
+    "position": [
+      15440,
+      620
+    ],
+    "next_level_id": "level_03"
+  },
+  "layout_version": 4,
+  "stages": [
+    {
+      "name": "珊瑚阶地",
+      "span": [
+        0,
+        1450
+      ],
+      "spawn": [
+        160,
+        620
+      ],
+      "bounds": [
+        20,
+        1120
+      ],
+      "trigger_x": 260,
+      "enemies": [
+        {
+          "kind": "crab",
+          "position": [
+            340,
+            620
+          ]
+        },
+        {
+          "kind": "shrimp",
+          "position": [
+            640,
+            510
+          ]
+        },
+        {
+          "kind": "caster",
+          "position": [
+            950,
+            400
+          ]
+        }
+      ],
+      "hint": "宽礁逐层升高，再落向遗宫。这里没有深渊，可先熟悉各层落脚点。"
+    },
+    {
+      "name": "遗宫折廊",
+      "span": [
+        1450,
+        2900
+      ],
+      "spawn": [
+        1560,
+        700
+      ],
+      "bounds": [
+        1470,
+        2580
+      ],
+      "trigger_x": 1660,
+      "enemies": [
+        {
+          "kind": "crab",
+          "position": [
+            1830,
+            700
+          ]
+        },
+        {
+          "kind": "shrimp",
+          "position": [
+            2340,
+            580
+          ]
+        },
+        {
+          "kind": "caster",
+          "position": [
+            2040,
+            380
+          ]
+        }
+      ],
+      "hint": "先向右登台，再向左折返上层；触碰潮印处按 E，开启右侧潮闸。"
+    },
+    {
+      "name": "断船栈道",
+      "span": [
+        2900,
+        4250
+      ],
+      "spawn": [
+        3020,
+        700
+      ],
+      "bounds": [
+        2920,
+        4190
+      ],
+      "trigger_x": 3120,
+      "enemies": [
+        {
+          "kind": "crab",
+          "position": [
+            3100,
+            700
+          ]
+        },
+        {
+          "kind": "shrimp",
+          "position": [
+            3690,
+            650
+          ]
+        },
+        {
+          "kind": "caster",
+          "position": [
+            4020,
+            790
+          ]
+        }
+      ],
+      "hint": "船板沿海沟逐层下降，先看清下一块宽板再跳。坠入海沟会失去灯火。"
+    },
+    {
+      "name": "潮井",
+      "span": [
+        4250,
+        5800
+      ],
+      "spawn": [
+        4390,
+        800
+      ],
+      "bounds": [
+        4270,
+        5750
+      ],
+      "trigger_x": 4490,
+      "enemies": [
+        {
+          "kind": "crab",
+          "position": [
+            4510,
+            800
+          ]
+        },
+        {
+          "kind": "shrimp",
+          "position": [
+            5210,
+            420
+          ]
+        },
+        {
+          "kind": "caster",
+          "position": [
+            5570,
+            420
+          ]
+        }
+      ],
+      "hint": "高岸无法从井底直接跳上。站上井口水托，随水流升高后向右登岸。"
+    },
+    {
+      "name": "折潮迷宫",
+      "span": [
+        5800,
+        8700
+      ],
+      "spawn": [
+        5910,
+        420
+      ],
+      "bounds": [
+        5820,
+        8640
+      ],
+      "trigger_x": 6010,
+      "enemies": [
+        {
+          "kind": "crab",
+          "position": [
+            6050,
+            420
+          ]
+        },
+        {
+          "kind": "shrimp",
+          "position": [
+            6590,
+            420
+          ]
+        },
+        {
+          "kind": "caster",
+          "position": [
+            6610,
+            800
+          ]
+        }
+      ],
+      "hint": "上下回廊与双重潮闸相连，登高、折返后可重新绕回出口。"
+    },
+    {
+      "name": "沉船梁架",
+      "span": [
+        8700,
+        10650
+      ],
+      "spawn": [
+        8830,
+        800
+      ],
+      "bounds": [
+        8720,
+        10590
+      ],
+      "trigger_x": 8930,
+      "enemies": [
+        {
+          "kind": "crab",
+          "position": [
+            8940,
+            800
+          ]
+        },
+        {
+          "kind": "shrimp",
+          "position": [
+            9240,
+            680
+          ]
+        },
+        {
+          "kind": "caster",
+          "position": [
+            9590,
+            560
+          ]
+        }
+      ],
+      "hint": "上层断梁与下层礁岛都能通过。选择落脚点，避免在深渊上方盲目跳跃。"
+    },
+    {
+      "name": "长沟潮渡",
+      "span": [
+        10650,
+        12150
+      ],
+      "spawn": [
+        10760,
+        680
+      ],
+      "bounds": [
+        10670,
+        12110
+      ],
+      "trigger_x": 10860,
+      "enemies": [
+        {
+          "kind": "crab",
+          "position": [
+            10830,
+            680
+          ]
+        },
+        {
+          "kind": "shrimp",
+          "position": [
+            11980,
+            500
+          ]
+        },
+        {
+          "kind": "caster",
+          "position": [
+            12100,
+            500
+          ]
+        }
+      ],
+      "hint": "长沟没有中继落脚点。水托会往返斜向渡海，乘到彼岸再离开。"
+    },
+    {
+      "name": "回灯迷宫",
+      "span": [
+        12150,
+        14200
+      ],
+      "spawn": [
+        12250,
+        500
+      ],
+      "bounds": [
+        12170,
+        14160
+      ],
+      "trigger_x": 12350,
+      "enemies": [
+        {
+          "kind": "crab",
+          "position": [
+            12320,
+            500
+          ]
+        },
+        {
+          "kind": "shrimp",
+          "position": [
+            13360,
+            380
+          ]
+        },
+        {
+          "kind": "caster",
+          "position": [
+            13730,
+            260
+          ]
+        }
+      ],
+      "hint": "阶庭分为上层石廊与下层回路，守灯潮印藏在回望之处。"
+    }
+  ],
+  "surfaces": [
+    {
+      "rect": [
+        0,
+        620,
+        470,
+        510
+      ],
+      "style": "reef",
+      "one_way": false
+    },
+    {
+      "rect": [
+        470,
+        510,
+        310,
+        620
+      ],
+      "style": "reef",
+      "one_way": false
+    },
+    {
+      "rect": [
+        780,
+        400,
+        310,
+        730
+      ],
+      "style": "reef",
+      "one_way": false
+    },
+    {
+      "rect": [
+        1090,
+        620,
+        360,
+        510
+      ],
+      "style": "reef",
+      "one_way": false
+    },
+    {
+      "rect": [
+        1450,
+        700,
+        1450,
+        430
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        2180,
+        580,
+        320,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        1860,
+        380,
+        330,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        1530,
+        180,
+        320,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        2900,
+        700,
+        370,
+        430
+      ],
+      "style": "wood",
+      "one_way": false
+    },
+    {
+      "rect": [
+        3200,
+        580,
+        370,
+        32
+      ],
+      "style": "wood",
+      "one_way": true
+    },
+    {
+      "rect": [
+        3530,
+        650,
+        300,
+        32
+      ],
+      "style": "wood",
+      "one_way": true
+    },
+    {
+      "rect": [
+        3860,
+        790,
+        300,
+        32
+      ],
+      "style": "wood",
+      "one_way": true
+    },
+    {
+      "rect": [
+        4250,
+        800,
+        640,
+        330
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        4890,
+        420,
+        910,
+        710
+      ],
+      "style": "reef",
+      "one_way": false
+    },
+    {
+      "rect": [
+        5800,
+        420,
+        320,
+        180
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        6120,
+        360,
+        300,
+        240
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        6420,
+        420,
+        380,
+        180
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        6150,
+        800,
+        1110,
+        330
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        6130,
+        600,
+        20,
+        200
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        6760,
+        760,
+        210,
+        40
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        7260,
+        800,
+        210,
+        330
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        7470,
+        680,
+        250,
+        450
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        7720,
+        560,
+        250,
+        570
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        7970,
+        440,
+        260,
+        690
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        7650,
+        330,
+        280,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        7340,
+        210,
+        290,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        8230,
+        680,
+        470,
+        450
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        8280,
+        560,
+        250,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        8700,
+        800,
+        430,
+        330
+      ],
+      "style": "wood",
+      "one_way": false
+    },
+    {
+      "rect": [
+        9040,
+        680,
+        430,
+        32
+      ],
+      "style": "wood",
+      "one_way": true
+    },
+    {
+      "rect": [
+        9370,
+        560,
+        370,
+        32
+      ],
+      "style": "wood",
+      "one_way": true
+    },
+    {
+      "rect": [
+        9880,
+        620,
+        370,
+        32
+      ],
+      "style": "wood",
+      "one_way": true
+    },
+    {
+      "rect": [
+        9480,
+        860,
+        270,
+        270
+      ],
+      "style": "reef",
+      "one_way": false
+    },
+    {
+      "rect": [
+        9740,
+        740,
+        240,
+        32
+      ],
+      "style": "wood",
+      "one_way": true
+    },
+    {
+      "rect": [
+        10250,
+        740,
+        220,
+        32
+      ],
+      "style": "wood",
+      "one_way": true
+    },
+    {
+      "rect": [
+        10470,
+        800,
+        180,
+        330
+      ],
+      "style": "reef",
+      "one_way": false
+    },
+    {
+      "rect": [
+        10650,
+        680,
+        300,
+        450
+      ],
+      "style": "reef",
+      "one_way": false
+    },
+    {
+      "rect": [
+        11910,
+        500,
+        240,
+        630
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        12150,
+        500,
+        350,
+        630
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        12500,
+        620,
+        420,
+        510
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        12920,
+        500,
+        300,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        13220,
+        380,
+        300,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        13520,
+        260,
+        380,
+        180
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        12920,
+        820,
+        1280,
+        310
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        13300,
+        700,
+        250,
+        430
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        12880,
+        200,
+        400,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        13840,
+        500,
+        260,
+        32
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        14080,
+        700,
+        120,
+        120
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        14200,
+        620,
+        1400,
+        510
+      ],
+      "style": "stone",
+      "one_way": false
+    },
+    {
+      "rect": [
+        14520,
+        470,
+        200,
+        28
+      ],
+      "style": "stone",
+      "one_way": true
+    },
+    {
+      "rect": [
+        15080,
+        430,
+        200,
+        28
+      ],
+      "style": "stone",
+      "one_way": true
+    }
+  ],
+  "lifts": [
+    {
+      "id": "well",
+      "start": [
+        4760,
+        800
+      ],
+      "end": [
+        4760,
+        340
+      ],
+      "width": 240,
+      "speed": 145,
+      "dwell": 1.4
+    },
+    {
+      "id": "ferry",
+      "start": [
+        10890,
+        680
+      ],
+      "end": [
+        11810,
+        440
+      ],
+      "width": 260,
+      "speed": 165,
+      "dwell": 1.6
+    }
+  ],
+  "mechanisms": [
+    {
+      "id": "palace_seal",
+      "position": [
+        1650,
+        180
+      ],
+      "gate": [
+        2700,
+        80,
+        60,
+        640
+      ],
+      "label": "折廊潮闸"
+    },
+    {
+      "id": "lower_seal",
+      "position": [
+        6450,
+        800
+      ],
+      "gate": [
+        7160,
+        80,
+        60,
+        740
+      ],
+      "label": "下回廊潮闸"
+    },
+    {
+      "id": "upper_seal",
+      "position": [
+        7470,
+        210
+      ],
+      "gate": [
+        8440,
+        80,
+        60,
+        740
+      ],
+      "label": "上回廊潮闸"
+    },
+    {
+      "id": "courtyard_seal",
+      "position": [
+        13000,
+        200
+      ],
+      "gate": [
+        14020,
+        -200,
+        60,
+        1040
+      ],
+      "label": "守灯潮闸"
+    }
+  ],
+  "decorations": [
+    {
+      "pos": [
+        130,
+        620
+      ],
+      "style": "coral",
+      "size": [
+        230,
+        129
+      ]
+    },
+    {
+      "pos": [
+        2790,
+        700
+      ],
+      "style": "arch",
+      "size": [
+        620,
+        444
+      ]
+    },
+    {
+      "pos": [
+        4970,
+        420
+      ],
+      "style": "coral",
+      "size": [
+        210,
+        118
+      ]
+    },
+    {
+      "pos": [
+        6270,
+        800
+      ],
+      "style": "coral",
+      "size": [
+        180,
+        101
+      ]
+    },
+    {
+      "pos": [
+        8250,
+        680
+      ],
+      "style": "arch",
+      "size": [
+        540,
+        387
+      ]
+    },
+    {
+      "pos": [
+        9580,
+        860
+      ],
+      "style": "coral",
+      "size": [
+        170,
+        96
+      ]
+    },
+    {
+      "pos": [
+        13440,
+        820
+      ],
+      "style": "coral",
+      "size": [
+        190,
+        107
+      ]
+    },
+    {
+      "pos": [
+        13830,
+        260
+      ],
+      "style": "arch",
+      "size": [
+        480,
+        344
+      ]
+    },
+    {
+      "pos": [
+        15400,
+        620
+      ],
+      "style": "arch",
+      "size": [
+        620,
+        444
+      ]
+    }
+  ],
+  "hazards": [
+    {
+      "id": "palace_anchor",
+      "kind": "anchor",
+      "position": [
+        7040,
+        800
+      ],
+      "damage": 16
+    },
+    {
+      "id": "wreck_vortex",
+      "kind": "vortex",
+      "position": [
+        9620,
+        860
+      ],
+      "damage": 10
+    }
+  ]
+}

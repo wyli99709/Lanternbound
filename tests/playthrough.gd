@@ -217,7 +217,7 @@ func final_checks() -> void:
 		check(Session.profile.level>=initial_level,"full replay grants regular progression")
 	check(seen.has("charge") and seen.has("sweep"),"both Boss attacks executed")
 	check(avoided.has("charge") and avoided.has("sweep"),"both Boss attacks avoided with ordinary movement and jump")
-	check(not DB.level_entry("level_02").enabled,"next level remains disabled")
+	check(DB.level_enterable("level_02",Session.profile),"first clear opens undersea second level")
 	game.show_camp()
 	await snapshot("camp_after_clear")
 	finish(true,"replay" if replay_run else ("clean" if clean_run else "complete"))

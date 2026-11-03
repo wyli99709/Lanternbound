@@ -1,5 +1,11 @@
 ﻿.godot/
-assets/
+# Keep source artwork in Git; only generated output is ignored.
 validation/
 build/
+__pycache__/
+*.py[cod]
 *.tmp
+
+# Generated translations from the art audit CSV.
+docs/UNUSED_ART_AUDIT.csv.import
+docs/UNUSED_ART_AUDIT.*.translation

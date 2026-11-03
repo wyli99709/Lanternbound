@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "max_level": 6,
+  "max_level": 10,
   "initial_level": 1,
   "initial_xp": 0,
   "base_hp": 100,
@@ -12,7 +12,11 @@
     "2": 80,
     "3": 120,
     "4": 160,
-    "5": 220
+    "5": 220,
+    "6": 280,
+    "7": 360,
+    "8": 460,
+    "9": 580
   },
   "level_up_heal": "increase current HP by the max-HP increase only, clamp to new max",
   "unlocks": [
@@ -25,6 +29,11 @@
       "level": 3,
       "id": "lantern_wheel",
       "mode": "free_learn_at_safe_zone"
+    },
+    {
+      "level": 4,
+      "id": "tidal_spin",
+      "mode": "free_learn"
     }
   ],
   "initial_skills": [
@@ -33,11 +42,13 @@
   "initial_materials": 0,
   "material_id": "spirit_sand",
   "enhancement": {
-    "max_level": 3,
+    "max_level": 5,
     "cost_by_next_level": {
       "1": 8,
       "2": 14,
-      "3": 22
+      "3": 22,
+      "4": 34,
+      "5": 50
     },
     "weapon_attack_per_level": 2,
     "charm_hp_per_level": 5,
@@ -45,10 +56,12 @@
     "belongs_to_slot": true
   },
   "skill_upgrade": {
-    "max_level": 3,
+    "max_level": 5,
     "cost_by_next_level": {
       "2": 10,
-      "3": 20
+      "3": 20,
+      "4": 32,
+      "5": 48
     },
     "damage_bonus_per_level": 0.12,
     "cooldown_reduction_per_level": 0.4

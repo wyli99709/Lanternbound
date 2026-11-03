@@ -1,0 +1,36 @@
+﻿group,path,bytes,evidence,literal_references,manifest_record
+B1_旧雾桥灯,art/ending_v2/lamp_02_mist.png,566085,lantern_art.gd 常量仍有旧名称，但 index==1 已改走新海渊灯路径；删除时宜清理过期常量,,False
+A1_旧灯市装备,art/shop_equipment_v1/01_bamboo_staff_common.png,569775,六件装备全部改用 shop_equipment_v2，旧版无运行引用,,False
+A1_旧灯市装备,art/shop_equipment_v1/02_mist_staff_fine.png,915567,六件装备全部改用 shop_equipment_v2，旧版无运行引用,,False
+A1_旧灯市装备,art/shop_equipment_v1/03_returning_light_staff_spirit.png,784936,六件装备全部改用 shop_equipment_v2，旧版无运行引用,,False
+A1_旧灯市装备,art/shop_equipment_v1/04_bamboo_charm_common.png,580248,六件装备全部改用 shop_equipment_v2，旧版无运行引用,,False
+A1_旧灯市装备,art/shop_equipment_v1/05_mist_peace_knot_fine.png,925739,六件装备全部改用 shop_equipment_v2，旧版无运行引用,,False
+A1_旧灯市装备,art/shop_equipment_v1/06_everbright_heart_charm_spirit.png,766618,六件装备全部改用 shop_equipment_v2，旧版无运行引用,,False
+A3_旧界面与预览,art/ui/codex/codex_scroll.png,35071,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+A3_旧界面与预览,art/ui/codex/codex_scroll_preview.png,28506,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+A3_旧界面与预览,art/ui/codex/exit_pillar.png,53520,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+A3_旧界面与预览,art/ui/codex/exit_pillar_preview.png,29608,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+B4_旧护符掉落图,art/ui/items/bamboo_charm.png,46965,仅闲置 charm_pickup.gd 引用；当前关卡与场景不实例化该脚本，建议同步处理遗留引用,scripts/charm_pickup.gd,False
+A3_旧界面与预览,art/ui/items/bamboo_charm_preview.png,73773,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+A3_旧界面与预览,art/ui/lamps/codex_preview.png,139165,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+A3_旧界面与预览,art/ui/lamps/lamp_01_bamboo.png,105409,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+A3_旧界面与预览,art/ui/lamps/lamp_02_mist.png,69112,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+A3_旧界面与预览,art/ui/lamps/lamp_03_cloud.png,88719,旧图鉴/出口光柱界面已由 ending_v2 与当前程序界面替代；预览图无运行用途,,False
+B2_旧雾桥选关图,art/ui/map/island_02_mist.png,251757,map_canvas.gd 保留旧路径配置，但 index==1 海渊绘制分支提前返回，实际不再读取,scripts/map_canvas.gd,False
+B5_Boss闲置步行帧,assets/characters/boss/walk.png,220115,asset_manifest 仍登记 boss.walk，但当前 Boss 通过冲撞移动，未找到该步行帧播放入口；需同步核对清单记录,,True
+A2_旧跑步帧,assets/characters/hero/run_a.png,127706,当前跑步为 run_1 至 run_6，以下旧帧无运行入口,,False
+A2_旧跑步帧,assets/characters/hero/run_air.png,102268,当前跑步为 run_1 至 run_6，以下旧帧无运行入口,,False
+A2_旧跑步帧,assets/characters/hero/run_b.png,124378,当前跑步为 run_1 至 run_6，以下旧帧无运行入口,,False
+A2_旧跑步帧,assets/characters/hero/run_c.png,100500,当前跑步为 run_1 至 run_6，以下旧帧无运行入口,,False
+A2_旧跑步帧,assets/characters/hero/run_d.png,101416,当前跑步为 run_1 至 run_6，以下旧帧无运行入口,,False
+A2_旧跑步帧,assets/characters/hero/run_left.png,101771,当前跑步为 run_1 至 run_6，以下旧帧无运行入口,,False
+A2_旧跑步帧,assets/characters/hero/run_right.png,101934,当前跑步为 run_1 至 run_6，以下旧帧无运行入口,,False
+C_原始图集,assets/source_atlases/background.png,2240234,仅作裁切来源记录；当前运行加载拆分素材，导出已排除 source_atlases，建议归档后再决定是否删除,,True
+C_原始图集,assets/source_atlases/boss.png,2456859,仅作裁切来源记录；当前运行加载拆分素材，导出已排除 source_atlases，建议归档后再决定是否删除,,True
+C_原始图集,assets/source_atlases/hero.png,1378166,仅作裁切来源记录；当前运行加载拆分素材，导出已排除 source_atlases，建议归档后再决定是否删除,,True
+C_原始图集,assets/source_atlases/icons.png,1313553,仅作裁切来源记录；当前运行加载拆分素材，导出已排除 source_atlases，建议归档后再决定是否删除,,True
+C_原始图集,assets/source_atlases/melee.png,1247558,仅作裁切来源记录；当前运行加载拆分素材，导出已排除 source_atlases，建议归档后再决定是否删除,,True
+C_原始图集,assets/source_atlases/moth.png,994907,仅作裁切来源记录；当前运行加载拆分素材，导出已排除 source_atlases，建议归档后再决定是否删除,,True
+C_原始图集,assets/source_atlases/shrine.png,1078509,仅作裁切来源记录；当前运行加载拆分素材，导出已排除 source_atlases，建议归档后再决定是否删除,,True
+C_原始图集,assets/source_atlases/terrain.png,1114129,仅作裁切来源记录；当前运行加载拆分素材，导出已排除 source_atlases，建议归档后再决定是否删除,,True
+B3_旧回血图标,assets/ui/health_orb.png,84246,素材清单仍登记 health_orb，当前脚本/场景没有生成或显示入口；删除时应移除清单记录,,True

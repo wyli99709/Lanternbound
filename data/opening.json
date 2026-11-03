@@ -1,0 +1,15 @@
+{
+  "title": "归灯记",
+  "motto": "愿每一条远路，都有人点灯相迎。",
+  "ending_seconds": 4.0,
+  "pages": [
+    {"title":"灯火所归","art":"assets/opening/01_home.png","seconds":13.0,
+     "body":"山海之间，归灯照着每一条回家的路。\n青竹守山，海渊引舟，云顶望乡。三盏灵灯相望，替远行的人留下方向。"},
+    {"title":"长夜将至","art":"assets/opening/02_night.png","seconds":13.0,
+     "body":"某个无月之夜，灯火开始失序。竹径的影子惊醒，深海旧灯台传来回声。\n归途一段段隐去。没有人知道，灯火深处究竟藏着怎样的往事。"},
+    {"title":"执灯少年","art":"assets/opening/03_workshop.png","seconds":13.0,
+     "body":"年轻的修灯人阿烁，提着一盏旧灯，从山下启程。\n他想修好失序的灯，也想听懂灯火里未曾说完的心愿。"},
+    {"title":"山海归途","art":"assets/opening/04_journey.png","seconds":13.0,
+     "body":"穿过青竹山径，潜入沉灯海渊，再向云顶寻灯。\n守着旧灯的身影，是在阻拦来人，还是害怕再一次失去？灯火微明，归途将启。"}
+  ]
+}

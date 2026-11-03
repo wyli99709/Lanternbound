@@ -46,14 +46,14 @@
     },
     {
       "id": "mist_staff",
-      "name": "镇雾竹杖",
+      "name": "镇潮玄杖",
       "slot": "weapon",
       "attack": 7,
       "max_hp": 0,
       "rarity": "fine",
       "price": 46,
       "icon": "art/shop_equipment_v2/02_mist_staff_fine.png",
-      "description": "雾散不散随它，挡路的先散。"
+      "description": "海潮再凶，也得给这根杖让路。"
     },
     {
       "id": "returning_light_staff",
@@ -79,14 +79,14 @@
     },
     {
       "id": "mist_peace_knot",
-      "name": "雾渡平安结",
+      "name": "沧海平安结",
       "slot": "charm",
       "attack": 0,
       "max_hp": 30,
       "rarity": "fine",
       "price": 40,
       "icon": "art/shop_equipment_v2/05_mist_peace_knot_fine.png",
-      "description": "结打得很牢，命还得自己保。"
+      "description": "结能镇住风浪，断崖还得自己跳。"
     },
     {
       "id": "everbright_heart_charm",

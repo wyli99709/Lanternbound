@@ -1,0 +1,604 @@
+{
+  "version": 1,
+  "art_status": "AI-generated key-pose source art, technically extracted and normalized; not a finished frame-by-frame animation pack",
+  "engine_target": "Godot 4.7.2",
+  "coordinate_convention": "PNG pixel origin top-left; actor origin at anchor_px; facing right; flip Visual only",
+  "sources": {
+    "hero": {
+      "path": "assets/source_atlases/hero.png",
+      "width": 1254,
+      "height": 1254,
+      "has_alpha": true
+    },
+    "boss": {
+      "path": "assets/source_atlases/boss.png",
+      "width": 1536,
+      "height": 1024,
+      "has_alpha": true
+    },
+    "background": {
+      "path": "assets/source_atlases/background.png",
+      "width": 2172,
+      "height": 724,
+      "has_alpha": false
+    },
+    "melee": {
+      "path": "assets/source_atlases/melee.png",
+      "width": 1254,
+      "height": 1254,
+      "has_alpha": true
+    },
+    "moth": {
+      "path": "assets/source_atlases/moth.png",
+      "width": 1254,
+      "height": 1254,
+      "has_alpha": true
+    },
+    "terrain": {
+      "path": "assets/source_atlases/terrain.png",
+      "width": 2172,
+      "height": 724,
+      "has_alpha": true
+    },
+    "icons": {
+      "path": "assets/source_atlases/icons.png",
+      "width": 1254,
+      "height": 1254,
+      "has_alpha": true
+    },
+    "shrine": {
+      "path": "assets/source_atlases/shrine.png",
+      "width": 1254,
+      "height": 1254,
+      "has_alpha": true
+    }
+  },
+  "actors": {
+    "hero": {
+      "canvas_px": [
+        512,
+        512
+      ],
+      "anchor_px": [
+        256,
+        456
+      ],
+      "world_scale": 0.5,
+      "frames": {
+        "idle": {
+          "path": "assets/characters/hero/idle.png",
+          "source_bbox": [
+            67,
+            39,
+            402,
+            419
+          ],
+          "source_pivot": [
+            240,
+            413
+          ]
+        },
+        "run_1": {
+          "path": "assets/characters/hero/run_1.png",
+          "source_bbox": [
+            81,
+            71,
+            418,
+            436
+          ],
+          "source_pivot": [
+            276,
+            444
+          ]
+        },
+        "run_2": {
+          "path": "assets/characters/hero/run_2.png",
+          "source_bbox": [
+            90,
+            77,
+            420,
+            448
+          ],
+          "source_pivot": [
+            276,
+            444
+          ]
+        },
+        "run_3": {
+          "path": "assets/characters/hero/run_3.png",
+          "source_bbox": [
+            104,
+            77,
+            419,
+            447
+          ],
+          "source_pivot": [
+            276,
+            444
+          ]
+        },
+        "run_4": {
+          "path": "assets/characters/hero/run_4.png",
+          "source_bbox": [
+            97,
+            72,
+            417,
+            435
+          ],
+          "source_pivot": [
+            276,
+            444
+          ]
+        },
+        "run_5": {
+          "path": "assets/characters/hero/run_5.png",
+          "source_bbox": [
+            97,
+            74,
+            421,
+            448
+          ],
+          "source_pivot": [
+            276,
+            444
+          ]
+        },
+        "run_6": {
+          "path": "assets/characters/hero/run_6.png",
+          "source_bbox": [
+            101,
+            79,
+            422,
+            445
+          ],
+          "source_pivot": [
+            276,
+            444
+          ]
+        },
+        "attack_windup": {
+          "path": "assets/characters/hero/attack_windup.png",
+          "source_bbox": [
+            45,
+            461,
+            345,
+            816
+          ],
+          "source_pivot": [
+            205,
+            813
+          ]
+        },
+        "attack_1": {
+          "path": "assets/characters/hero/attack_1.png",
+          "source_bbox": [
+            452,
+            501,
+            873,
+            819
+          ],
+          "source_pivot": [
+            600,
+            813
+          ]
+        },
+        "attack_3": {
+          "path": "assets/characters/hero/attack_3.png",
+          "source_bbox": [
+            901,
+            434,
+            1203,
+            819
+          ],
+          "source_pivot": [
+            1050,
+            813
+          ]
+        },
+        "jump": {
+          "path": "assets/characters/hero/jump.png",
+          "source_bbox": [
+            55,
+            847,
+            383,
+            1165
+          ],
+          "source_pivot": [
+            250,
+            1207
+          ]
+        },
+        "hurt": {
+          "path": "assets/characters/hero/hurt.png",
+          "source_bbox": [
+            448,
+            877,
+            785,
+            1211
+          ],
+          "source_pivot": [
+            610,
+            1207
+          ]
+        },
+        "cast": {
+          "path": "assets/characters/hero/cast.png",
+          "source_bbox": [
+            860,
+            862,
+            1191,
+            1212
+          ],
+          "source_pivot": [
+            1050,
+            1207
+          ]
+        }
+      }
+    },
+    "boss": {
+      "canvas_px": [
+        512,
+        512
+      ],
+      "anchor_px": [
+        256,
+        456
+      ],
+      "world_scale": 0.7,
+      "frames": {
+        "idle": {
+          "path": "assets/characters/boss/idle.png",
+          "source_bbox": [
+            56,
+            48,
+            510,
+            513
+          ],
+          "source_pivot": [
+            275,
+            508
+          ]
+        },
+        "walk": {
+          "path": "assets/characters/boss/walk.png",
+          "source_bbox": [
+            577,
+            80,
+            1080,
+            511
+          ],
+          "source_pivot": [
+            790,
+            508
+          ]
+        },
+        "sweep_windup": {
+          "path": "assets/characters/boss/sweep_windup.png",
+          "source_bbox": [
+            1024,
+            84,
+            1509,
+            513
+          ],
+          "source_pivot": [
+            1320,
+            509
+          ]
+        },
+        "sweep": {
+          "path": "assets/characters/boss/sweep.png",
+          "source_bbox": [
+            25,
+            573,
+            560,
+            958
+          ],
+          "source_pivot": [
+            260,
+            951
+          ]
+        },
+        "charge_windup": {
+          "path": "assets/characters/boss/charge_windup.png",
+          "source_bbox": [
+            548,
+            623,
+            1084,
+            951
+          ],
+          "source_pivot": [
+            780,
+            951
+          ]
+        },
+        "charge": {
+          "path": "assets/characters/boss/charge.png",
+          "source_bbox": [
+            1085,
+            593,
+            1518,
+            957
+          ],
+          "source_pivot": [
+            1305,
+            951
+          ]
+        }
+      }
+    },
+    "melee": {
+      "canvas_px": [
+        512,
+        512
+      ],
+      "anchor_px": [
+        256,
+        456
+      ],
+      "world_scale": 0.36,
+      "frames": {
+        "idle": {
+          "path": "assets/characters/melee/idle.png",
+          "source_bbox": [
+            138,
+            115,
+            521,
+            594
+          ],
+          "source_pivot": [
+            330,
+            591
+          ]
+        },
+        "walk_a": {
+          "path": "assets/characters/melee/walk_a.png",
+          "source_bbox": [
+            690,
+            127,
+            1122,
+            593
+          ],
+          "source_pivot": [
+            950,
+            591
+          ]
+        },
+        "walk_b": {
+          "path": "assets/characters/melee/walk_b.png",
+          "source_bbox": [
+            74,
+            687,
+            530,
+            1153
+          ],
+          "source_pivot": [
+            335,
+            1151
+          ]
+        },
+        "attack": {
+          "path": "assets/characters/melee/attack.png",
+          "source_bbox": [
+            658,
+            704,
+            1236,
+            1157
+          ],
+          "source_pivot": [
+            900,
+            1151
+          ]
+        }
+      }
+    },
+    "moth": {
+      "canvas_px": [
+        512,
+        512
+      ],
+      "anchor_px": [
+        256,
+        340
+      ],
+      "world_scale": 0.28,
+      "frames": {
+        "fly_up": {
+          "path": "assets/characters/moth/fly_up.png",
+          "source_bbox": [
+            93,
+            65,
+            582,
+            596
+          ],
+          "source_pivot": [
+            475,
+            475
+          ]
+        },
+        "fly_down": {
+          "path": "assets/characters/moth/fly_down.png",
+          "source_bbox": [
+            666,
+            267,
+            1185,
+            596
+          ],
+          "source_pivot": [
+            1080,
+            480
+          ]
+        },
+        "cast": {
+          "path": "assets/characters/moth/cast.png",
+          "source_bbox": [
+            99,
+            654,
+            596,
+            1153
+          ],
+          "source_pivot": [
+            480,
+            1040
+          ]
+        },
+        "hurt": {
+          "path": "assets/characters/moth/hurt.png",
+          "source_bbox": [
+            804,
+            806,
+            1197,
+            1162
+          ],
+          "source_pivot": [
+            1030,
+            1030
+          ]
+        }
+      }
+    }
+  },
+  "icons": {
+    "staff": {
+      "path": "assets/ui/staff.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        62,
+        63,
+        388,
+        445
+      ]
+    },
+    "charm": {
+      "path": "assets/ui/charm.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        549,
+        47,
+        773,
+        467
+      ]
+    },
+    "spirit_sand": {
+      "path": "assets/ui/spirit_sand.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        898,
+        114,
+        1232,
+        445
+      ]
+    },
+    "health_orb": {
+      "path": "assets/ui/health_orb.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        63,
+        507,
+        355,
+        821
+      ]
+    },
+    "experience": {
+      "path": "assets/ui/experience.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        507,
+        502,
+        742,
+        812
+      ]
+    },
+    "dash": {
+      "path": "assets/ui/dash.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        854,
+        532,
+        1214,
+        805
+      ]
+    },
+    "lantern_wheel": {
+      "path": "assets/ui/lantern_wheel.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        46,
+        867,
+        387,
+        1198
+      ]
+    },
+    "lamp_mark": {
+      "path": "assets/ui/lamp_mark.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        452,
+        852,
+        802,
+        1201
+      ]
+    },
+    "lantern": {
+      "path": "assets/ui/lantern.png",
+      "size_px": [
+        256,
+        256
+      ],
+      "source_bbox": [
+        959,
+        834,
+        1171,
+        1238
+      ]
+    }
+  },
+  "environment": {
+    "background": {
+      "path": "assets/environment/bamboo_path_story_v2.png",
+      "usage": "2026-10-30 generated bamboo grove story background; fixed viewport, aspect covered; original bamboo_background.png retained for map/camp",
+      "generation_record": "validation/background_v2/generation.json"
+    },
+    "terrain": {
+      "path": "assets/environment/ground_strip.png",
+      "size_px": [
+        1024,
+        128
+      ],
+      "usage": "draw top at floor_y-8, collider top at floor_y; edge joints need overlap 2px; no precision seamless claim"
+    },
+    "shrine": {
+      "path": "assets/environment/lantern_shrine.png",
+      "size_px": [
+        384,
+        512
+      ],
+      "usage": "anchor bottom center; show desaturated before clear and normal after clear"
+    }
+  },
+  "preview": "previews/composition_preview.jpg"
+}

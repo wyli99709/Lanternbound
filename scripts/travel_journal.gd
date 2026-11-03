@@ -97,7 +97,8 @@ func camp() -> void:
 	var note = label("青竹灯已明 · 故地可重游" if clear else "第一章 · 青竹山径",Vector2(735,642),21,Color("ffebbc"))
 	note.add_theme_color_override("font_outline_color",Color("3b3020"))
 	note.add_theme_constant_override("outline_size",5)
-	var next = label("下一程 · 雾桥旧渡（筹备中）",Vector2(735,679),14,Color("ffebbc"))
+	if clear: button("潜入 · 沉灯海渊",Vector2(735,592),Vector2(300,42),func(): game.start_run("level_02"),true)
+	var next = label("下一程 · 沉灯海渊",Vector2(735,679),14,Color("ffebbc"))
 	next.add_theme_color_override("font_outline_color",Color("3b3020"))
 	next.add_theme_constant_override("outline_size",4)
 
@@ -133,9 +134,10 @@ func bag() -> void:
 		game.attach_equipment_hover(hover,id)
 		if game.mode=="camp":
 			var cost = int(DB.growth.enhancement.cost_by_next_level.get(str(rank+1),0))
-			button("已满阶" if rank>=3 else "强化 · %d 灵砂" % cost,Vector2(308,y+82),Vector2(177,28),func():
+			var caption = "已满阶" if rank>=int(DB.growth.enhancement.max_level) else ("五级开放四阶" if p.level<5 else "七级开放五阶") if rank>=Session.rank_cap() else "强化 · %d 灵砂" % cost
+			button(caption,Vector2(308,y+82),Vector2(177,28),func():
 				if Session.enhance(slot,true): game.adjust_hp(0)
-				game.open_bag(),false,rank>=3 or p.materials.spirit_sand<cost)
+				game.open_bag(),false,rank>=Session.rank_cap() or p.materials.spirit_sand<cost)
 		else: label("强化需回营地",Vector2(323,y+72),13,MUTED)
 	label("行囊藏品",Vector2(604,153),24)
 	label("已拥有 %d 件 · 滚动翻阅" % p.owned_equipment.size(),Vector2(934,160),13,MUTED)
@@ -177,27 +179,28 @@ func skills() -> void:
 	label("普攻第三击留下灯印，\n再以灵技点燃，化作破敌之光。",Vector2(260,472),15,MUTED,250)
 	stats(Vector2(260,540),80)
 	label("灵 技 篇",Vector2(604,151),24)
-	for i in 2:
-		var id: String = ["dash","lantern_wheel"][i]
-		var y = 201+i*174
-		ornament("wash",Rect2(600,y,554,161))
-		game.icon(self,id,Vector2(616,y+23),88)
+	for i in 3:
+		var id: String = ["dash","lantern_wheel","tidal_spin"][i]
+		var y = 194+i*125
+		ornament("wash",Rect2(600,y,554,118))
+		game.icon(self,id,Vector2(616,y+20),64)
 		var learned: bool = id in Session.profile.learned_skills
 		var lv = Session.skill_level(id)
-		label(["踏灯击","回灯轮"][i],Vector2(724,y+14),25)
-		label(["U · 向前突进，破开敌阵。","I · 灯轮往返，两程皆可命中。"][i],Vector2(724,y+52),15,MUTED)
-		label("修习 %d / 3" % lv if learned else "尚未习得 · 角色三级可学",Vector2(724,y+80),14,GOLD)
+		label(["踏灯击","回灯轮","回潮旋舞"][i],Vector2(696,y+8),22)
+		label(["U · 向前突进，破开敌阵。","I · 灯轮往返，两程皆可命中。","O · 挥舞武器，同时打击左右两侧。"][i],Vector2(696,y+39),14,MUTED)
+		label("修习 %d / 5" % lv if learned else "尚未习得 · 角色%d级可学" % int(DB.combat.skills[id].learn_level),Vector2(696,y+62),14,GOLD)
 		if learned:
 			var base = float(DB.combat.skills[id].get("damage_multiplier",DB.combat.skills[id].get("damage_multiplier_per_pass",1.0)))
-			label("冷却 %.1fs · 伤害倍率 %.2f" % [Session.skill_cooldown(id),base*Session.skill_damage_multiplier(id)],Vector2(620,y+126),13,MUTED)
+			label("冷却 %.1fs · 伤害倍率 %.2f" % [Session.skill_cooldown(id),base*Session.skill_damage_multiplier(id)],Vector2(616,y+94),13,MUTED)
 			var cost = Session.skill_upgrade_cost(id)
-			button("已臻圆满" if cost<0 else "修习 · %d 灵砂" % cost,Vector2(965,y+110),Vector2(175,36),func():
+			var caption = "已臻圆满" if lv>=int(DB.growth.skill_upgrade.max_level) else ("五级开放四阶" if Session.profile.level<5 else "七级开放五阶") if cost<0 else "修习 · %d 灵砂" % cost
+			button(caption,Vector2(965,y+79),Vector2(175,30),func():
 				if Session.upgrade_skill(id): game.open_skills(),true,cost<0 or Session.profile.materials.spirit_sand<cost)
 		else:
-			button("免费学习",Vector2(965,y+110),Vector2(175,36),func():
-				if Session.learn_wheel(): game.open_skills(),true,Session.profile.level<3)
-	ornament("rule",Rect2(605,546,545,4))
-	game.icon(self,"lamp_mark",Vector2(603,552),45)
-	label("灯印连携 · "+("已习得" if Session.profile.level>=2 else "二级自动习得"),Vector2(660,555),17,JADE)
-	label("第三击施印 → 灵技命中引爆",Vector2(660,581),13,MUTED)
+			button("免费学习",Vector2(965,y+79),Vector2(175,30),func():
+				if Session.learn_skill(id): game.open_skills(),true,Session.profile.level<int(DB.combat.skills[id].learn_level))
+	ornament("rule",Rect2(605,575,545,4))
+	game.icon(self,"lamp_mark",Vector2(603,580),34)
+	label("灯印连携 · "+("已习得" if Session.profile.level>=2 else "二级自动习得"),Vector2(650,580),15,JADE)
+	label("第三击施印 → 灵技命中引爆",Vector2(650,602),12,MUTED)
 	button("行囊  B",Vector2(110,616),Vector2(205,41),game.open_bag)

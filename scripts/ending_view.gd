@@ -1,6 +1,7 @@
 extends Control
 signal ceremony_finished
 var game
+var index := 0
 var kind := "ceremony"
 var age := 0.0
 var complete_sent := false
@@ -20,7 +21,7 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var bg = TextureRect.new()
-	bg.texture = DB.texture("art/ending_v2/homecoming_landscape.png")
+	bg.texture = DB.texture("assets/sea/homecoming_sea.png" if index==1 else "art/ending_v2/homecoming_landscape.png")
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -40,16 +41,17 @@ func _ready() -> void:
 	hero.modulate = Color(0.86,0.92,0.88,1)
 	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(hero)
-	label("归 灯 记  /  第一章",Rect2(748,130,420,30),15,GOLD)
-	heading = label("一盏灯，照一程归途。",Rect2(744,187,490,66),34,CREAM)
-	verse = label("竹影渐静，散落的灯火正循着山风归来。",Rect2(748,278,420,75),18,MUTED)
+	label("归 灯 记  /  第二章" if index==1 else "归 灯 记  /  第一章",Rect2(748,130,420,30),15,GOLD)
+	heading = label("一盏海灯，照见归舟。" if index==1 else "一盏灯，照一程归途。",Rect2(744,187,490,66),34,CREAM)
+	verse = label("潮声渐息，沉入海底的灯火正循着归潮升起。" if index==1 else "竹影渐静，散落的灯火正循着山风归来。",Rect2(748,278,420,75),18,MUTED)
 	verse.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lamp = preload("res://scripts/lantern_art.gd").new()
+	lamp.index = index
 	lamp.side = 187
 	lamp.position = DEST if kind=="clear" else START
 	lamp.ambient = false
 	add_child(lamp)
-	stamp = label("青 竹 灯  ·  归 藏",Rect2(741,377,425,38),18,GOLD)
+	stamp = label("海 渊 灯  ·  归 藏" if index==1 else "青 竹 灯  ·  归 藏",Rect2(741,377,425,38),18,GOLD)
 	stamp.modulate.a = 0.0
 	var skip = game.action_button(self,"跳过演出  Enter",Vector2(990,648),Vector2(230,38),skip_to_completion,"quiet")
 	skip.name = "CeremonySkip"
@@ -120,8 +122,8 @@ func show_completion() -> void:
 	reveal.tween_property(heading,"modulate:a",0.0,0.12)
 	reveal.parallel().tween_property(verse,"modulate:a",0.0,0.12)
 	reveal.tween_callback(func():
-		heading.text = "灯火归来，山径重明。"
-		verse.text = "你修复的不只是一盏灯，\n也是山下人回家的路。")
+		heading.text = "海灯归来，归舟有岸。" if index==1 else "灯火归来，山径重明。"
+		verse.text = "螭龙放下百年的执守，\n海渊灯重新照亮了归舟的方向。" if index==1 else "你修复的不只是一盏灯，\n也是山下人回家的路。")
 	reveal.tween_property(heading,"modulate:a",1.0,0.35)
 	reveal.parallel().tween_property(verse,"modulate:a",1.0,0.35)
 	stamp.modulate.a = 1.0
@@ -140,11 +142,11 @@ func show_completion() -> void:
 	seal_style.set_border_width_all(2)
 	seal.add_theme_stylebox_override("normal",seal_style)
 	game.text(completion,"三灯归藏  %d / 3   ·   灯市已开启" % Session.lamp_count(),Vector2(748,438),16,GOLD)
-	game.text(completion,"下一程 · 雾桥旧渡",Vector2(748,483),20,CREAM)
-	game.text(completion,"后续旅程筹备中，且把灯火带回人间。",Vector2(748,517),14,MUTED)
+	game.text(completion,"下一程 · 云顶归灯" if index==1 else "下一程 · 沉灯海渊",Vector2(748,483),20,CREAM)
+	game.text(completion,"海渊灯已归藏，云顶的灯火仍待重逢。" if index==1 else "前往旅程地图，可潜入海渊寻找第二盏灯。",Vector2(748,517),14,MUTED)
 	game.action_button(completion,"三灯长卷",Vector2(748,571),Vector2(140,46),game.show_codex,"secondary")
 	game.action_button(completion,"逛逛灯市",Vector2(902,571),Vector2(140,46),game.show_shop,"secondary")
-	game.action_button(completion,"回望山径",Vector2(1056,571),Vector2(140,46),game.revisit_cleared_path,"secondary")
+	game.action_button(completion,"回望海渊" if index==1 else "回望山径",Vector2(1056,571),Vector2(140,46),game.revisit_cleared_path,"secondary")
 	game.action_button(completion,"返回旅程地图  W",Vector2(748,637),Vector2(448,46),game.show_menu,"primary").grab_focus()
 	completion.modulate.a = 0.0
 	create_tween().tween_property(completion,"modulate:a",1.0,0.6)

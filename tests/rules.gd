@@ -63,12 +63,14 @@ func run() -> void:
 	Session.complete_level()
 	check(Session.profile.owned_equipment.count("bamboo_staff")==0 and Session.profile.first_clear_claims.size()==0,"replay adds no equipment or first-clear claim")
 	Session.reward(10000,100)
-	check(Session.profile.level==6,"xp overflow caps at six")
+	check(Session.profile.level==int(DB.growth.max_level),"xp overflow respects configured cap")
 	Session.profile.materials.spirit_sand=100
-	Session.enhance("weapon",true)
+	while Session.profile.enhancement_levels.weapon<int(DB.growth.enhancement.max_level):
+		Session.profile.materials.spirit_sand=100
+		Session.enhance("weapon",true)
 	var sand = Session.profile.materials.spirit_sand
 	check(not Session.enhance("weapon",true) and Session.profile.materials.spirit_sand==sand,"max enhancement no charge")
-	check(Session.profile.enhancement_levels.weapon==3 and not Session.profile.owned_equipment.has("bamboo_staff"),"enhancement slot remains independent of shop equipment")
+	check(Session.profile.enhancement_levels.weapon==int(DB.growth.enhancement.max_level) and not Session.profile.owned_equipment.has("bamboo_staff"),"enhancement slot remains independent of shop equipment")
 	for entry in DB.registry.levels:
 		check(not entry.enabled or ResourceLoader.exists(entry.scene_path),"registry "+entry.id)
 	# Actual Area2D hurtbox query and real damage path, isolated from the playthrough.

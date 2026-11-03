@@ -221,9 +221,6 @@ func _draw() -> void:
 	var width = 120 if group=="boss" else 52
 	draw_style_box(bar_style(Color(0.05,0.16,0.13,0.8)),Rect2(-width/2,y,width,5))
 	draw_rect(Rect2(-width/2,y,width*float(hp)/max_hp,5),Color("d96a55"))
-	if mark_time>0:
-		var icon = DB.texture("assets/ui/lamp_mark.png")
-		draw_texture_rect(icon,Rect2(-20,y-45,40,40),false,Color(1,0.85,0.3))
 	if group=="melee" and phase=="active":
 		var start := -1.15 if facing>0 else PI-1.15
 		var finish := 1.15 if facing>0 else PI+1.15

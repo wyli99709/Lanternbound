@@ -1,6 +1,7 @@
 extends Node
 
 var level
+var current_level_id = "level_01"
 var ui: Control
 var hud: Control
 var overlay: Control
@@ -15,13 +16,14 @@ var hp_bar: ProgressBar
 var xp_bar: ProgressBar
 var boss_bar: ProgressBar
 var boss_title: Label
-var skill_bar: ProgressBar
+var status_frame: Control
 var hp_text: Label
 var xp_text: Label
 var readiness_text: Label
 var portrait_level: Label
 var hint_panel: Panel
 var map_buttons: Dictionary = {}
+var menu_buttons: Dictionary = {}
 var toast_text = ""
 var toast_time = 0.0
 var shake_enabled = true
@@ -36,6 +38,7 @@ var victory_portal: Control
 var equipment_tooltip: Control
 var ending_view
 var world_ceremony
+var opening_view
 
 const C_INK := Color("102622")
 const C_PANEL := Color("183b34")
@@ -77,7 +80,29 @@ func _ready() -> void:
 	theme.set_stylebox("fill","ProgressBar",style(C_MINT,C_MINT))
 	ui.theme = theme
 	layer.add_child(ui)
-	show_menu()
+	if not is_validation_launch() and not Session.opening_seen(): show_opening(false)
+	else: show_menu()
+	if "--vfx-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/vfx.gd").new()
+		test.game = self
+		add_child(test)
+	if "--sea-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/sea.gd").new()
+		test.game = self
+		add_child(test)
+	if "--sea-preview" in OS.get_cmdline_user_args():
+		Session.new_game()
+		Session.profile.level = 4
+		Session.profile.cleared_levels = ["level_01"]
+		Session.profile.materials.spirit_sand = 50
+		Session.learn_skill("lantern_wheel")
+		Session.learn_skill("tidal_spin")
+		start_run("level_02")
+		for flag in ["--sea-capture","--sea-route","--sea-boss","--sea-theme","--sea-layout"]:
+			if flag in OS.get_cmdline_user_args():
+				var test = load("res://tests/"+flag.trim_prefix("--").replace("-","_")+".gd").new()
+				test.game = self
+				add_child(test)
 	if "--journal-test" in OS.get_cmdline_user_args():
 		var test = load("res://tests/journal.gd").new()
 		test.game = self
@@ -117,6 +142,25 @@ func equipment_icon(parent: Node, id: String, pos: Vector2, side: float) -> void
 	image.display_side = side
 	image.position = pos
 	parent.add_child(image)
+
+func is_validation_launch() -> bool:
+	if "--opening-boot-test" in OS.get_cmdline_user_args(): return false
+	for arg in OS.get_cmdline_user_args():
+		if arg in ["--performance-probe","--vfx-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
+	return false
+
+func show_opening(allow_skip: bool) -> void:
+	discard_level()
+	clear_ui()
+	mode = "opening"
+	opening_view = preload("res://scripts/opening_view.gd").new()
+	opening_view.game = self
+	opening_view.can_skip = allow_skip
+	opening_view.watched.connect(func():
+		if Session.mark_opening_seen(): opening_view.authorize_departure()
+		else: opening_view.save_failed(Session.save_error))
+	opening_view.departed.connect(show_menu)
+	ui.add_child(opening_view)
 
 func style(fill: Color, border: Color) -> StyleBoxFlat:
 	var s = StyleBoxFlat.new()
@@ -212,7 +256,7 @@ func stat_chip(parent: Node, label: String, value: String, pos: Vector2, width: 
 	text(chip,value,Vector2(12,24),19,accent)
 
 func icon(parent: Node, id: String, pos: Vector2, side: float=52) -> void:
-	icon_path(parent,"assets/ui/"+id+".png",pos,side)
+	icon_path(parent,"assets/sea/tidal_spin.png" if id=="tidal_spin" else "assets/ui/"+id+".png",pos,side)
 
 ## 装备图标来自 data/equipment.json 的 icon 字段，允许 assets/ui 以外的路径。
 func icon_path(parent: Node, path: String, pos: Vector2, side: float=52) -> void:
@@ -235,11 +279,12 @@ func clear_ui() -> void:
 	hud = null
 	ending_view = null
 	world_ceremony = null
+	opening_view = null
 	panel_open = false
 
 func backdrop() -> void:
 	var background = TextureRect.new()
-	background.texture = DB.texture(DB.level.background)
+	background.texture = DB.texture(DB.level.get("menu_background", DB.level.background))
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
@@ -265,11 +310,12 @@ func backdrop() -> void:
 
 func show_menu() -> void:
 	discard_level()
+	DB.select_level("level_01")
 	mode = "menu"
 	get_tree().paused = false
 	clear_ui()
 	var background = TextureRect.new()
-	background.texture = DB.texture(DB.level.background)
+	background.texture = DB.texture(DB.level.get("menu_background", DB.level.background))
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -289,7 +335,7 @@ func show_menu() -> void:
 	header.add_theme_stylebox_override("panel",style(Color(0.035,0.095,0.082,0.94),Color("4b7061")))
 	ui.add_child(header)
 	text(header,"归灯记",Vector2(24,13),36)
-	text(header,"山海归途  /  青竹山径",Vector2(175,28),17,C_GOLD)
+	text(header,"山海归途  /  三灯归藏",Vector2(175,28),17,C_GOLD)
 	var accent = ColorRect.new()
 	accent.position = Vector2(24,70)
 	accent.size = Vector2(52,3)
@@ -309,7 +355,7 @@ func show_menu() -> void:
 		var unlocked = DB.level_unlocked(entry.id,Session.profile)
 		var map_button = button(ui,"",pos+Vector2(-113,-190),Vector2(226,251),func():select_map(entry.id),not enterable)
 		map_button.name = "Map_"+entry.id
-		map_button.tooltip_text = "从山径出发" if enterable else ("已解锁，内容筹备中" if unlocked else "通关上一关后解锁")
+		map_button.tooltip_text = ("潜入海渊" if entry.id=="level_02" else "从山径出发") if enterable else ("已解锁，内容筹备中" if unlocked else "通关上一关后解锁")
 		for state in ["normal","pressed","disabled"]:
 			map_button.add_theme_stylebox_override(state,StyleBoxEmpty.new())
 		map_button.add_theme_stylebox_override("hover",style(Color(1,0.9,0.6,0.035),Color(1,0.9,0.6,0.06)))
@@ -320,27 +366,43 @@ func show_menu() -> void:
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		title.add_theme_color_override("font_outline_color",C_INK)
 		title.add_theme_constant_override("outline_size",5)
-		var state_text = ("已修复 · 可重游" if entry.id in Session.profile.cleared_levels else "从山径出发") if enterable else ("已解锁 · 筹备中" if unlocked else "尚未解锁 · 需通关上一关")
+		var state_text = ("已修复 · 可重游" if entry.id in Session.profile.cleared_levels else ("潜入海渊" if entry.id=="level_02" else "从山径出发")) if enterable else ("已解锁 · 筹备中" if unlocked else "尚未解锁 · 需通关上一关")
 		var caption = text(ui,state_text,pos+Vector2(-155,105),15,C_TEXT)
 		caption.size = Vector2(310,30)
 		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var footer = Panel.new()
-	footer.position = Vector2(24,615)
-	footer.size = Vector2(1232,80)
+	var footer = Control.new()
+	footer.position = Vector2(0,565)
+	footer.size = Vector2(1280,155)
 	footer.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	footer.add_theme_stylebox_override("panel",style(Color(0.035,0.095,0.082,0.97),Color("4b7061")))
 	ui.add_child(footer)
-	action_button(footer,"开始新旅程",Vector2(16,16),Vector2(190,48),confirm_new,"primary")
-	action_button(footer,"营地整备  C",Vector2(218,16),Vector2(190,48),show_camp,"secondary")
-	action_button(footer,"灯市" if Session.shop_unlocked() else "灯市 · 未开启",Vector2(420,16),Vector2(170,48),show_shop,"quiet")
-	action_button(footer,"三灯图鉴  %d/3" % Session.lamp_count(),Vector2(603,16),Vector2(205,48),show_codex,"secondary")
-	var journey_state = text(footer,"第一盏灯尚待点亮",Vector2(842,27),15,C_MUTED)
+	menu_buttons.clear()
+	var actions = [
+		["new","开始新旅程","重启归灯之路",confirm_new],
+		["camp","营地整备","C · 休整与修习",show_camp],
+		["shop","灯市","灯火中的交易" if Session.shop_unlocked() else "首灯归藏后开放",show_shop],
+		["codex","三灯图鉴","已归藏 %d / 3" % Session.lamp_count(),show_codex],
+		["quit","退出","暂别山海",func():get_tree().quit()],
+	]
+	for index in actions.size():
+		var item = actions[index]
+		var b = preload("res://scripts/illustrated_menu_button.gd").new()
+		b.name = "Menu_"+item[0]
+		b.art_index = index
+		b.text = item[1]
+		b.subtitle = item[2]
+		b.position = Vector2(18+index*250,0)
+		b.size = Vector2(240,145)
+		b.pressed.connect(item[3])
+		footer.add_child(b)
+		menu_buttons[item[0]] = b
+	var journey_state = text(ui,"第一盏灯尚待点亮",Vector2(40,532),15,C_TEXT)
+	journey_state.add_theme_color_override("font_outline_color",C_INK)
+	journey_state.add_theme_constant_override("outline_size",3)
 	if Session.has_lamp("level_01"):
-		journey_state.text = "青竹灯已归位  ·  下一段旅程筹备中"
-	action_button(footer,"退出",Vector2(1086,16),Vector2(124,48),func():get_tree().quit(),"quiet")
+		journey_state.text = "海渊灯已归位 · 云顶归途待启" if Session.has_lamp("level_02") else "青竹灯已归位 · 可前往沉灯海渊"
 	map_buttons.level_01.grab_focus()
 	if Session.recovered_backup:
-		text(ui,"已从上一份有效存档恢复。",Vector2(50,565),18)
+		text(ui,"已从上一份有效存档恢复。",Vector2(740,532),16)
 
 func show_shop() -> void:
 	if not Session.shop_unlocked():
@@ -368,9 +430,7 @@ func show_codex() -> void:
 func select_map(id: String) -> bool:
 	if not DB.level_enterable(id,Session.profile):
 		return false
-	if id!="level_01":
-		return false
-	start_run()
+	start_run(id)
 	return true
 
 func confirm_new() -> void:
@@ -380,7 +440,7 @@ func confirm_new() -> void:
 
 func new_game() -> void:
 	if Session.new_game():
-		show_menu()
+		show_opening(Session.opening_seen())
 	else:
 		show_error(Session.save_error)
 
@@ -401,10 +461,12 @@ func show_camp() -> void:
 	view.page = "camp"
 	ui.add_child(view)
 
-func start_run() -> void:
-	if not DB.level_enterable("level_01",Session.profile):
+func start_run(id: String = "level_01") -> void:
+	if not DB.level_enterable(id,Session.profile):
 		return
-	if Session.begin_run():
+	current_level_id = id
+	DB.select_level(id)
+	if Session.begin_run(id):
 		load_level()
 	else:
 		show_error(Session.save_error)
@@ -413,7 +475,8 @@ func load_level() -> void:
 	discard_level()
 	clear_ui()
 	mode = "play"
-	level = load(DB.level_entry("level_01").scene_path).instantiate()
+	DB.select_level(current_level_id)
+	level = load(DB.level_entry(current_level_id).scene_path).instantiate()
 	level.notice.connect(show_notice)
 	level.died.connect(show_death)
 	level.finished.connect(show_clear)
@@ -429,7 +492,9 @@ func build_hud() -> void:
 	hud = Control.new()
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	ui.add_child(hud)
-	box(hud,Rect2(22,19,405,125),Color(0.035,0.075,0.065,0.94))
+	status_frame = preload("res://scripts/hud_frame.gd").new()
+	status_frame.position = Vector2(18,16)
+	hud.add_child(status_frame)
 	var portrait = preload("res://scripts/portrait.gd").new()
 	portrait.position = Vector2(23,21)
 	hud.add_child(portrait)
@@ -438,7 +503,6 @@ func build_hud() -> void:
 	portrait_level.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hud_text = text(hud,"阿烁",Vector2(139,24),18,C_GOLD)
 	hp_bar = progress(hud,Rect2(135,54,270,22),Color("df7665"))
-	skill_bar = progress(hud,Rect2(135,83,270,18),C_SKY)
 	xp_bar = progress(hud,Rect2(135,108,270,14),C_GOLD)
 	hp_text = text(hud,"",Vector2(143,56),13)
 	readiness_text = text(hud,"",Vector2(143,83),12)
@@ -449,11 +513,11 @@ func build_hud() -> void:
 	quest_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	quest_panel.add_theme_stylebox_override("panel",style(Color(0.035,0.075,0.065,0.9),Color("47685b")))
 	hud.add_child(quest_panel)
-	text(quest_panel,"青竹山径  /  第一章",Vector2(15,9),13,C_GOLD)
+	text(quest_panel,"沉灯海渊  /  第二章" if current_level_id=="level_02" else "青竹山径  /  第一章",Vector2(15,9),13,C_GOLD)
 	objective = text(quest_panel,"",Vector2(15,32),17,C_TEXT)
 	build_bottom_bar(hud)
 	hint_panel = Panel.new()
-	hint_panel.position = Vector2(310,108)
+	hint_panel.position = Vector2(310,185 if current_level_id=="level_02" else 108)
 	hint_panel.size = Vector2(660,52)
 	hint_panel.visible = false
 	hint_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -461,9 +525,10 @@ func build_hud() -> void:
 	hud.add_child(hint_panel)
 	hint = text(hint_panel,"",Vector2(16,0),16,C_TEXT)
 	hint.size = Vector2(628,52)
+	if current_level_id=="level_02": hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	boss_title = text(hud,"竹甲守卫",Vector2(575,111),23)
+	boss_title = text(hud,"沉灯螭龙" if current_level_id=="level_02" else "竹甲守卫",Vector2(575,111),23)
 	boss_bar = progress(hud,Rect2(420,153,440,14),Color("d96a55"))
 
 func build_bottom_bar(parent: Node) -> void:
@@ -473,7 +538,8 @@ func build_bottom_bar(parent: Node) -> void:
 		["attack","staff","J","普攻",18],
 		["jump","","K","跳跃",120],
 		["dash","dash","U","踏灯击",222],
-		["lantern_wheel","lantern_wheel","I","回灯轮",324]
+		["lantern_wheel","lantern_wheel","I","回灯轮",324],
+		["tidal_spin","tidal_spin","O","回潮旋舞",426]
 	]
 	for definition in definitions:
 		var card := Panel.new()
@@ -487,7 +553,7 @@ func build_bottom_bar(parent: Node) -> void:
 		var icon_control: Control
 		if definition[1]!="":
 			var image := TextureRect.new()
-			image.texture = DB.texture("assets/ui/"+definition[1]+".png")
+			image.texture = DB.texture("assets/sea/tidal_spin.png" if definition[1]=="tidal_spin" else "assets/ui/"+definition[1]+".png")
 			image.position = Vector2(6,12)
 			image.size = Vector2(32,32)
 			image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -555,21 +621,26 @@ func _process(delta: float) -> void:
 	hp_bar.value = level.player.hp
 	xp_bar.max_value = DB.growth.xp_to_next_level.get(str(int(p.level)),1)
 	xp_bar.value = p.xp
-	xp_text.text = "EXP   %d / %d" % [p.xp,int(xp_bar.max_value)] if p.level<6 else "EXP   已达最高等级"
-	var recovery = 0.0
+	xp_text.text = "EXP   %d / %d" % [p.xp,int(xp_bar.max_value)] if p.level<DB.growth.max_level else "EXP   已达最高等级"
 	var learned = 0
 	var ready = 0
-	for skill in ["dash","lantern_wheel"]:
+	var skill_states: Array = []
+	for skill in ["dash","lantern_wheel","tidal_spin"]:
 		if skill in p.learned_skills:
 			learned+=1
-			recovery += 1-clampf(level.player.cooldowns[skill]/Session.skill_cooldown(skill),0,1)
 			if level.player.cooldowns[skill]<=0:
 				ready+=1
-	skill_bar.value = recovery/maxi(1,learned)*100
-	readiness_text.text = "灵技   %d / %d 就绪" % [ready,learned]
-	skill_bar.tooltip_text = "蓝条表示已习得技能的冷却恢复进度。"
+			skill_states.append(1 if level.player.cooldowns[skill]<=0 else 0)
+		else: skill_states.append(-1)
+	status_frame.update_skills(skill_states)
+	readiness_text.text = "技能就绪  %d / %d" % [ready,learned]
+	readiness_text.tooltip_text = "已学技能中，冷却完成并可使用的数量；每个技能的冷却见底部图标。"
 	var room_total = DB.level.encounters.size()
 	objective.text = "灵灯已修复 · 前往出口" if level.boss_done else "清理机关  %d / %d" % [mini(level.cleared.size(),room_total),room_total]
+	if current_level_id=="level_02": objective.text = level.objective_text()
+	var spin_learned = "tidal_spin" in p.learned_skills
+	skill_status["tidal_spin"].text = ("就绪" if level.player.cooldowns.tidal_spin<=0 else "%.1fs" % level.player.cooldowns.tidal_spin) if spin_learned else "四级可学"
+	skill_icons["tidal_spin"].modulate = Color.WHITE if spin_learned else Color(0.35,0.42,0.38,0.85)
 	skill_status["attack"].text = "三段"
 	skill_status["jump"].text = "二段"
 	skill_status["dash"].text = "就绪" if level.player.cooldowns.dash<=0 else "%.1fs" % level.player.cooldowns.dash
@@ -667,6 +738,11 @@ func finish_dialogue() -> void:
 		level.begin_boss_fight()
 
 func _input(event: InputEvent) -> void:
+	if mode=="opening":
+		if event is InputEventKey:
+			opening_view.handle_key(event)
+			get_viewport().set_input_as_handled()
+		return
 	if "--ui-smoke" in OS.get_cmdline_user_args() and event is InputEventKey and event.pressed:
 		print("DESKTOP_KEY ",event.as_text()," physical=",event.physical_keycode," logical=",event.keycode," C=",event.is_action_pressed("character_panel")," Esc=",event.is_action_pressed("pause"))
 	if dialogue_open:
@@ -782,8 +858,8 @@ func show_pause() -> void:
 
 func show_death() -> void:
 	mode = "dead"
-	open_overlay("灯火未熄","成长与收获已记下。重新出发会从山径起点开始。")
-	action_button(overlay,"从山径起点重试",Vector2(315,385),Vector2(270,54),retry,"primary").grab_focus()
+	open_overlay("灯火未熄","成长与收获已记下。重新出发会从最近的安全落脚点开始。" if current_level_id=="level_02" else "成长与收获已记下。重新出发会从山径起点开始。")
+	action_button(overlay,"从落脚点重试" if current_level_id=="level_02" else "从山径起点重试",Vector2(315,385),Vector2(270,54),retry,"primary").grab_focus()
 	action_button(overlay,"返回营地",Vector2(605,385),Vector2(270,54),show_camp,"secondary")
 
 func retry() -> void:
@@ -799,6 +875,7 @@ func show_victory_ceremony() -> void:
 		close_overlay()
 	world_ceremony = preload("res://scripts/victory_scroll.gd").new()
 	world_ceremony.game = self
+	world_ceremony.index = 1 if current_level_id=="level_02" else 0
 	world_ceremony.collection_finished.connect(begin_homecoming)
 	ui.add_child(world_ceremony)
 
@@ -824,6 +901,7 @@ func start_homecoming_scene() -> void:
 	remove_world_ceremony()
 	ending_view = preload("res://scripts/ending_view.gd").new()
 	ending_view.game = self
+	ending_view.index = 1 if current_level_id=="level_02" else 0
 	ending_view.ceremony_finished.connect(func():
 		if is_instance_valid(level) and level.cutscene_active:
 			level.finish_victory_cutscene())
@@ -842,6 +920,7 @@ func show_clear() -> void:
 	else:
 		ending_view = preload("res://scripts/ending_view.gd").new()
 		ending_view.game = self
+		ending_view.index = 1 if current_level_id=="level_02" else 0
 		ending_view.kind = "clear"
 		ui.add_child(ending_view)
 
@@ -851,6 +930,7 @@ func show_victory_save_error() -> void:
 	if not is_instance_valid(ending_view):
 		ending_view = preload("res://scripts/ending_view.gd").new()
 		ending_view.game = self
+		ending_view.index = 1 if current_level_id=="level_02" else 0
 		ending_view.kind = "save_error"
 		ui.add_child(ending_view)
 	ending_view.show_save_error(Session.save_error)
@@ -867,6 +947,7 @@ func revisit_cleared_path() -> void:
 	level.player.set_physics_process(true)
 	world_ceremony = preload("res://scripts/victory_scroll.gd").new()
 	world_ceremony.game = self
+	world_ceremony.index = 1 if current_level_id=="level_02" else 0
 	world_ceremony.final_state = true
 	ui.add_child(world_ceremony)
 
