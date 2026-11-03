@@ -6,6 +6,8 @@
 
 这是一个可直接用 Godot 导入运行的项目。青竹山径与第二关沉灯海渊已实现，云顶归灯仍筹备中。最新海渊迷宫、伤害机关、人物框和序章见 [最新改进说明](docs/MAZE_HAZARDS_OPENING_IMPLEMENTATION.md)，版本范围与保存规则见 [版本记录](docs/VERSION_HISTORY.md)。下文的首关奖励与流程说明不代表海渊关卡规则。
 
+共享仓库为 https://github.com/wyli99709/Lanternbound；首次克隆、各自分支、网页合并与冲突处理见 [双人协作操作说明](docs/COLLABORATION.md)。
+
 ---
 
 ## 1. 快速启动

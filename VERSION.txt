@@ -21,6 +21,7 @@ Godot 引擎：4.7.2
 - .godot 缓存、validation 截图/日志/测试存档、build 导出产物和临时文件不入库。
 - 首次导入 project.godot 时自动重建缓存；正式玩家存档在 user://，不随源码保存。
 - 版本以以上 Git 标签定位；提交编号可用 git rev-parse HEAD 查询，避免在文件内记录自身编号。
-- 当前未配置远程仓库；此快照不代表已导出新的试玩压缩包或独立 EXE。
+- 共享仓库：https://github.com/wyli99709/Lanternbound 。此快照不代表已导出新的试玩压缩包或独立 EXE。
 
 版本记录见 docs/VERSION_HISTORY.md；当前玩法改进见 docs/MAZE_HAZARDS_OPENING_IMPLEMENTATION.md。
+团队操作见 docs/COLLABORATION.md。

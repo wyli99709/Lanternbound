@@ -1,0 +1,9 @@
+# Keep text line endings consistent between collaborators and operating systems.
+* text=auto eol=lf
+
+# Artwork is binary; changes require choosing or producing a final image.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary

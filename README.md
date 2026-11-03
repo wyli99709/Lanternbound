@@ -4,6 +4,8 @@
 
 独立的 Godot **4.7.2** / GDScript 工程。当前可玩内容为第一关青竹山径和第二关沉灯海渊，第三关云顶归灯仍在筹备。代码、数据、场景、`assets/` 和 `art/` 美术源文件及导入设置均随 Git 保存；缓存、运行截图、测试存档和导出产物不入库。原交接包未改动。
 
+共享仓库：[wyli99709/Lanternbound](https://github.com/wyli99709/Lanternbound)。队友首次取得工程使用 `git clone`，随后用 Godot 导入根目录的 `project.godot`。网页端负责查看与合并 PR，实际开发在各自电脑上进行；具体操作见 [双人协作说明](docs/COLLABORATION.md)。
+
 ## 打开与启动
 
 用 Godot 项目管理器导入本目录 `project.godot`，按 F5。主入口 `scenes/main.tscn`。无需插件、网络或 Python。
