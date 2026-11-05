@@ -2,7 +2,7 @@ extends SceneTree
 ## Replays the real boss, projectiles and physics in the real second-level court.
 const MOVES = ["pearl","jet","wave","columns","dive","reflection"]
 const TITLES = ["潮珠 · 聚流 / 吐珠 / 命中","水流喷射 · 蓄压 / 喷吐 / 收束","贴地潮浪 · 踏浪 / 卷潮 / 泡沫","双水柱 · 召潮 / 喷发 / 回落","潜水换位 · 入水 / 潜行 / 出水","潮珠反弹 · 潮旋 / 回响 / 反制"]
-const OUTPUT = "res://validation/dragon_skills/"
+const OUTPUT = "res://validation/dragon_skills_v2/"
 var game
 var level
 var boss
@@ -36,7 +36,7 @@ func label_at(parent: Node, text: String, pos: Vector2, size: int) -> Label:
 	return label
 
 func build() -> void:
-	root.title = "沉灯螭龙 · 技能动态预览"
+	root.title = "沉灯螭龙 · 龙王水系 V2"
 	root.window_input.connect(on_input)
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
@@ -117,8 +117,8 @@ func _physics_process(delta: float) -> bool:
 		for shot in level.shots.get_children():
 			if "kind" in shot and shot.kind=="pearl" and not shot.reflected and shot.position.distance_to(level.player.position+Vector2(0,-70))<235:
 				if level.player.state=="idle": level.player.try_skill("tidal_spin")
-	status.text = "逐帧动作 + 实时水体 + 飞溅粒子    /    %s    /    %.2f s"%[boss.state,clip_clock]
-	if capture_mode and elapsed_frames%4==0: pending_capture = true
+	status.text = "龙王水系 V2 · 彩色水体 / 范围攻击 / 冲击水幕    ·    %.2f s"%clip_clock
+	if capture_mode and elapsed_frames%2==0: pending_capture = true
 	if clip_clock>=4.2:
 		if capture_mode and (single_clip or index==MOVES.size()-1):
 			print("DRAGON SKILLS captured ",MOVES[index])
@@ -140,7 +140,9 @@ func capture_frame() -> void:
 	var frame_ = capture_index
 	capture_index += 1
 	await RenderingServer.frame_post_draw
-	root.get_texture().get_image().save_png(output+"%s_%03d.png"%[name_,frame_])
+	var image = root.get_texture().get_image()
+	image.resize(960,540,Image.INTERPOLATE_LANCZOS)
+	image.save_png(output+"%s_%03d.png"%[name_,frame_])
 	recording = false
 
 func on_input(event: InputEvent) -> void:
