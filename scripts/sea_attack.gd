@@ -13,18 +13,38 @@ var hit = false
 var reflected = false
 var radius = 16.0
 var length = 650.0
+var boss_attack = false
+var visual_fx
+var activated = false
+var cast_serial = 0
+
+func _ready() -> void:
+	if boss_attack:
+		visual_fx = preload("res://scripts/dragon_projectile_fx.gd").new()
+		visual_fx.subject = self
+		add_child(visual_fx)
 
 func _physics_process(delta: float) -> void:
 	clock+=delta
 	if not is_instance_valid(owner_actor) or owner_actor.dead or arena.player.dead:
 		queue_free()
 		return
+	# Countering interrupts queued attacks, but never erases released shots.
+	if boss_attack and not activated and warning>0 and cast_serial!=owner_actor.cast_serial:
+		queue_free()
+		return
 	if clock>warning+duration:
+		if is_instance_valid(visual_fx): visual_fx.dissipate()
 		queue_free()
 		return
 	if clock<warning:
 		queue_redraw()
 		return
+	if not activated:
+		activated = true
+		if boss_attack and kind=="jet":
+			position = owner_actor.position+owner_actor.mouth_offset()
+			length = 650-absf(owner_actor.mouth_offset().x)
 	var hero = arena.player
 	if kind in ["spear","pearl","wave"]:
 		if reflected:
@@ -41,21 +61,27 @@ func _physics_process(delta: float) -> void:
 				return
 		position = next
 		if kind=="pearl" and not reflected and hero.state=="tidal_spin" and hero.action_time>=0.14 and hero.action_time<=0.36 and position.distance_to(hero.position+Vector2(0,-70))<200:
-			preload("res://scripts/vfx_art.gd").emit(arena,position,"reflection",hero.facing)
+			if is_instance_valid(visual_fx): visual_fx.reflect()
+			else: preload("res://scripts/vfx_art.gd").emit(arena,position,"reflection",hero.facing)
 			reflected = true
 			speed = 680
 			arena.message("潮珠回响")
 	var hurt = Rect2(hero.position+Vector2(-19,-128),Vector2(38,128))
-	var attack = Rect2(position-Vector2.ONE*radius,Vector2.ONE*radius*2)
-	if kind=="column": attack = Rect2(position+Vector2(-42,-350),Vector2(84,350))
-	if kind=="jet": attack = Rect2(position+Vector2(-length if direction.x<0 else 0,-26),Vector2(length,52))
+	var attack = damage_rect()
 	if not hit and not reflected and hurt.intersects(attack):
 		if hero.take_damage(damage,int(sign(direction.x))):
 			hit = true
+			if is_instance_valid(visual_fx): visual_fx.impact(hurt.intersection(attack).get_center())
 			if kind in ["pearl","spear"]: queue_free()
 	queue_redraw()
 
+func damage_rect() -> Rect2:
+	if kind=="column": return Rect2(position+Vector2(-42,-350),Vector2(84,350))
+	if kind=="jet": return Rect2(position+Vector2(-length if direction.x<0 else 0,-26),Vector2(length,52))
+	return Rect2(position-Vector2.ONE*radius,Vector2.ONE*radius*2)
+
 func _draw() -> void:
+	if boss_attack: return
 	var ready = clock>=warning
 	var color = Color("8ce9eb") if kind=="pearl" else Color("7ad5dd")
 	if kind=="column":

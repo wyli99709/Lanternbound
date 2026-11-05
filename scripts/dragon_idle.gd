@@ -38,5 +38,5 @@ static func apply(sprite: Sprite2D, seconds: float) -> void:
 	var baseline = 379.0 if frame<4 else 378.0
 	sprite.offset = REGIONS[frame].size*0.5-Vector2(220,baseline)
 	sprite.scale = Vector2.ONE*DISPLAY_SCALE
-	sprite.position = Vector2(0,-7)
+	sprite.position = Vector2.ZERO
 	sprite.rotation = 0

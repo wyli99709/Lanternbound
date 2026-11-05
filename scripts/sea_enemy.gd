@@ -2,7 +2,9 @@ extends CharacterBody2D
 
 const Art = preload("res://scripts/sea_art.gd")
 const Attack = preload("res://scripts/sea_attack.gd")
-const DragonIdle = preload("res://scripts/dragon_idle.gd")
+const Motion = preload("res://scripts/dragon_motion.gd")
+const DragonFx = preload("res://scripts/dragon_vfx.gd")
+const CastFx = preload("res://scripts/dragon_cast_fx.gd")
 var arena
 var kind = "crab"
 var group = "melee"
@@ -29,8 +31,12 @@ var home_y = 620.0
 var phase = 1
 var reward_id = ""
 var spawned_frame = 0
-var pose_frame = 0
 var idle_clock = 0.0
+var action_clock = 0.0
+var windup_duration = 0.85
+var counter_stagger = false
+var cast_fx
+var cast_serial = 0
 
 func _ready() -> void:
 	spawned_frame = Engine.get_physics_frames()
@@ -68,10 +74,15 @@ func _ready() -> void:
 	sprite.scale = Vector2.ONE*height/sprite.texture.get_height()
 	add_child(sprite)
 	update_visual(0)
+	if kind=="dragon":
+		cast_fx = CastFx.new()
+		cast_fx.subject = self
+		add_child(cast_fx)
 
 func _physics_process(delta: float) -> void:
 	if dead or arena.player.dead: return
 	clock+=delta
+	action_clock+=delta
 	timer-=delta
 	mark_time = maxf(0,mark_time-delta)
 	flash = maxf(0,flash-delta)
@@ -108,7 +119,9 @@ func _physics_process(delta: float) -> void:
 			position.x = locked.x
 			state = "recover"
 			timer = 1.0
+			action_clock = 0
 			sprite.modulate.a = 1
+			DragonFx.burst(arena.shots,position,"emerge",Vector2.UP,0.85)
 	elif state=="recover":
 		velocity.x = move_toward(velocity.x,0,delta*600)
 		if timer<=0:
@@ -119,31 +132,22 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	position.x = clampf(position.x,arena.bounds.x+60,arena.bounds.y-60)
 	update_visual(delta)
+	if is_instance_valid(cast_fx): cast_fx.refresh()
 	queue_redraw()
 
 func update_visual(delta: float) -> void:
 	sprite.flip_h = facing>0
-	var idle_animation = kind=="dragon" and state=="idle" and is_zero_approx(velocity.x)
-	if idle_animation:
-		# Resume the cycle across short combat pauses instead of replaying
-		# only its first two poses after every attack.
+	if kind=="dragon":
 		idle_clock += delta
-		DragonIdle.apply(sprite,idle_clock)
-		pose_frame = -1
+		var progress = clampf(1-timer/maxf(0.001,windup_duration),0,1)
+		Motion.apply(sprite,move_name,state,progress,action_clock,idle_clock,facing,counter_stagger)
 	else:
 		sprite.position.y = sin(clock*3)*2
 		sprite.rotation = sin(clock*8)*0.035 if velocity.x!=0 else (sin(clock*14)*0.045 if state=="windup" else 0.0)
-	if kind=="dragon":
-		if not idle_animation:
-			var next_frame = 1 if state=="windup" else (3 if state=="recover" else 0)
-			if state=="recover" and timer>0.85 and move_name in ["wave","jet"]: next_frame = 2
-			if next_frame!=pose_frame:
-				pose_frame = next_frame
-				sprite.texture = Art.texture(kind,pose_frame)
-				sprite.offset = Vector2(0,-sprite.texture.get_height()*0.5)
-				sprite.scale = Vector2.ONE*235/sprite.texture.get_height()
 	sprite.modulate = Color(1,0.65,0.5) if flash>0 else Color.WHITE
-	if state=="dive": sprite.modulate.a = 0.2
+
+func mouth_offset() -> Vector2:
+	return sprite.get_meta("mouth",Vector2(facing*72,-110))
 
 func safe_step(side: int) -> bool:
 	var from = position+Vector2(side*52,-16)
@@ -164,7 +168,11 @@ func choose_boss_move(dx: float) -> void:
 	begin_move(chosen,0.85 if phase==1 else 0.7)
 
 func begin_move(name_: String, delay: float) -> void:
+	cast_serial += 1
 	state = "windup"
+	action_clock = 0
+	windup_duration = delay
+	counter_stagger = false
 	move_name = name_
 	last_move = name_
 	moves_seen[name_] = int(moves_seen.get(name_,0))+1
@@ -181,14 +189,21 @@ func begin_move(name_: String, delay: float) -> void:
 			var other = clampf(locked.x+240*facing,arena.bounds.x+100,arena.bounds.y-100)
 			make_attack("column",Vector2(other,620),Vector2.LEFT,delay+0.75,0.6,24)
 	elif name_=="jet":
-		var y = clampf(locked.y,350,560)
-		make_attack("jet",Vector2(position.x,y),Vector2(facing,0),delay,0.48,26)
+		# Predict the release pose; the projectile rebinds to the actual mouth
+		# on activation. Its far endpoint remains 650px from the body root.
+		var mouth = Motion.mouth_for("breath",4,facing)
+		var jet = make_attack("jet",position+mouth,Vector2(facing,0),delay,0.48,26)
+		jet.length = 650-absf(mouth.x)
 	elif name_=="dive":
 		locked = Vector2(clampf(arena.player.position.x+(-360 if arena.player.position.x>arena.boss_camera_x else 360),arena.boss_left+80,arena.boss_right-80),620)
 
 func execute_move() -> void:
 	state = "recover"
+	action_clock = 0
 	timer = 1.1 if kind=="dragon" else 0.8
+	if kind=="dragon":
+		update_visual(0)
+		if move_name in ["wave","jet"]: arena.shake = maxf(arena.shake,1.1)
 	if move_name=="claw":
 		if absf(arena.player.position.x-position.x)<135 and absf(arena.player.position.y-position.y)<95 and sign(arena.player.position.x-position.x)==facing:
 			arena.player.take_damage(16,facing)
@@ -196,13 +211,17 @@ func execute_move() -> void:
 		make_attack("spear",position+Vector2(0,-85),(locked-position-Vector2(0,-85)).normalized(),0,2.5,14)
 		timer = 1.0
 	elif move_name=="pearl":
-		make_attack("pearl",position+Vector2(facing*75,-110),(locked-position-Vector2(0,-110)).normalized(),0,4,22)
+		var origin = position+mouth_offset()
+		make_attack("pearl",origin,(locked-origin).normalized(),0,4,22)
 		timer = 1.5
 	elif move_name=="wave":
 		make_attack("wave",position+Vector2(facing*75,-20),Vector2(facing,0),0,3,23)
 	elif move_name=="dive":
 		state = "dive"
 		timer = 0.6
+		DragonFx.burst(arena.shots,position,"dive",Vector2.UP,0.85)
+		var path = DragonFx.burst(arena.shots,position,"path")
+		path.endpoint = locked-position
 
 func make_attack(type: String, pos: Vector2, dir: Vector2, delay: float, life: float, amount: int) -> Node2D:
 	var shot = Attack.new()
@@ -214,6 +233,8 @@ func make_attack(type: String, pos: Vector2, dir: Vector2, delay: float, life: f
 	shot.warning = delay
 	shot.duration = life
 	shot.damage = amount
+	shot.boss_attack = kind=="dragon"
+	shot.cast_serial = cast_serial
 	if type=="pearl": shot.speed = 265
 	if type=="wave": shot.speed = 360
 	arena.shots.add_child(shot)
@@ -231,6 +252,7 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 	arena.popup(position+Vector2(-20,-140),str(amount),Color("fff2bb"))
 	if hp<=0:
 		dead = true
+		if is_instance_valid(cast_fx): cast_fx.hide()
 		collision_layer = 0
 		arena.enemy_defeated(self)
 		var tween = create_tween()
@@ -241,8 +263,12 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 func countered() -> void:
 	take_damage(180,0,0,true)
 	if dead: return
+	cast_serial += 1
 	state = "recover"
 	timer = 2.3
+	action_clock = 0
+	counter_stagger = true
+	DragonFx.burst(arena.shots,position+Vector2(0,-105),"counter",Vector2.UP,1.0,1.0)
 	arena.shake = 3
 
 func _draw() -> void:
@@ -253,17 +279,3 @@ func _draw() -> void:
 	if hp<max_hp and kind!="dragon":
 		draw_rect(Rect2(-30,-150,60,5),Color("142f39"))
 		draw_rect(Rect2(-30,-150,60*float(hp)/max_hp,5),Color("96d7cd"))
-	if kind=="dragon" and phase==2:
-		draw_circle(Vector2(-facing*16,-105),26+sin(clock*5)*4,Color(1,0.75,0.3,0.16))
-		draw_arc(Vector2(-facing*16,-105),31,clock*2,clock*2+4.5,22,Color(1,0.85,0.5,0.6),2,true)
-	if state=="windup":
-		# Anticipation belongs to the creature and the water around it.
-		# No attack-name toast, target outline or geometric aim guide.
-		if move_name in ["pearl","jet"]:
-			var mouth = Vector2(facing*72,-110)
-			draw_circle(mouth,13+sin(clock*10)*3,Color(0.5,0.9,1,0.23))
-			for i in 5:
-				var angle = clock*2+i*TAU/5
-				draw_circle(mouth+Vector2(cos(angle),sin(angle))*24,3,Color(0.65,0.94,1,0.5))
-	if state=="dive":
-		for i in 4: draw_circle(Vector2(sin(clock*8+i)*35,-15-i*18),4+i%2,Color(0.6,0.9,1,0.3))
