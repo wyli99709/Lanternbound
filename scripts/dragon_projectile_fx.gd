@@ -1,22 +1,31 @@
 extends Node2D
 const Fx = preload("res://scripts/dragon_vfx.gd")
+const Art = preload("res://scripts/dragon_vfx_art.gd")
 var subject
 var body: Sprite2D
 var warning_ring: Sprite2D
 var history: Array[Vector2] = []
 var activated = false
+var halo: Sprite2D
 
 func _ready() -> void:
 	z_index = 2
 	var effect = {"pearl":0,"jet":1,"wave":2,"column":3}.get(subject.kind,0)
-	body = Fx.surface(self,Vector2.ZERO,Vector2(58,58),effect)
+	body = Fx.surface(self,Vector2.ZERO,Vector2(132,132),effect)
+	body.z_index = -3
+	halo = Art.halo(self,Vector2.ZERO,Vector2(210,210))
+	halo.z_index = -4
 	if subject.kind=="column":
-		body.position = Vector2(0,-175)
-		body.scale = Vector2(150,380)/2
-		warning_ring = Fx.surface(self,Vector2(0,-3),Vector2(112,32),4)
+		body.scale = Vector2(250,480)/2
+		halo.position = Vector2(0,-170)
+		halo.scale = Vector2(360,510)/2
+		warning_ring = Fx.surface(self,Vector2(0,-3),Vector2(190,140),4)
+		warning_ring.z_index = -3
 	elif subject.kind=="wave":
-		body.position = Vector2(0,-22)
-		body.scale = Vector2(120,92)/2
+		body.position = Vector2(0,20)
+		body.scale = Vector2(260,240)/2
+		halo.position = Vector2(0,-70)
+		halo.scale = Vector2(330,290)/2
 	refresh()
 
 func _physics_process(_delta: float) -> void:
@@ -28,7 +37,10 @@ func _physics_process(_delta: float) -> void:
 		var origin: Vector2 = subject.position
 		if subject.kind=="column": origin = subject.position
 		elif subject.kind=="wave": origin = subject.position+Vector2(0,20)
-		Fx.burst(subject.arena.shots,origin,type,subject.direction,0.55 if type=="muzzle" else 0.6)
+		Fx.burst(subject.arena.shots,origin,type,subject.direction,0.75 if type=="muzzle" else 0.7)
+		if subject.kind=="column":
+			Fx.burst(subject.arena.shots,origin+Vector2(0,-330),"muzzle",Vector2.UP,0.55)
+			subject.arena.shake = maxf(subject.arena.shake,2.2)
 	if ready_ and subject.kind in ["pearl","wave"]:
 		history.append(subject.position)
 		if history.size()>22: history.pop_front()
@@ -39,22 +51,29 @@ func refresh() -> void:
 	if body==null: return
 	var ready_: bool = subject.clock>=subject.warning
 	body.visible = ready_
+	halo.visible = ready_
+	halo.material.set_shader_parameter("age",subject.clock)
+	halo.material.set_shader_parameter("tint",Color(1,0.65,0.18,0.48) if subject.reflected else Color(0.06,0.44,1,0.42))
 	if warning_ring:
 		warning_ring.visible = not ready_
 		warning_ring.material.set_shader_parameter("age",subject.clock)
 		warning_ring.material.set_shader_parameter("progress",clampf(subject.clock/maxf(subject.warning,0.001),0,1))
+		var anticipation = clampf(subject.clock/maxf(subject.warning,0.001),0,1)
+		warning_ring.modulate = Color(1,1,1,0.65+anticipation*0.35)
 	if subject.kind=="jet":
 		body.position = subject.direction*subject.length*0.5
-		body.scale = Vector2(subject.length,118)/2
+		body.scale = Vector2(subject.length,210)/2
+		halo.position = body.position
+		halo.scale = Vector2(subject.length*1.15,250)/2
 	body.material.set_shader_parameter("age",subject.clock)
 	body.material.set_shader_parameter("facing",subject.direction.x)
 	body.material.set_shader_parameter("gold",1.0 if subject.reflected else 0.0)
 
 func reflect() -> void:
-	Fx.burst(subject.arena.shots,subject.position,"impact",subject.direction,0.7,1.0)
+	Fx.burst(subject.arena.shots,subject.position,"impact",subject.direction,0.9,1.0)
 
 func impact(point: Vector2) -> void:
-	Fx.burst(subject.arena.shots,point,"impact",subject.direction,0.7,1.0 if subject.reflected else 0.0)
+	Fx.burst(subject.arena.shots,point,"impact",subject.direction,0.8,1.0 if subject.reflected else 0.0)
 
 func dissipate() -> void:
 	if subject.kind in ["jet","column"]: Fx.remnant(subject.arena.shots,body)
@@ -62,7 +81,7 @@ func dissipate() -> void:
 func _draw() -> void:
 	var t: float = subject.clock
 	var ready_: bool = t>=subject.warning
-	var cyan = Color("7debf6").lerp(Color("ffda8b"),1.0 if subject.reflected else 0.0)
+	var cyan = Color("28d9f7").lerp(Color("ffd173"),1.0 if subject.reflected else 0.0)
 	if history.size()>1:
 		for i in range(1,history.size()):
 			var p = float(i)/history.size()
@@ -75,10 +94,11 @@ func _draw() -> void:
 					var offset = Vector2(0,-lane*6)
 					draw_line(a+offset,b+offset,Color(cyan,p*0.38),2.6-lane,true)
 			else:
-				draw_line(a,b,Color(cyan,p*p*0.27),p*21+1,true)
+				draw_line(a,b,Color(0.20,0.14,0.85,p*p*0.40),p*55+1,true)
+				draw_line(a,b,Color(cyan,p*p*0.70),p*29+1,true)
 				var offset_a = Vector2(0,sin(t*18+(i-1)*0.6)*p*4)
 				var offset_b = Vector2(0,sin(t*18+i*0.6)*p*4)
-				draw_line(a+offset_a,b+offset_b,Color(cyan,p*0.8),p*5+0.5,true)
+				draw_line(a+offset_a,b+offset_b,Color(0.85,1,1,p*0.9),p*7+0.5,true)
 	if subject.kind=="column" and not ready_:
 		var p = clampf(t/maxf(subject.warning,0.001),0,1)
 		for i in 9:
