@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 const Art = preload("res://scripts/sea_art.gd")
 const Attack = preload("res://scripts/sea_attack.gd")
+const DragonIdle = preload("res://scripts/dragon_idle.gd")
 var arena
 var kind = "crab"
 var group = "melee"
@@ -29,6 +30,7 @@ var phase = 1
 var reward_id = ""
 var spawned_frame = 0
 var pose_frame = 0
+var idle_clock = 0.0
 
 func _ready() -> void:
 	spawned_frame = Engine.get_physics_frames()
@@ -65,6 +67,7 @@ func _ready() -> void:
 	var height = {"crab":100.0,"shrimp":128.0,"caster":132.0,"dragon":235.0}[kind]
 	sprite.scale = Vector2.ONE*height/sprite.texture.get_height()
 	add_child(sprite)
+	update_visual(0)
 
 func _physics_process(delta: float) -> void:
 	if dead or arena.player.dead: return
@@ -115,20 +118,32 @@ func _physics_process(delta: float) -> void:
 	velocity.y = minf(velocity.y+1800*delta,1000)
 	move_and_slide()
 	position.x = clampf(position.x,arena.bounds.x+60,arena.bounds.y-60)
+	update_visual(delta)
+	queue_redraw()
+
+func update_visual(delta: float) -> void:
 	sprite.flip_h = facing>0
+	var idle_animation = kind=="dragon" and state=="idle" and is_zero_approx(velocity.x)
+	if idle_animation:
+		# Resume the cycle across short combat pauses instead of replaying
+		# only its first two poses after every attack.
+		idle_clock += delta
+		DragonIdle.apply(sprite,idle_clock)
+		pose_frame = -1
+	else:
+		sprite.position.y = sin(clock*3)*2
+		sprite.rotation = sin(clock*8)*0.035 if velocity.x!=0 else (sin(clock*14)*0.045 if state=="windup" else 0.0)
 	if kind=="dragon":
-		var next_frame = 1 if state=="windup" else (3 if state=="recover" else 0)
-		if state=="recover" and timer>0.85 and move_name in ["wave","jet"]: next_frame = 2
-		if next_frame!=pose_frame:
-			pose_frame = next_frame
-			sprite.texture = Art.texture(kind,pose_frame)
-			sprite.offset.y = -sprite.texture.get_height()*0.5
-			sprite.scale = Vector2.ONE*235/sprite.texture.get_height()
-	sprite.position.y = sin(clock*3)*2
-	sprite.rotation = sin(clock*8)*0.035 if velocity.x!=0 else (sin(clock*14)*0.045 if state=="windup" else 0.0)
+		if not idle_animation:
+			var next_frame = 1 if state=="windup" else (3 if state=="recover" else 0)
+			if state=="recover" and timer>0.85 and move_name in ["wave","jet"]: next_frame = 2
+			if next_frame!=pose_frame:
+				pose_frame = next_frame
+				sprite.texture = Art.texture(kind,pose_frame)
+				sprite.offset = Vector2(0,-sprite.texture.get_height()*0.5)
+				sprite.scale = Vector2.ONE*235/sprite.texture.get_height()
 	sprite.modulate = Color(1,0.65,0.5) if flash>0 else Color.WHITE
 	if state=="dive": sprite.modulate.a = 0.2
-	queue_redraw()
 
 func safe_step(side: int) -> bool:
 	var from = position+Vector2(side*52,-16)
