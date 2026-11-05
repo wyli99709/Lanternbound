@@ -1,10 +1,10 @@
 param([string]$GodotPath = 'D:\Tools\Godot\Godot_v4.7.2-stable_win64_console.exe')
 $ErrorActionPreference = 'Stop'
 $enginePath = (Resolve-Path -LiteralPath $GodotPath).Path
-$logDirectory = Join-Path $PSScriptRoot 'validation\dragon_skills_v2'
+$logDirectory = Join-Path $PSScriptRoot 'validation\dragon_charge_fix'
 New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
 $steps = @(
-    @{Name='contracts'; Script='res://tests/dragon_skills.gd'; Flags=@('--sea-preview'); Result='DRAGON RESULT 50 checks; failures=\[\]'},
+    @{Name='contracts'; Script='res://tests/dragon_skills.gd'; Flags=@('--sea-preview'); Result='DRAGON RESULT 56 checks; failures=\[\]'},
     @{Name='sea_checks'; Flags=@('--sea-test'); Result='SEA RESULT 31 checks; failures=\[\]'},
     @{Name='boss_input'; Flags=@('--sea-preview','--sea-boss'); Result='BOSS INPUT PASS'}
 )

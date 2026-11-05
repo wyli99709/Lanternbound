@@ -5,6 +5,7 @@ const Attack = preload("res://scripts/sea_attack.gd")
 const Motion = preload("res://scripts/dragon_motion.gd")
 const DragonFx = preload("res://scripts/dragon_vfx.gd")
 const CastFx = preload("res://scripts/dragon_cast_fx.gd")
+const CastLayout = preload("res://scripts/dragon_cast_layout.gd")
 var arena
 var kind = "crab"
 var group = "melee"
@@ -211,7 +212,7 @@ func execute_move() -> void:
 		make_attack("spear",position+Vector2(0,-85),(locked-position-Vector2(0,-85)).normalized(),0,2.5,14)
 		timer = 1.0
 	elif move_name=="pearl":
-		var origin = position+mouth_offset()
+		var origin = position+CastLayout.release_socket(facing)
 		make_attack("pearl",origin,(locked-origin).normalized(),0,4,22)
 		timer = 1.5
 	elif move_name=="wave":

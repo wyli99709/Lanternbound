@@ -70,11 +70,12 @@ func build() -> void:
 	var args = OS.get_cmdline_user_args()
 	capture_mode = "--capture" in args
 	flipped = "--flip" in args
-	if flipped: output += "flipped/"
 	for arg in args:
+		if arg.begins_with("--output="): output = arg.trim_prefix("--output=").trim_suffix("/")+"/"
 		if arg.begins_with("--only="):
 			var requested = MOVES.find(arg.trim_prefix("--only="))
 			if requested>=0: index = requested; single_clip = true
+	if flipped: output += "flipped/"
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(output))
 	start_clip()
 

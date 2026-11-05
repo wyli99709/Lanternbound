@@ -57,6 +57,26 @@ func run() -> void:
 	level.boss = boss
 	boss.set_physics_process(false)
 	await frames(2)
+	# Sample every charge pose and its transitions in both directions. The
+	# entire opaque quad must stay in front of the mouth, even at full size.
+	for facing_ in [-1,1]:
+		for move_ in ["pearl","jet"]:
+			await clear()
+			level.player.position.x = boss.position.x+facing_*500
+			boss.begin_move(move_,0.85)
+			var face_clear = true
+			for p in [0.0,0.08,0.2,0.34,0.35,0.5,0.69,0.7,0.9,0.96,1.0]:
+				boss.timer = boss.windup_duration*(1-p)
+				boss.update_visual(0)
+				boss.cast_fx.refresh()
+				var charge = boss.cast_fx.charge
+				var clearance: float = facing_*(charge.position.x-boss.mouth_offset().x)-charge.scale.x
+				face_clear = face_clear and charge.visible and clearance>4
+			check(face_clear,"%s charge stays clear of all face poses on facing %d"%[move_,facing_])
+			if move_=="pearl":
+				var charge_origin: Vector2 = boss.position+boss.cast_fx.charge.position
+				boss.execute_move()
+				check(attacks("pearl")[0].position.distance_to(charge_origin)<0.1,"pearl release joins the final charge position on facing %d"%facing_)
 	for facing_ in [-1,1]:
 		await clear()
 		level.player.position.x = boss.position.x+facing_*400
@@ -106,7 +126,8 @@ func run() -> void:
 	boss.begin_move("pearl",0.1)
 	boss.execute_move()
 	var pearl = attacks("pearl")[0]
-	check(pearl.position.distance_to(boss.position+boss.mouth_offset())<0.1,"pearl launches from release mouth")
+	var release = load("res://scripts/dragon_cast_layout.gd").release_socket(boss.facing)
+	check(pearl.position.distance_to(boss.position+release)<0.1,"pearl launches from the clear charge socket")
 	check(pearl.damage==22 and pearl.speed==265,"pearl retains damage and projectile speed")
 	await clear()
 	for facing_ in [-1,1]:
