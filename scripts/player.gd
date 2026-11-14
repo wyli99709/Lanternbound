@@ -48,8 +48,14 @@ func _physics_process(delta: float) -> void:
 	jump_spring = maxf(0,jump_spring-delta)
 	invulnerable = maxf(0, invulnerable - delta)
 	hurt_lock = maxf(0, hurt_lock - delta)
+	var skill_became_ready := false
 	for key in cooldowns:
-		cooldowns[key] = maxf(0, cooldowns[key] - delta)
+		var previous_cooldown: float = cooldowns[key]
+		cooldowns[key] = maxf(0, previous_cooldown - delta)
+		if previous_cooldown > 0 and cooldowns[key] == 0:
+			skill_became_ready = true
+	if skill_became_ready:
+		GameAudio.play_sfx(&"cooldown_ready")
 	buffer_time = maxf(0, buffer_time - delta)
 	coyote = DB.combat.player.coyote_seconds if is_on_floor() else maxf(0,coyote-delta)
 	jump_buffer = DB.combat.player.jump_buffer_seconds if Input.is_action_just_pressed("jump") else maxf(0,jump_buffer-delta)
@@ -108,6 +114,7 @@ func _physics_process(delta: float) -> void:
 	if not was_grounded and is_on_floor():
 		jump_count = 0
 		landing = 0.14
+		GameAudio.play_sfx(&"land")
 	update_locomotion(delta,absf(position.x-previous_x))
 	if invulnerable > 0:
 		var blink = 0.55 + 0.45 * absf(sin(clock * 24))
@@ -115,6 +122,7 @@ func _physics_process(delta: float) -> void:
 		run_rig.modulate.a *= blink
 
 func perform_jump(second: bool) -> void:
+	GameAudio.play_sfx(&"jump")
 	if state=="air":
 		clear_action()
 	velocity.y = DB.combat.player.double_jump_velocity if second else DB.combat.player.jump_velocity
@@ -156,6 +164,7 @@ func update_locomotion(delta: float, distance: float) -> void:
 func _on_footstep(side: int) -> void:
 	if arena==null or not is_on_floor() or run_weight<0.35:
 		return
+	GameAudio.play_sfx(&"step_left" if side == 0 else &"step_right")
 	var puff = preload("res://scripts/dust.gd").new()
 	puff.position = global_position+Vector2(-facing*(24 if side==0 else 10),-3)
 	arena.add_child(puff)
@@ -172,6 +181,10 @@ func start_action(kind: String, config: Dictionary) -> void:
 	queued = false
 	buffer_time = 0
 	wheel_spawned = false
+	if kind == "attack":
+		GameAudio.play_sfx(StringName("swing_%d" % (combo + 1)))
+	elif kind in ["dash", "lantern_wheel", "tidal_spin"]:
+		GameAudio.play_sfx(StringName(kind))
 	if config.has("hitbox_size"):
 		hit = Hit.new(Vector2(config.hitbox_size[0],config.hitbox_size[1]),16)
 	else:
@@ -234,6 +247,8 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack) -> voi
 	target.take_damage(amount,facing,knock,burst)
 	var landed = target.hp<before_hp
 	if landed:
+		if state == "attack" and not skill:
+			GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
 		var point = Vector2(clampf(global_position.x,target.global_position.x-32,target.global_position.x+32),target.global_position.y+(-20 if target.group=="moth" else -75))
 		if burst: point.x = target.global_position.x
 		VFX.emit(arena,point,"burst" if burst else "impact",facing,1.25 if mark else 0.8)

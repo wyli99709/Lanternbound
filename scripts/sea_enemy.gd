@@ -207,7 +207,8 @@ func execute_move() -> void:
 		if move_name in ["wave","jet"]: arena.shake = maxf(arena.shake,1.1)
 	if move_name=="claw":
 		if absf(arena.player.position.x-position.x)<135 and absf(arena.player.position.y-position.y)<95 and sign(arena.player.position.x-position.x)==facing:
-			arena.player.take_damage(16,facing)
+			if arena.player.take_damage(16,facing):
+				GameAudio.play_sfx(&"mob_hit")
 	elif move_name=="spear":
 		make_attack("spear",position+Vector2(0,-85),(locked-position-Vector2(0,-85)).normalized(),0,2.5,14)
 		timer = 1.0
@@ -218,6 +219,7 @@ func execute_move() -> void:
 	elif move_name=="wave":
 		make_attack("wave",position+Vector2(facing*75,-20),Vector2(facing,0),0,3,23)
 	elif move_name=="dive":
+		GameAudio.play_sfx(&"dragon_dive_cast")
 		state = "dive"
 		timer = 0.6
 		DragonFx.burst(arena.shots,position,"dive",Vector2.UP,0.85)

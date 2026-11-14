@@ -1,0 +1,112 @@
+extends Node
+## Shared music and independent voice pools keep UI clicks alive during pause.
+signal sfx_played(id: StringName)
+
+const SOUNDS := {
+	&"ui_click": preload("res://assets/audio/sfx/01.wav"),
+	&"tidal_spin": preload("res://assets/audio/sfx2/08.wav"),
+	&"dash": preload("res://assets/audio/sfx/03.wav"),
+	&"step_left": preload("res://assets/audio/sfx/04.mp3"),
+	&"step_right": preload("res://assets/audio/sfx/05.mp3"),
+	&"jump": preload("res://assets/audio/sfx/06.wav"),
+	&"land": preload("res://assets/audio/sfx/07.wav"),
+	&"hit_1": preload("res://assets/audio/sfx/08.wav"),
+	&"hit_2": preload("res://assets/audio/sfx/09.wav"),
+	&"swing_1": preload("res://assets/audio/sfx/10.wav"),
+	&"swing_2": preload("res://assets/audio/sfx/11.wav"),
+	&"boss_charge": preload("res://assets/audio/sfx/12.wav"),
+	&"hit_3": preload("res://assets/audio/sfx/13.wav"),
+	&"swing_3": preload("res://assets/audio/sfx/14.wav"),
+	&"wheel_catch": preload("res://assets/audio/sfx/15.wav"),
+	&"lantern_wheel": preload("res://assets/audio/sfx/16.wav"),
+	&"dragon_column_hit": preload("res://assets/audio/sfx2/01.wav"),
+	&"dragon_wave_hit": preload("res://assets/audio/sfx2/02.wav"),
+	&"dragon_jet_hit": preload("res://assets/audio/sfx2/03.wav"),
+	&"boss_cast": preload("res://assets/audio/sfx2/04.wav"),
+	&"boss_hit": preload("res://assets/audio/sfx2/05.wav"),
+	&"dragon_column_cast": preload("res://assets/audio/sfx2/06.wav"),
+	&"cooldown_ready": preload("res://assets/audio/sfx2/07.wav"),
+	&"dragon_pearl_hit": preload("res://assets/audio/sfx2/09.wav"),
+	&"dragon_dive_cast": preload("res://assets/audio/sfx2/10.wav"),
+	&"dragon_jet_cast": preload("res://assets/audio/sfx2/11.wav"),
+	&"dragon_pearl_cast": preload("res://assets/audio/sfx2/12.wav"),
+	&"dragon_wave_cast": preload("res://assets/audio/sfx2/13.wav"),
+	&"mob_hit": preload("res://assets/audio/sfx2/14.wav"),
+}
+const MUSIC := {
+	&"menu": preload("res://assets/audio/bgm/menu.mp3"),
+	&"level": preload("res://assets/audio/bgm/level.mp3"),
+}
+var music_player: AudioStreamPlayer
+var current_music: StringName = &""
+var sfx_players: Array[AudioStreamPlayer] = []
+var ui_players: Array[AudioStreamPlayer] = []
+var next_sfx: int = 0
+var next_ui: int = 0
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	music_player = make_player("Music", Node.PROCESS_MODE_ALWAYS)
+	for i in 16:
+		sfx_players.append(make_player("SFX", Node.PROCESS_MODE_PAUSABLE))
+	for i in 4:
+		ui_players.append(make_player("UI", Node.PROCESS_MODE_ALWAYS))
+	get_tree().node_added.connect(_on_node_added)
+
+func make_player(bus_name: StringName, processing: ProcessMode) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.bus = bus_name
+	player.process_mode = processing
+	add_child(player)
+	return player
+
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton and not node.pressed.is_connected(play_ui_click):
+		node.pressed.connect(play_ui_click)
+
+func play_ui_click() -> void:
+	play_sfx(&"ui_click")
+
+func play_sfx(id: StringName) -> void:
+	if not SOUNDS.has(id):
+		push_warning("Unknown sound: " + id)
+		return
+	var is_ui := id == &"ui_click"
+	if not is_ui and get_tree().paused:
+		return
+	var pool: Array[AudioStreamPlayer] = ui_players if is_ui else sfx_players
+	var voice: AudioStreamPlayer
+	for player in pool:
+		if not player.playing:
+			voice = player
+			break
+	if voice == null:
+		voice = pool[next_ui if is_ui else next_sfx]
+		if is_ui: next_ui = (next_ui + 1) % pool.size()
+		else: next_sfx = (next_sfx + 1) % pool.size()
+	voice.stream = SOUNDS[id]
+	voice.volume_db = -10.0 if id in [&"step_left", &"step_right"] else 0.0
+	voice.play()
+	sfx_played.emit(id)
+
+func play_music(id: StringName) -> void:
+	if id == current_music and music_player.playing:
+		return
+	if not MUSIC.has(id):
+		push_warning("Unknown music: " + id)
+		return
+	var stream := MUSIC[id].duplicate() as AudioStreamMP3
+	stream.loop = true
+	music_player.stream = stream
+	current_music = id
+	music_player.play()
+
+func stop_gameplay_sfx() -> void:
+	for player in sfx_players:
+		player.stop()
+
+func _exit_tree() -> void:
+	# Release playback references before the audio server shuts down.
+	for player in sfx_players + ui_players + [music_player]:
+		player.stop()
+		player.stream = null

@@ -79,6 +79,10 @@ func ground_ai(delta: float) -> void:
 		pose(move_name+"_windup" if group=="boss" else ("idle" if group=="melee" else "attack"))
 		if phase_time <= 0:
 			phase = "active"
+			if group == "boss":
+				GameAudio.play_sfx(&"boss_cast")
+			if group == "boss" and move_name == "charge":
+				GameAudio.play_sfx(&"boss_charge")
 			var a = config[move_name] if group=="boss" else config
 			phase_time = a.active
 			charge_start = position.x
@@ -92,7 +96,8 @@ func ground_ai(delta: float) -> void:
 				phase_time = 0
 		var center = global_position+Vector2(a.hitbox_offset[0]*facing,a.hitbox_offset[1])
 		for target in attack.targets(self,center):
-			target.take_damage(int(a.damage),facing)
+			if target.take_damage(int(a.damage),facing):
+				GameAudio.play_sfx(&"boss_hit" if group == "boss" else &"mob_hit")
 		if phase_time <= 0:
 			phase = "recover"
 			phase_time = a.recovery
