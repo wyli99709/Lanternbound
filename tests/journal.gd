@@ -14,8 +14,9 @@ func check(ok: bool, message: String) -> void:
 
 func shot(name: String) -> void:
 	await get_tree().create_timer(0.4).timeout
-	await RenderingServer.frame_post_draw
-	get_viewport().get_texture().get_image().save_png("res://validation/journal/"+name+".png")
+	if DisplayServer.get_name() != "headless":
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://validation/journal/"+name+".png")
 
 func buttons(prefix: String, root: Node) -> Array:
 	var result: Array = []
@@ -89,4 +90,4 @@ func run() -> void:
 	check(not get_tree().paused,"closing journal resumes play")
 	game.discard_level()
 	print("JOURNAL: ",checks," checks, ",failures," failures")
-	get_tree().quit(0 if failures==0 else 1)
+	GameAudio.quit_game(0 if failures==0 else 1)

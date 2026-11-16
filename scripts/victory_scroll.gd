@@ -13,13 +13,18 @@ var title: Label
 var collected := false
 var status_labels: Array = []
 const TARGET = Vector2(430,214)
+const LIT_TITLES := ["青 竹 灯 已 归 藏", "海 渊 灯 已 归 藏", "云 顶 灯 已 归 藏"]
 
 func _ready() -> void:
 	target = TARGET+Vector2(index*210,0)
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var delay := 0.0
 	if is_instance_valid(game.level):
 		start = game.level.get_canvas_transform()*game.level.victory_boss_position+Vector2(0,-40)
+		if not final_state:
+			delay = game.level.victory_scroll_delay
+			age = -delay
 	start.x = clampf(start.x,80,1200)
 	start.y = clampf(start.y,420,600)
 	var frame = TextureRect.new()
@@ -35,7 +40,9 @@ func _ready() -> void:
 	frame.set_deferred("size",Vector2(820,339))
 	frame.pivot_offset = Vector2(410,169.5)
 	frame.scale.x = 0.18
-	create_tween().tween_property(frame,"scale:x",1.0,0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	var unfold := create_tween()
+	unfold.tween_interval(delay)
+	unfold.tween_property(frame,"scale:x",1.0,0.65).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	title = centered("灯 火 归 藏",Rect2(440,110,400,34),24,Color("654721"))
 	var labels = ["青竹灯","海渊灯","云顶灯"]
 	for i in 3:
@@ -47,7 +54,7 @@ func _ready() -> void:
 		add_child(art)
 		art.modulate.a = 0.0
 		var reveal = create_tween()
-		reveal.tween_interval(0.25+float(i)*0.09)
+		reveal.tween_interval(delay+0.25+float(i)*0.09)
 		reveal.tween_property(art,"modulate:a",1.0,0.28)
 		artifacts.append(art)
 		centered(labels[i],Rect2(357+i*210,278,146,25),17,Color("5b5038"))
@@ -64,11 +71,13 @@ func _ready() -> void:
 	if final_state:
 		game.action_button(self,"查看通关结算  Enter",Vector2(431,636),Vector2(270,46),game.show_clear,"primary")
 		game.action_button(self,"返回地图  W",Vector2(721,636),Vector2(190,46),game.show_menu,"quiet")
-		title.text = ("海 渊 灯 已 归 藏" if index==1 else "青 竹 灯 已 归 藏")
+		title.text = LIT_TITLES[index]
 	else:
 		centered("灯火正在归位……   Enter 查看结算 · W 返回地图",Rect2(310,649,660,28),14,Color("fff0c9")).add_theme_constant_override("outline_size",3)
 	modulate.a = 0.0
-	create_tween().tween_property(self,"modulate:a",1.0,0.45)
+	var fade := create_tween()
+	fade.tween_interval(delay)
+	fade.tween_property(self,"modulate:a",1.0,0.45)
 
 func centered(value: String, rect: Rect2, font_size: int, color: Color) -> Label:
 	var l = game.text(self,value,rect.position,font_size,color)
@@ -91,7 +100,7 @@ func _process(delta: float) -> void:
 			incoming.visible = false
 			artifacts[index].set_lit(true)
 			status_labels[index].text = "已归藏"
-			title.text = ("海 渊 灯 已 归 藏" if index==1 else "青 竹 灯 已 归 藏")
+			title.text = LIT_TITLES[index]
 		if age>=3.7 and not sent:
 			sent = true
 			collection_finished.emit()

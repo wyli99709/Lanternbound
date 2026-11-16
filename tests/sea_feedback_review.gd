@@ -64,4 +64,4 @@ func run() -> void:
 	await settle(12)
 	await shot("boss_eddy")
 	print("FEEDBACK REVIEW captured menu, landings, and natural boss anticipation")
-	quit()
+	root.get_node("GameAudio").quit_game()

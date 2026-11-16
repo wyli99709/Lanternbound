@@ -1,4 +1,5 @@
 extends Control
+const Glyph = preload("res://scripts/field_glyph.gd")
 const INK = Color("493821")
 const MUTED = Color("7e6948")
 const JADE = Color("386952")
@@ -11,10 +12,11 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	if page=="camp":
 		camp()
-	else:
+	elif page=="bag":
 		book()
-		if page=="bag": bag()
-		else: skills()
+		bag()
+	else:
+		skills()
 	if page=="camp":
 		modulate.a = 0
 		create_tween().tween_property(self,"modulate:a",1.0,0.25)
@@ -59,6 +61,10 @@ func button(value: String, pos: Vector2, side: Vector2, callback: Callable, prim
 		style.content_margin_top = 2
 		style.content_margin_bottom = 2
 		b.add_theme_stylebox_override(state,style)
+	if page == "skills":
+		var focus := Glyph.plate(Color.TRANSPARENT, Color("634720") if not primary else Color("395b45"))
+		focus.set_expand_margin_all(3)
+		b.add_theme_stylebox_override("focus", focus)
 	for state in ["font_color","font_hover_color","font_pressed_color","font_focus_color"]:
 		b.add_theme_color_override(state,Color("fff0cb") if primary else INK)
 	b.add_theme_color_override("font_disabled_color",Color("97886d"))
@@ -105,9 +111,9 @@ func camp() -> void:
 func book() -> void:
 	art("art/travel_journal/book.png",Rect2(0,0,1280,720))
 	label("修 灯 人 · 行 前 手 记",Vector2(270,80),12,GOLD)
-	label("装备与行囊" if page=="bag" else "灯下修习",Vector2(270,108),32)
+	label("装备与行囊",Vector2(270,108),32)
 	label("灵砂  %d" % Session.profile.materials.spirit_sand,Vector2(850,99),20,GOLD)
-	button("关闭  B / Esc" if page=="bag" else "关闭  V / Esc",Vector2(949,616),Vector2(205,41),game.close_overlay,true).grab_focus()
+	button("关闭  B / Esc",Vector2(949,616),Vector2(205,41),game.close_overlay,true).grab_focus()
 	if not Session.save_error.is_empty(): label(Session.save_error,Vector2(605,662),13,RED,540)
 
 func bag() -> void:
@@ -172,35 +178,120 @@ func bag() -> void:
 	button("技能修习  V",Vector2(110,616),Vector2(205,41),game.open_skills)
 
 func skills() -> void:
-	label("灯火有法，勤习自明。",Vector2(270,153),15,MUTED)
-	ornament("seal",Rect2(201,214,185,185))
-	game.icon(self,"lantern_wheel",Vector2(220,233),147)
-	label("以灯引路 · 以技护身",Vector2(260,424),21,JADE)
-	label("普攻第三击留下灯印，\n再以灵技点燃，化作破敌之光。",Vector2(260,472),15,MUTED,250)
-	stats(Vector2(260,540),80)
-	label("灵 技 篇",Vector2(604,151),24)
-	for i in 3:
-		var id: String = ["dash","lantern_wheel","tidal_spin"][i]
-		var y = 194+i*125
-		ornament("wash",Rect2(600,y,554,118))
-		game.icon(self,id,Vector2(616,y+20),64)
-		var learned: bool = id in Session.profile.learned_skills
-		var lv = Session.skill_level(id)
-		label(["踏灯击","回灯轮","回潮旋舞"][i],Vector2(696,y+8),22)
-		label(["U · 向前突进，破开敌阵。","I · 灯轮往返，两程皆可命中。","O · 挥舞武器，同时打击左右两侧。"][i],Vector2(696,y+39),14,MUTED)
-		label("修习 %d / 5" % lv if learned else "尚未习得 · 角色%d级可学" % int(DB.combat.skills[id].learn_level),Vector2(696,y+62),14,GOLD)
-		if learned:
-			var base = float(DB.combat.skills[id].get("damage_multiplier",DB.combat.skills[id].get("damage_multiplier_per_pass",1.0)))
-			label("冷却 %.1fs · 伤害倍率 %.2f" % [Session.skill_cooldown(id),base*Session.skill_damage_multiplier(id)],Vector2(616,y+94),13,MUTED)
-			var cost = Session.skill_upgrade_cost(id)
-			var caption = "已臻圆满" if lv>=int(DB.growth.skill_upgrade.max_level) else ("五级开放四阶" if Session.profile.level<5 else "七级开放五阶") if cost<0 else "修习 · %d 灵砂" % cost
-			button(caption,Vector2(965,y+79),Vector2(175,30),func():
-				if Session.upgrade_skill(id): game.open_skills(),true,cost<0 or Session.profile.materials.spirit_sand<cost)
-		else:
-			button("免费学习",Vector2(965,y+79),Vector2(175,30),func():
-				if Session.learn_skill(id): game.open_skills(),true,Session.profile.level<int(DB.combat.skills[id].learn_level))
-	ornament("rule",Rect2(605,575,545,4))
-	game.icon(self,"lamp_mark",Vector2(603,580),34)
-	label("灯印连携 · "+("已习得" if Session.profile.level>=2 else "二级自动习得"),Vector2(650,580),15,JADE)
-	label("第三击施印 → 灵技命中引爆",Vector2(650,602),12,MUTED)
-	button("行囊  B",Vector2(110,616),Vector2(205,41),game.open_bag)
+	var shade := ColorRect.new()
+	shade.color = Color("0d1b18d8")
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	add_child(shade)
+	var paper := Glyph.plate(Color("efdfbc"), Color("ac9261"))
+	paper.shadow_color = Color("000000b3")
+	paper.shadow_size = 18
+	paper.shadow_offset = Vector2(0, 9)
+	skill_surface(Rect2(142, 74, 996, 572), paper)
+	skill_surface(Rect2(155, 87, 981, 546), Glyph.plate(Color.TRANSPARENT, Color("ba9f70")))
+	skill_cover()
+
+	label("灵技图谱", Vector2(495, 100), 30)
+	label("招式、修习阶位与消耗", Vector2(497, 143), 14, MUTED)
+	game.icon(self, "spirit_sand", Vector2(980, 107), 27)
+	label("灵砂  %d" % Session.profile.materials.spirit_sand, Vector2(1012, 110), 16, GOLD)
+	for index in Glyph.TECHNIQUES.size():
+		skill_entry(Glyph.TECHNIQUES[index], 179 + index * 125)
+	ornament("rule", Rect2(495, 557, 609, 4))
+	if not Session.save_error.is_empty():
+		label(Session.save_error, Vector2(498, 583), 13, RED, 410)
+	else:
+		label("学习招式免费，进阶消耗灵砂", Vector2(498, 590), 14, MUTED)
+	button("关闭  V / Esc", Vector2(944, 577), Vector2(160, 40), game.close_overlay, true).grab_focus()
+
+
+func skill_cover() -> void:
+	var cover := skill_surface(Rect2(144, 76, 324, 568), Glyph.plate(Color("20352e"), Color("99865d")))
+	cover.clip_contents = true
+	var painting := art("assets/opening/03_workshop.png", Rect2(0, 0, 324, 341))
+	painting.reparent(cover, false)
+	painting.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	var fade := Gradient.new()
+	fade.offsets = PackedFloat32Array([0.0, 0.28, 0.68, 1.0])
+	var shade := Color("20352e")
+	fade.colors = PackedColorArray([Color("151e1bc9"), Color("151e1b55"), Color(shade, 0.0), shade])
+	var wash := GradientTexture2D.new()
+	wash.gradient = fade
+	wash.fill_to = Vector2.DOWN
+	var overlay_wash := TextureRect.new()
+	overlay_wash.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	overlay_wash.texture = wash
+	overlay_wash.size = Vector2(324, 342)
+	overlay_wash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(overlay_wash)
+	skill_surface(Rect2(156, 88, 300, 544), Glyph.plate(Color.TRANSPARENT, Color("ad9a6a")))
+	var pale := Color("f8eacf")
+	var gold := Color("e6c68c")
+	label("修 灯 人 手 记   /   技 法 卷", Vector2(176, 109), 14, gold)
+	var heading := label("灯下修习", Vector2(172, 137), 42, pale)
+	var brush := SystemFont.new()
+	brush.font_names = PackedStringArray(["KaiTi", "STKaiti", "Noto Serif CJK SC", "Microsoft YaHei UI", "sans-serif"])
+	heading.add_theme_font_override("font", brush)
+	skill_surface(Rect2(174, 402, 264, 132), Glyph.plate(Color("172a24"), Color("786c50")))
+	game.icon(self, "lamp_mark", Vector2(185, 411), 31)
+	label("灯印连携", Vector2(224, 412), 19, pale)
+	label("已习得" if "lamp_mark" in Session.profile.learned_skills else "角色 2 级自动习得", Vector2(224, 442), 13, gold)
+	label("普攻第三击留下灯印。\n灵技命中带印敌人时，引爆灯印。", Vector2(187, 477), 14, Color("d1ddce"))
+	button("打开背包", Vector2(174, 577), Vector2(264, 40), game.open_bag)
+
+
+func skill_surface(rect: Rect2, style_box: StyleBoxFlat) -> Panel:
+	var panel := Panel.new()
+	panel.position = rect.position
+	panel.size = rect.size
+	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	panel.add_theme_stylebox_override("panel", style_box)
+	add_child(panel)
+	return panel
+
+
+func skill_entry(technique: Dictionary, y: int) -> void:
+	var id: String = technique.id
+	var data: Dictionary = DB.combat.skills[id]
+	var learned: bool = id in Session.profile.learned_skills
+	var rank := Session.skill_level(id)
+	var max_rank := int(DB.growth.skill_upgrade.max_level)
+	skill_surface(Rect2(495, y, 609, 110), Glyph.plate(Color("f8edcf") if learned else Color("e8dcc0"), Color("baa77f")))
+	skill_surface(Rect2(507, y + 12, 69, 86), Glyph.plate(Color("243831") if learned else Color("454d42"), Color("9d8b60")))
+	var icon: TextureRect = game.icon(self, id, Vector2(517, y + 14), 49)
+	if not learned:
+		icon.modulate = Color("a3aaa2")
+	var key := label(technique.key, Vector2(528, y + 66), 13, Color("fff0cc"))
+	key.size = Vector2(26, 21)
+	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	key.add_theme_stylebox_override("normal", Glyph.plate(Color("141e1b"), Color("a59671")))
+	label(technique.title, Vector2(592, y + 12), 23)
+	label(technique.description, Vector2(593, y + 48), 14, MUTED)
+	if learned:
+		var base := float(data.get("damage_multiplier", data.get("damage_multiplier_per_pass", 1.0)))
+		var multiplier := base * Session.skill_damage_multiplier(id)
+		var damage := "每程倍率" if id == "lantern_wheel" else "伤害倍率"
+		label("冷却 %.1f 秒  ·  %s %.2f" % [Session.skill_cooldown(id), damage, multiplier], Vector2(593, y + 77), 14, JADE)
+		label("修习 %d / %d" % [rank, max_rank], Vector2(926, y + 13), 13, GOLD)
+		for index in max_rank:
+			var color := Color("88612b") if index < rank else Color("cdbd98")
+			skill_surface(Rect2(927 + index * 30, y + 37, 25, 4), Glyph.plate(color, color))
+		var cost := Session.skill_upgrade_cost(id)
+		var short_on_sand: bool = cost > Session.profile.materials.spirit_sand
+		if short_on_sand:
+			label("灵砂不足", Vector2(1015, y + 13), 13, RED)
+		var caption := "修习 · %d 灵砂" % cost
+		if cost < 0:
+			caption = "已臻圆满" if rank >= max_rank else "五级开放四阶" if Session.profile.level < 5 else "七级开放五阶"
+		button(caption, Vector2(924, y + 58), Vector2(165, 34), func():
+			Session.upgrade_skill(id)
+			game.open_skills(), true, cost < 0 or short_on_sand)
+	else:
+		var can_learn: bool = Session.profile.level >= int(data.learn_level)
+		label("尚未习得  ·  角色 %d 级开放" % int(data.learn_level), Vector2(593, y + 77), 14, GOLD)
+		if not can_learn:
+			Glyph.lock(self, Rect2(924, y + 13, 21, 21), MUTED)
+		label("可修习" if can_learn else "未解锁", Vector2(926 if can_learn else 951, y + 14), 14, MUTED)
+		button("免费学习", Vector2(924, y + 58), Vector2(165, 34), func():
+			Session.learn_skill(id)
+			game.open_skills(), true, not can_learn)

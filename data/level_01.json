@@ -3,7 +3,7 @@
   "id": "level_01",
   "title": "青竹山径",
   "world_size": [
-    6370,
+    9500,
     720
   ],
   "floor_y": 620,
@@ -20,18 +20,28 @@
     "lantern_strength": 0.16
   },
   "ground": "assets/environment/ground_strip.png",
-  "floors": [
-    {
-      "x": 0,
-      "y": 620,
-      "width": 6370,
-      "height": 180
-    }
+  "ford_stone": {"x": 2245, "y": 624, "width": 196, "height": 44, "shoulder": 50},
+  "platforms": [
+    {"id": "b_step", "x": 2935, "y": 464, "width": 250},
+    {"id": "b_deck", "x": 3235, "y": 318, "width": 320},
+    {"id": "c_left_step", "x": 5325, "y": 464, "width": 230},
+    {"id": "c_left_deck", "x": 5610, "y": 318, "width": 280},
+    {"id": "c_right_deck", "x": 6020, "y": 310, "width": 305},
+    {"id": "c_right_step", "x": 6390, "y": 460, "width": 230}
   ],
+  "shallow_water": {
+    "walk_scale": 0.75,
+    "basins": [
+      {"x": 2020, "width": 620, "bank_width": 80, "surface_y": 632, "bed_y": 668},
+      {"x": 3130, "width": 440, "bank_width": 80, "surface_y": 630, "bed_y": 660},
+      {"x": 5510, "width": 350, "bank_width": 80, "surface_y": 630, "bed_y": 660},
+      {"x": 6060, "width": 360, "bank_width": 80, "surface_y": 630, "bed_y": 660}
+    ]
+  },
   "camera": {
     "limit_left": 0,
-    "limit_right": 6370,
-    "vertical_follow": false
+    "limit_right": 9500,
+    "vertical_follow": true
   },
   "encounters": [
     {
@@ -102,11 +112,12 @@
     },
     {
       "id": "encounter_b",
-      "trigger_x": 2200,
+      "trigger_x": 2780,
       "bounds": [
-        2080,
-        3150
+        2640,
+        4250
       ],
+      "notice": "从岸上二段跳上低台 · 落稳后再二段跳登高",
       "lock_gates": true,
       "requires_encounters": [
         "encounter_a"
@@ -116,22 +127,23 @@
           {
             "type": "wood_puppet",
             "position": [
-              2460,
+              3620,
               620
             ]
           },
           {
             "type": "wood_puppet",
+            "platform": "b_deck",
             "position": [
-              2710,
-              620
+              3375,
+              318
             ]
           },
           {
             "type": "lantern_moth",
             "position": [
-              2890,
-              500
+              3650,
+              461
             ]
           }
         ],
@@ -139,15 +151,23 @@
           {
             "type": "wood_puppet",
             "position": [
-              2820,
+              3690,
               620
+            ]
+          },
+          {
+            "type": "wood_puppet",
+            "platform": "b_deck",
+            "position": [
+              3430,
+              318
             ]
           },
           {
             "type": "lantern_moth",
             "position": [
-              2980,
-              500
+              3750,
+              449
             ]
           }
         ]
@@ -155,11 +175,12 @@
     },
     {
       "id": "encounter_c",
-      "trigger_x": 3250,
+      "trigger_x": 5140,
       "bounds": [
-        3250,
-        4350
+        4910,
+        6970
       ],
+      "notice": "两侧低台可登高 · 两段浅水之间有干地可回撤",
       "lock_gates": true,
       "requires_encounters": [
         "encounter_b"
@@ -169,29 +190,48 @@
           {
             "type": "wood_puppet",
             "position": [
-              3520,
+              5930,
               620
             ]
           },
           {
             "type": "wood_puppet",
+            "platform": "c_left_deck",
             "position": [
-              3820,
+              5790,
+              318
+            ]
+          }
+        ],
+        [
+          {
+            "type": "wood_puppet",
+            "position": [
+              6000,
               620
             ]
           },
           {
             "type": "wood_puppet",
+            "platform": "c_left_deck",
             "position": [
-              4120,
-              620
+              5810,
+              318
+            ]
+          },
+          {
+            "type": "wood_puppet",
+            "platform": "c_right_deck",
+            "position": [
+              6215,
+              310
             ]
           },
           {
             "type": "lantern_moth",
             "position": [
-              3980,
-              500
+              6420,
+              445
             ]
           }
         ]
@@ -201,24 +241,24 @@
   "checkpoint": {
     "id": "pre_boss_lamp",
     "position": [
-      4520,
+      7650,
       620
     ]
   },
   "boss": {
     "encounter_id": "boss_01",
     "type": "bamboo_guardian",
-    "trigger_x": 4750,
+    "trigger_x": 7880,
     "bounds": [
-      4680,
-      5960
+      7810,
+      9090
     ],
     "camera_mode": "fixed_arena_center",
     "spawn": [
-      5600,
+      8730,
       620
     ],
-    "player_entry_min_x": 4720,
+    "player_entry_min_x": 7850,
     "lock_gates": true,
     "dialogue": [
       {
@@ -257,7 +297,7 @@
   },
   "exit": {
     "position": [
-      6190,
+      9320,
       620
     ],
     "requires_boss_defeated": true,
@@ -266,7 +306,7 @@
   },
   "restored_shrine": {
     "position": [
-      6020,
+      9150,
       620
     ],
     "asset": "assets/environment/lantern_shrine.png"
@@ -294,22 +334,22 @@
     },
     {
       "id": "safe_lamp",
-      "at_x": 4420,
-      "text": "按 E 休整保存，再按 C 学习技能或强化装备。"
+      "at_x": 7390,
+      "text": "灯台已亮，前方是竹甲守卫的石庭。"
     },
     {
       "id": "boss",
-      "at_x": 4700,
+      "at_x": 7830,
       "text": "观察竹杖的预警，跳跃或拉开距离，等恢复时反击。"
     }
   ],
   "expected_rewards_before_boss": {
-    "wood_puppets": 10,
+    "wood_puppets": 13,
     "lantern_moths": 4,
-    "xp": 192,
-    "sand": 32,
+    "xp": 228,
+    "sand": 38,
     "level": 3,
-    "current_level_xp": 62
+    "current_level_xp": 98
   },
   "clear_reward_id": "level_01_first_clear"
 }

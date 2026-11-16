@@ -2,6 +2,7 @@ extends Node2D
 
 const Player = preload("res://scripts/player.gd")
 const Enemy = preload("res://scripts/enemy.gd")
+const MountainTerrain = preload("res://scripts/mountain_terrain.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const SandPickup = preload("res://scripts/sand_pickup.gd")
 signal died
@@ -16,6 +17,7 @@ var camera: Camera2D
 var actors: Node2D
 var shots: Node2D
 var gates: Node2D
+var terrain: MountainTerrain
 var cleared: Array = []
 var bounds = Vector2(0,5120)
 var active: Dictionary = {}
@@ -32,6 +34,8 @@ var cutscene_active = false
 var victory_root: Node2D
 var victory_tween: Tween
 var victory_boss_position := Vector2.ZERO
+var victory_scroll_delay := 0.0
+var popup_outline := Color.TRANSPARENT
 var shake = 0.0
 var shake_enabled = true
 var elapsed = 0.0
@@ -48,6 +52,7 @@ var boss_right := 4760.0
 var boss_camera_x := 4120.0
 var exit_x := 4990.0
 var lamp_notice_shown := false
+var water_notice_shown := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -72,16 +77,10 @@ func _ready() -> void:
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	background_layer.add_child(background)
 	add_child(background_layer)
-	for floor_data in DB.level.floors:
-		wall(Vector2(floor_data.x+floor_data.width/2, floor_data.y+floor_data.height/2),Vector2(floor_data.width,floor_data.height),self)
+	terrain = MountainTerrain.new()
+	add_child(terrain)
 	wall(Vector2(-20,360),Vector2(40,1440),self)
 	wall(Vector2(world_width+20,360),Vector2(40,1440),self)
-	for x in range(0,int(world_width),1022):
-		var ground = Sprite2D.new()
-		ground.texture = DB.texture(DB.level.ground)
-		ground.centered = false
-		ground.position = Vector2(x,612)
-		add_child(ground)
 	for x in [safe_shrine_x,restored_shrine_x]:
 		var shrine = Sprite2D.new()
 		shrine.texture = DB.texture("assets/environment/lantern_shrine.png")
@@ -100,6 +99,7 @@ func _ready() -> void:
 	boss_done = Session.checkpoint.get("boss_defeated",false)
 	player = Player.new()
 	player.arena = self
+	player.floor_snap_length = 5.0
 	var spawn = Session.checkpoint.get("spawn",[160,620])
 	player.position = Vector2(spawn[0],spawn[1])
 	actors.add_child(player)
@@ -129,6 +129,9 @@ func _physics_process(delta: float) -> void:
 	elapsed += delta
 	if player.dead:
 		return
+	if not water_notice_shown and player.is_on_floor() and ground_walk_scale(player.global_position)<1.0:
+		water_notice_shown = true
+		message("浅水减慢脚步 · K 跳离水面，踩上干地即恢复")
 	if active.is_empty() and not pending_victory:
 		for encounter in DB.level.encounters:
 			if prototype and encounter.id!="tutorial":
@@ -144,11 +147,28 @@ func _physics_process(delta: float) -> void:
 		message("灯台已亮 · 前方竹甲守卫即将出现。")
 	if boss_done and player.position.x>=exit_x:
 		finished.emit()
-	var camera_x = boss_camera_x if active.get("id","")=="boss_01" else clampf(player.position.x,640,world_width-640)
-	camera.position = Vector2(camera_x,360)
+	update_camera(delta)
 	shake = maxf(0,shake-delta*15)
 	camera.offset = Vector2(sin(elapsed*84),cos(elapsed*72))*shake if shake_enabled else Vector2.ZERO
 	queue_redraw()
+
+func update_camera(delta: float) -> void:
+	if active.get("id","")=="boss_01":
+		camera.position = Vector2(boss_camera_x,360.0)
+		return
+	var x := clampf(player.position.x,640.0,world_width-640.0)
+	var target_y := 360.0
+	if DB.level.camera.get("vertical_follow",false):
+		var creek_start := terrain.water_surfaces[0].position.x
+		var blend_in := smoothstep(creek_start-200.0,creek_start-20.0,player.position.x)
+		var blend_out := 1.0-smoothstep(safe_shrine_x-510.0,safe_shrine_x-100.0,player.position.x)
+		var height := clampf((float(DB.level.floor_y)-player.position.y)/270.0,0.0,1.0)
+		var terrain_y := lerpf(416.0,380.0,height)-maxf(0.0,255.0-player.position.y)*0.76
+		target_y = lerpf(target_y,terrain_y,blend_in*blend_out)
+	camera.position = Vector2(x,lerpf(camera.position.y,target_y,1.0-exp(-8.0*delta)))
+
+func ground_walk_scale(feet: Vector2) -> float:
+	return terrain.walk_scale_at(feet) if terrain!=null else 1.0
 
 func prerequisites(ids: Array) -> bool:
 	for id in ids:
@@ -161,7 +181,10 @@ func start_encounter(encounter: Dictionary) -> void:
 	wave = 0
 	lock_bounds(Vector2(encounter.bounds[0],encounter.bounds[1]))
 	spawn_wave()
-	message("竹影扰动 · 清理机关后前路开放" if encounter.id!="tutorial" else "J 衔接三段；K 二段跳；U 踏灯击，突进不提供无敌。")
+	if encounter.id=="tutorial":
+		message("J 衔接三段；K 二段跳；U 踏灯击，突进不提供无敌。")
+	else:
+		message(encounter.get("notice","竹影扰动 · 清理机关后前路开放"))
 
 func lock_bounds(value: Vector2) -> void:
 	clear_gates()
@@ -179,11 +202,12 @@ func clear_gates() -> void:
 		child.queue_free()
 	bounds = Vector2(0,world_width)
 
-func spawn_enemy(kind: String, pos: Vector2, override_hp: int=0):
+func spawn_enemy(kind: String, pos: Vector2, override_hp: int=0, guard_deck := Rect2()):
 	var enemy = load(DB.enemies[kind].scene_path).instantiate()
 	enemy.enemy_type = kind
 	enemy.arena = self
 	enemy.position = pos
+	enemy.guard_deck = guard_deck
 	if override_hp>0:
 		enemy.hp = override_hp
 	actors.add_child(enemy)
@@ -192,7 +216,8 @@ func spawn_enemy(kind: String, pos: Vector2, override_hp: int=0):
 
 func spawn_wave() -> void:
 	for entry in active.waves[wave]:
-		spawn_enemy(entry.type,Vector2(entry.position[0],entry.position[1]),int(entry.get("hp_override",0)))
+		var deck: Rect2 = terrain.decks.get(entry.get("platform",""),Rect2())
+		spawn_enemy(entry.type,Vector2(entry.position[0],entry.position[1]),int(entry.get("hp_override",0)),deck)
 
 func start_boss() -> void:
 	if boss_started:
@@ -218,7 +243,7 @@ func begin_boss_fight() -> void:
 func enemy_defeated(enemy) -> void:
 	living.erase(enemy)
 	total_kills += 1
-	last_enemy_position = Vector2(enemy.global_position.x,float(DB.level.floor_y))
+	last_enemy_position = enemy.global_position
 	if enemy.group=="boss":
 		boss_moves = enemy.moves_seen.duplicate()
 		clear_shots()
@@ -245,7 +270,10 @@ func spawn_sand_pickup(pos: Vector2, amount: int) -> void:
 	pickup.arena = self
 	pickup.player = player
 	pickup.value = amount
-	pickup.position = Vector2(pos.x,float(DB.level.floor_y))
+	var bottom := Vector2(pos.x,DB.level.world_size[1]+60.0)
+	var query := PhysicsRayQueryParameters2D.create(pos-Vector2(0,3),bottom,1)
+	var support := get_world_2d().direct_space_state.intersect_ray(query)
+	pickup.position = support.get("position",Vector2(pos.x,DB.level.floor_y))
 	pickups.append(pickup)
 	add_child(pickup)
 
@@ -254,6 +282,7 @@ func advance_wave() -> void:
 	wave += 1
 	if wave<active.waves.size():
 		spawn_wave()
+		message("第二波 · 清理地面与竹台上的敌人")
 	else:
 		cleared.append(active.id)
 		active = {}
@@ -336,6 +365,9 @@ func popup(pos: Vector2, text: String, color: Color) -> void:
 	label.text = text
 	label.position = pos
 	label.add_theme_font_size_override("font_size",23)
+	if popup_outline.a > 0.0:
+		label.add_theme_color_override("font_outline_color", popup_outline)
+		label.add_theme_constant_override("outline_size", 5)
 	label.modulate = color
 	add_child(label)
 	var tween = create_tween().set_parallel(true)

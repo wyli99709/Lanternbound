@@ -1,0 +1,83 @@
+extends CharacterBody2D
+
+const Art = preload("res://scripts/cloud_art.gd")
+const Hit = preload("res://scripts/hit.gd")
+
+var arena
+var kind: String
+var group := "ground"
+var hp: int
+var max_hp: int
+var dead := false
+var mark_time := 0.0
+var bursts := 0
+var facing := -1
+var art_scale := 1.0
+var sprite: Sprite2D
+var hurtbox: Area2D
+var clock := 0.0
+var flash := 0.0
+
+func build(body_size: Vector2, hurt_size: Vector2, world_collision: bool) -> void:
+	max_hp = hp
+	collision_layer = 4
+	collision_mask = 1 if world_collision else 0
+	platform_floor_layers = 0
+	add_child(rectangle(body_size))
+	hurtbox = Area2D.new()
+	hurtbox.name = "HurtBox"
+	hurtbox.collision_layer = 16
+	hurtbox.collision_mask = 0
+	hurtbox.monitoring = false
+	hurtbox.add_child(rectangle(hurt_size))
+	add_child(hurtbox)
+	sprite = Sprite2D.new()
+	sprite.centered = false
+	add_child(sprite)
+
+func rectangle(size: Vector2) -> CollisionShape2D:
+	var collider := CollisionShape2D.new()
+	var shape := RectangleShape2D.new()
+	shape.size = size
+	collider.shape = shape
+	collider.position.y = -size.y * 0.5
+	return collider
+
+func advance_feedback(delta: float) -> void:
+	clock += delta
+	mark_time = maxf(0, mark_time - delta)
+	flash = maxf(0, flash - delta)
+
+func present(pose: String, authored_facing: int) -> void:
+	Art.pose(sprite, kind, pose)
+	sprite.scale = Vector2(art_scale * facing * authored_facing, art_scale)
+	sprite.modulate = Color(1.9, 1.55, 1.2) if flash > 0.0 else Color.WHITE
+	queue_redraw()
+
+func take_damage(amount: int, direction: int = 1, knock: float = 0.0, burst: bool = false) -> bool:
+	if dead:
+		return false
+	var damage := damage_received(amount)
+	if damage <= 0:
+		return false
+	hp = maxi(0, hp - damage)
+	flash = 0.12
+	var text_height := -261.0 if group == "boss" else -136.0
+	arena.popup(position + Vector2(-18, text_height), str(damage), Color("fff1a7"))
+	if hp == 0:
+		dead = true
+		hurtbox.set_deferred("collision_layer", 0)
+		arena.enemy_defeated(self)
+		var fade := create_tween().set_parallel(true)
+		fade.tween_property(self, "modulate:a", 0.0, 0.42)
+		fade.tween_property(sprite, "position:y", -13.0, 0.42)
+		fade.chain().tween_callback(queue_free)
+	else:
+		react_to_hit(direction, knock, burst)
+	return true
+
+func damage_received(amount: int) -> int:
+	return amount
+
+func react_to_hit(_direction: int, _knock: float, _burst: bool) -> void:
+	pass

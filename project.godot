@@ -17,10 +17,15 @@ config/features=PackedStringArray("4.7", "GL Compatibility")
 run/max_fps=60
 config/icon="res://assets/ui/lantern.png"
 
+[audio]
+
+default_bus_layout="res://default_bus_layout.tres"
+
 [autoload]
 
 DB="*res://scripts/content_db.gd"
 Session="*res://scripts/game_session.gd"
+GameAudio="*res://scripts/audio_manager.gd"
 
 [display]
 

@@ -88,7 +88,7 @@ func run() -> void:
 	file.store_string(JSON.stringify(results,"  "))
 	print("PLAYTEST SINGLE RESULT failures=",failures)
 	if before:
-		quit()
+		root.get_node("GameAudio").quit_game()
 		return
 	# Check the actual camera transform while standing still before a drop.
 	for entry in [[Vector2(9630,560),Vector2(9630,860)],[Vector2(6590,420),Vector2(7040,800)],[Vector2(10890,680),Vector2(11920,500)]]:
@@ -136,4 +136,4 @@ func run() -> void:
 	if failures.is_empty():
 		print("PLAYTEST quitting through illustrated exit button")
 		await click_button(game.menu_buttons.quit)
-	else: quit(1)
+	else: root.get_node("GameAudio").quit_game(1)

@@ -42,7 +42,8 @@ func _draw() -> void:
 	var location = Vector2(center_x-text_width*0.5,80+dy)
 	draw_string(font,location+Vector2(1,2),text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,Color(0.05,0.08,0.06,0.9))
 	draw_string(font,location,text,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size,color)
-	var small_width = font.get_string_size(subtitle,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
-	draw_string(font,Vector2(center_x-small_width*0.5,101+dy),subtitle,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("c8c8a1"))
+	var subtitle_font := get_theme_default_font()
+	var small_width = subtitle_font.get_string_size(subtitle,HORIZONTAL_ALIGNMENT_LEFT,-1,12).x
+	draw_string(subtitle_font,Vector2(center_x-small_width*0.5,101+dy),subtitle,HORIZONTAL_ALIGNMENT_LEFT,-1,12,Color("c8c8a1"))
 	if has_focus():
 		for x in [-1,1]: draw_circle(Vector2(center_x+x*(text_width*0.5+10),72+dy),2.1,Color("f4c66c"))

@@ -51,4 +51,4 @@ func run() -> void:
 	var report = FileAccess.open("res://validation/feedback_20261101/visual_performance.json",FileAccess.WRITE)
 	report.store_string(JSON.stringify(measurements,"  "))
 	print("LAYOUT VIEW PERFORMANCE ",JSON.stringify(measurements))
-	quit()
+	root.get_node("GameAudio").quit_game()

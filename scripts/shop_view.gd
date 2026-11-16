@@ -140,7 +140,7 @@ func build_detail() -> void:
 	action.name = "ShopAction"
 	action.tooltip_text = "购买后永久拥有，可选择立即装备；不会自动换装或回血。"
 	if not owned and not unlocked:
-		label_at(content,"需抵达第三关首个休整点；后续关卡筹备中。",Rect2(767,553,350,18),11,MUTED)
+		label_at(content,"抵达云顶归灯的崖口后解锁。",Rect2(767,553,350,18),11,MUTED)
 
 func transact() -> void:
 	var item: Dictionary = DB.items[selected_id]

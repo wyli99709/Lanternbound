@@ -126,7 +126,7 @@ func run() -> void:
 	report.store_string(JSON.stringify({"checks":checks,"failures":failures,"pose_order":poses},"  "))
 	report.close()
 	print("WEAPONS: ",checks," checks, ",failures," failures")
-	get_tree().quit(0 if failures==0 else 1)
+	GameAudio.quit_game(0 if failures==0 else 1)
 
 func show_pose(player, frame: String) -> void:
 	player.facing = 1

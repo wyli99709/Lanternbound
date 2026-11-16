@@ -24,7 +24,7 @@ func run() -> void:
 		opening.advance(opening.duration)
 		await settle()
 		await shot("opening_title")
-		quit()
+		root.get_node("GameAudio").quit_game()
 		return
 	if not "--visual-finish" in OS.get_cmdline_user_args():
 		for i in 4:
@@ -67,4 +67,4 @@ func run() -> void:
 		await settle()
 		await shot(entry[0])
 	print("UPDATE REVIEW captured four story pages, title, HUD, and changed regions")
-	quit()
+	root.get_node("GameAudio").quit_game()

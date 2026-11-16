@@ -1,0 +1,119 @@
+extends Control
+
+const Glyph = preload("res://scripts/field_glyph.gd")
+const Plaque = preload("res://scripts/field_plaque.gd")
+const PARCHMENT := Color("f5e9d1")
+const QUIET := Color("b2bcb1")
+const LOCKED := Color("9ba79f")
+const TRACK_WIDTH := 104.0
+var game
+var slots: Dictionary = {}
+
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var entries := [
+		{"id": "attack", "key": "J", "title": "普攻", "role": "三段连击", "color": Color("e3bf8a")},
+		{"id": "jump", "key": "K", "title": "跳跃", "role": "二段跳跃", "color": Color("c5d0a0")},
+	]
+	entries.append_array(Glyph.TECHNIQUES)
+	for index in entries.size():
+		add_slot(entries[index], Vector2(23 + index * 139, 639))
+	access_button(1, "背包", "B", Vector2(875, 614), game.open_bag)
+	access_button(3, "技能", "V", Vector2(1070, 614), game.open_skills)
+	var escape: Label = game.text(self, "Esc  暂停", Vector2(1184, 603), 13, PARCHMENT)
+	escape.add_theme_color_override("font_outline_color", Color("0a1819"))
+	escape.add_theme_constant_override("outline_size", 4)
+
+
+func add_slot(entry: Dictionary, at: Vector2) -> void:
+	var accent: Color = entry.color
+	var tile := WoodSlot.new()
+	tile.sea = game.current_level_id == "level_02"
+	tile.position = at
+	tile.size = Vector2(132, 62)
+	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tile)
+	var icon: Control
+	if entry.id == "jump":
+		var arrow: Label = game.text(tile, "↑", Vector2(13, 9), 28, PARCHMENT)
+		arrow.size = Vector2(29, 36)
+		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		icon = arrow
+	else:
+		var image_id: String = "staff" if entry.id == "attack" else entry.id
+		icon = game.icon(tile, image_id, Vector2(9, 9), 40)
+	var lock := Glyph.lock(tile, Rect2(35, 34, 12, 12), PARCHMENT)
+	lock.hide()
+	game.text(tile, entry.title, Vector2(50, 12), 13, PARCHMENT)
+	keycap(tile, entry.key, Vector2(106, 11))
+	var status: Label = game.text(tile, entry.role, Vector2(50, 30), 12, QUIET)
+	var track := ColorRect.new()
+	track.position = Vector2(14, 50)
+	track.size = Vector2(TRACK_WIDTH, 2)
+	track.color = Color("141410")
+	track.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tile.add_child(track)
+	var fill := ColorRect.new()
+	fill.size = track.size
+	fill.color = accent
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	track.add_child(fill)
+	slots[entry.id] = {"icon": icon, "lock": lock, "status": status, "fill": fill, "accent": accent}
+
+
+func update_cooldowns(cooldowns: Dictionary) -> void:
+	for technique in Glyph.TECHNIQUES:
+		var id: String = technique.id
+		var slot: Dictionary = slots[id]
+		var learned: bool = id in Session.profile.learned_skills
+		var seconds: float = cooldowns[id]
+		if slot.get("learned") != learned:
+			slot.learned = learned
+			slot.icon.modulate = Color.WHITE if learned else Color("afb6b8d4")
+			slot.lock.visible = not learned
+			slot.status.add_theme_color_override("font_color", slot.accent if learned else LOCKED)
+		if not learned:
+			var required := int(DB.combat.skills[id].learn_level)
+			slot.status.text = "可修习" if Session.profile.level >= required else "%d级可学" % required
+		else:
+			slot.status.text = "冷却 %.1fs" % seconds if seconds > 0.0 else "就绪"
+		var fraction := 1.0 - seconds / Session.skill_cooldown(id) if learned and seconds > 0.0 else float(learned)
+		slot.fill.size.x = TRACK_WIDTH * clampf(fraction, 0.0, 1.0)
+
+
+func keycap(parent: Node, caption: String, at: Vector2) -> void:
+	var key: Label = game.text(parent, caption, at, 10, PARCHMENT)
+	key.size = Vector2(16, 16)
+	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	key.add_theme_stylebox_override("normal", Glyph.plate(Color("142420"), Color("7a826c"), 2))
+
+
+func access_button(art: int, caption: String, key: String, at: Vector2, action: Callable) -> void:
+	var b := Plaque.new()
+	b.art_index = art
+	b.text = caption
+	b.subtitle = key
+	b.title_size = 19
+	b.position = at
+	b.size = Vector2(184, 100)
+	b.tooltip_text = "打开%s（%s）" % [caption, key]
+	b.pressed.connect(action)
+	add_child(b)
+
+
+class WoodSlot extends Control:
+	const WOOD = preload("res://assets/menu/menu_plaques_v2.png")
+	var sea := false
+
+	func _draw() -> void:
+		var sample := Rect2(277, 241, 231, 159)
+		if sea:
+			sample = Rect2(1315, 240, 211, 171)
+		var corner := Rect2(sample.end.x - 74, sample.position.y, 74, sample.size.y)
+		var grain := Rect2(sample.position, Vector2(sample.size.x - corner.size.x, sample.size.y))
+		draw_texture_rect_region(WOOD, Rect2(26, 0, size.x - 52, size.y), grain)
+		draw_texture_rect_region(WOOD, Rect2(size.x - 26, 0, 26, size.y), corner)
+		draw_set_transform(Vector2(26, 0), 0.0, Vector2(-1, 1))
+		draw_texture_rect_region(WOOD, Rect2(0, 0, 26, size.y), corner)
