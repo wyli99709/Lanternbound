@@ -132,4 +132,4 @@ func run() -> void:
 		check(get_tree().get_nodes_in_group("combat_effects").is_empty(),chapter+" teardown cleans effects")
 	game.show_menu()
 	print("VFX RESULT: ",checks," checks, ",failures," failures")
-	get_tree().quit(0 if failures==0 else 1)
+	GameAudio.quit_game(0 if failures==0 else 1)

@@ -110,7 +110,7 @@ func run() -> void:
 
 	print("ANIM PREVIEW done")
 	game.discard_level()
-	get_tree().quit(0)
+	GameAudio.quit_game(0)
 
 func shot(screen_x: int) -> Image:
 	await RenderingServer.frame_post_draw

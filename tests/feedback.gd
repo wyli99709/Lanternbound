@@ -203,7 +203,7 @@ func run() -> void:
 	report.close()
 	print("FEEDBACK CHECKS ",checks.size()," failed=",failed)
 	game.discard_level()
-	get_tree().quit(0 if failed==0 else 1)
+	GameAudio.quit_game(0 if failed==0 else 1)
 
 func snapshot(id: String) -> void:
 	if DisplayServer.get_name()=="headless":

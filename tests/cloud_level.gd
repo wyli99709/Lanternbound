@@ -232,4 +232,4 @@ func run() -> void:
 		check(false, "continuous climbing route")
 	release()
 	print("CLOUD ", checks, " checks, ", failures, " failures")
-	quit(0 if failures == 0 else 1)
+	root.get_node("GameAudio").quit_game(0 if failures == 0 else 1)

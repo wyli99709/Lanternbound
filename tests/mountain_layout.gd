@@ -208,7 +208,7 @@ func run() -> void:
 	var session = root.get_node("Session")
 	if not session.save_path.begins_with("res://validation/"):
 		push_error("Run the mountain layout test with --performance-probe for an isolated save.")
-		quit(1)
+		root.get_node("GameAudio").quit_game(1)
 		return
 	game = load("res://scenes/main.tscn").instantiate()
 	root.add_child(game)
@@ -221,4 +221,4 @@ func run() -> void:
 	await guard_and_drop()
 	release()
 	print("MOUNTAIN RESULT ",checks," checks, ",failures," failures")
-	quit(1 if failures else 0)
+	root.get_node("GameAudio").quit_game(1 if failures else 0)

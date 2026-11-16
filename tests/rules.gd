@@ -154,7 +154,7 @@ func run() -> void:
 	report.store_string(JSON.stringify({"checks":checks,"failed":failed},"\t"))
 	report.close()
 	print("RULES: ",checks," checks, ",failed," failures")
-	get_tree().quit(0 if failed==0 else 1)
+	GameAudio.quit_game(0 if failed==0 else 1)
 
 func send_key(code: int) -> void:
 	var event = InputEventKey.new()

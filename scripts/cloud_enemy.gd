@@ -166,7 +166,8 @@ func recover() -> void:
 
 func attack_at(center: Vector2) -> void:
 	for target in impact.targets(self, center):
-		target.take_damage(int(config.damage), facing)
+		if target.take_damage(int(config.damage), facing):
+			GameAudio.play_sfx(&"mob_hit")
 
 func react_to_hit(direction: int, knock: float, burst: bool) -> void:
 	if kind == "crow":

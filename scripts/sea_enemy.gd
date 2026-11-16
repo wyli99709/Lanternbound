@@ -509,6 +509,7 @@ func execute_move() -> void:
 	elif move_name=="wave":
 		make_attack("wave",position+Vector2(facing*75,-20),Vector2(facing,0),0,3,23)
 	elif move_name=="dive":
+		GameAudio.play_sfx(&"dragon_dive_cast")
 		state = "dive"
 		timer = 0.6
 		DragonFx.burst(arena.shots,position,"dive",Vector2.UP,0.85)

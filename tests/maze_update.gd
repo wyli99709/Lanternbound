@@ -176,4 +176,4 @@ func run() -> void:
 	elif "--maze-routes" in OS.get_cmdline_user_args(): await routes()
 	else: await hazard_checks()
 	print("UPDATE RESULT ",checks," checks; failures=",failed)
-	quit(0 if failed.is_empty() else 1)
+	root.get_node("GameAudio").quit_game(0 if failed.is_empty() else 1)

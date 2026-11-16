@@ -46,4 +46,4 @@ func run() -> void:
 	print("JUMP MEASURE ",JSON.stringify(rows))
 	var file = FileAccess.open("res://validation/performance/jump_measure.json",FileAccess.WRITE)
 	file.store_string(JSON.stringify(rows,"  "))
-	quit()
+	root.get_node("GameAudio").quit_game()

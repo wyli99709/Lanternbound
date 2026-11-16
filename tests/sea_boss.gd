@@ -56,4 +56,4 @@ func _ready() -> void:
 		if tick%1200==0: print("BOSS INPUT ",tick," hero=",hero.hp," boss=",boss.hp," pos=",hero.position)
 		await get_tree().physics_frame
 	for action in DB.combat.input: Input.action_release(action)
-	get_tree().quit(0 if passed else 1)
+	GameAudio.quit_game(0 if passed else 1)

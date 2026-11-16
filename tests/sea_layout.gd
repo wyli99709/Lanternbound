@@ -104,4 +104,4 @@ func _ready() -> void:
 		check(not reached,"water support required: "+mode)
 		if mode=="well": check(not hero.dead,"well has safe floor rather than an unnecessary death pit")
 	print("LAYOUT RESULT ",checks," checks; failures=",failures)
-	get_tree().quit(0 if failures.is_empty() else 1)
+	GameAudio.quit_game(0 if failures.is_empty() else 1)

@@ -38,6 +38,9 @@ func _ready() -> void:
 		save_path = "user://shop_verification.json"
 	elif "--test-drive" in OS.get_cmdline_user_args() or "--rules" in OS.get_cmdline_user_args() or "--ui-smoke" in OS.get_cmdline_user_args() or "--anim-preview" in OS.get_cmdline_user_args():
 		save_path = "user://verification.json"
+	if "--audio-test" in OS.get_cmdline_user_args():
+		save_path = "res://validation/audio/save.json"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/audio"))
 	load_game()
 	if save_path!="user://journey.json": presentation_path = save_path.get_basename()+"_presentation.json"
 	load_presentation()

@@ -105,4 +105,4 @@ func _ready() -> void:
 		await shot("result_"+str(dimensions.x))
 	game.show_menu()
 	print("SEA THEME: ",checks," checks, ",failures," failures")
-	get_tree().quit(0 if failures==0 else 1)
+	GameAudio.quit_game(0 if failures==0 else 1)

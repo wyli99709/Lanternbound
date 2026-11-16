@@ -33,6 +33,7 @@ func _physics_process(delta: float) -> void:
 		if returning:
 			direction = (owner_actor.global_position+Vector2(0,-85)-global_position).normalized()
 			if global_position.distance_to(owner_actor.global_position+Vector2(0,-85))<30:
+				GameAudio.play_sfx(&"wheel_catch")
 				VFX.emit(arena,global_position,"catch",owner_actor.facing)
 				queue_free()
 				return
@@ -58,7 +59,8 @@ func _physics_process(delta: float) -> void:
 			var wheel_damage = float(DB.combat.skills.lantern_wheel.damage_multiplier_per_pass)*Session.skill_damage_multiplier("lantern_wheel")
 			owner_actor.deal_hit(target,wheel_damage,true,false,hit)
 		else:
-			target.take_damage(int(owner_actor.config.projectile_damage),1 if direction.x>0 else -1)
+			if target.take_damage(int(owner_actor.config.projectile_damage),1 if direction.x>0 else -1):
+				GameAudio.play_sfx(&"mob_hit")
 			queue_free()
 	if wheel and not returning and distance_travelled>=DB.combat.skills.lantern_wheel.max_range:
 		turn_back()

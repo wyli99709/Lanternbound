@@ -71,6 +71,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if not activated:
 		activated = true
+		if boss_attack and kind in ["column", "jet", "pearl", "wave"]:
+			GameAudio.play_sfx(StringName("dragon_" + kind + "_cast"))
 		if boss_attack and kind=="jet":
 			position = owner_actor.position+owner_actor.mouth_offset()
 			length = 650-absf(owner_actor.mouth_offset().x)
@@ -115,6 +117,7 @@ func _physics_process(delta: float) -> void:
 		if hero.take_damage(damage,int(sign(direction.x))):
 			hit = true
 			if kind=="claw": arena.shake = maxf(arena.shake,1.3)
+			play_hit_sound()
 			if is_instance_valid(visual_fx): visual_fx.impact(hurt.intersection(attack).get_center())
 			if kind in ["pearl","spear"]: queue_free()
 	queue_redraw()
@@ -182,7 +185,15 @@ func detonate() -> void:
 	var hurt = Rect2(hero.position+Vector2(-19,-128),Vector2(38,128))
 	if not hit and Profile.circle_hits_rect(position,Profile.PEARL_BLAST_RADIUS,hurt):
 		hit = hero.take_damage(damage,int(sign(direction.x)))
+		if hit: play_hit_sound()
 	queue_free()
+
+func play_hit_sound() -> void:
+	if boss_attack:
+		if kind in ["column", "wave", "jet", "pearl"]:
+			GameAudio.play_sfx(StringName("dragon_" + kind + "_hit"))
+	else:
+		GameAudio.play_sfx(&"mob_hit")
 
 func _draw() -> void:
 	if boss_attack: return

@@ -47,4 +47,4 @@ func _ready() -> void:
 	await shot("clear")
 	game.show_menu()
 	await shot("map")
-	get_tree().quit()
+	GameAudio.quit_game()

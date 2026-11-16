@@ -74,4 +74,4 @@ func run() -> void:
 	var report = FileAccess.open("res://validation/performance/"+suffix+".json",FileAccess.WRITE)
 	report.store_string(JSON.stringify(samples,"  "))
 	report.close()
-	quit()
+	root.get_node("GameAudio").quit_game()

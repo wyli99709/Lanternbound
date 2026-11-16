@@ -332,4 +332,4 @@ func _ready() -> void:
 	check(Session.complete_level() and Session.profile.cleared_levels.count("level_02")==1,"completion idempotent")
 	game.show_menu()
 	print("SEA RESULT ",checks," checks; failures=",failures)
-	get_tree().quit(0 if failures.is_empty() else 1)
+	GameAudio.quit_game(0 if failures.is_empty() else 1)

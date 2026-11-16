@@ -156,4 +156,4 @@ func run() -> void:
 		check(game.mode == "menu", "W returns to the journey map")
 	release()
 	print("CLOUD PLAYTHROUGH ", checks, " checks, ", failures, " failures, ", retries, " retries")
-	quit(0 if failures == 0 else 1)
+	root.get_node("GameAudio").quit_game(0 if failures == 0 else 1)

@@ -91,4 +91,4 @@ func run() -> void:
 	await process_frame
 	check(game.mode=="menu","subsequent launch goes directly to the menu")
 	print("OPENING RESULT ",checks," checks; failures=",failures)
-	quit(0 if failures.is_empty() else 1)
+	root.get_node("GameAudio").quit_game(0 if failures.is_empty() else 1)

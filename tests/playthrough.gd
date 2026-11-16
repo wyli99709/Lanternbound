@@ -305,4 +305,4 @@ func finish(passed: bool, suffix: String="failed") -> void:
 	file.close()
 	print("PLAYTHROUGH ",suffix," ","PASS" if passed else "FAIL")
 	get_tree().paused = false
-	get_tree().quit(0 if passed else 1)
+	GameAudio.quit_game(0 if passed else 1)

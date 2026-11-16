@@ -104,4 +104,4 @@ func _ready() -> void:
 		failed = true
 		print("ROUTE FAIL insufficient switchback travel ",left_travel)
 	print("ROUTE ","FAIL" if failed else "PASS"," lower wreck detour" if lower_route else " eight distinct sections","; leftward=",left_travel," final=",hero.position)
-	get_tree().quit(1 if failed else 0)
+	GameAudio.quit_game(1 if failed else 0)

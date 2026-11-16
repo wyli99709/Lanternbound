@@ -161,4 +161,4 @@ func run() -> void:
 	report.store_string(JSON.stringify({"checks":checks,"failures":failures},"  "))
 	report.close()
 	print("ENDING: ",checks," checks, ",failures," failures")
-	get_tree().quit(0 if failures==0 else 1)
+	GameAudio.quit_game(0 if failures==0 else 1)

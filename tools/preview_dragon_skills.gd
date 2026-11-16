@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> bool:
 	if clip_clock>=4.2:
 		if capture_mode and (single_clip or index==MOVES.size()-1):
 			print("DRAGON SKILLS captured ",MOVES[index])
-			quit()
+			root.get_node("GameAudio").quit_game()
 		else:
 			index = (index+1)%MOVES.size()
 			start_clip()

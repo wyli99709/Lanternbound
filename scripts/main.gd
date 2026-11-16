@@ -135,6 +135,11 @@ func _ready() -> void:
 		test.game = self
 		add_child(test)
 
+	if "--audio-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/audio.gd").new()
+		test.game = self
+		add_child(test)
+
 func equipment_icon(parent: Node, id: String, pos: Vector2, side: float) -> void:
 	var image = preload("res://scripts/equipment_icon.gd").new()
 	image.item_id = id
@@ -143,6 +148,7 @@ func equipment_icon(parent: Node, id: String, pos: Vector2, side: float) -> void
 	parent.add_child(image)
 
 func is_validation_launch() -> bool:
+	if "--audio-test" in OS.get_cmdline_user_args(): return true
 	if "--opening-boot-test" in OS.get_cmdline_user_args(): return false
 	for arg in OS.get_cmdline_user_args():
 		if arg in ["--performance-probe","--vfx-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
@@ -150,6 +156,7 @@ func is_validation_launch() -> bool:
 
 func show_opening(allow_skip: bool) -> void:
 	discard_level()
+	GameAudio.play_music(&"menu")
 	clear_ui()
 	mode = "opening"
 	opening_view = preload("res://scripts/opening_view.gd").new()
@@ -310,6 +317,7 @@ func backdrop() -> void:
 
 func show_menu() -> void:
 	discard_level()
+	GameAudio.play_music(&"menu")
 	DB.select_level("level_01")
 	mode = "menu"
 	get_tree().paused = false
@@ -366,7 +374,7 @@ func show_menu() -> void:
 		["camp","营地整备","C · 休整与修习",show_camp],
 		["shop","灯市","灯火中的交易" if Session.shop_unlocked() else "首灯归藏后开放",show_shop],
 		["codex","三灯图鉴","已归藏 %d / 3" % Session.lamp_count(),show_codex],
-		["quit","退出","暂别山海",func():get_tree().quit()],
+		["quit","退出","暂别山海",GameAudio.quit_game],
 	]
 	for index in actions.size():
 		var item = actions[index]
@@ -389,6 +397,7 @@ func show_shop() -> void:
 		action_button(overlay,"返回旅程地图",Vector2(360,410),Vector2(560,52),show_menu,"secondary")
 		return
 	discard_level()
+	GameAudio.play_music(&"menu")
 	get_tree().paused = false
 	clear_ui()
 	mode = "shop"
@@ -425,6 +434,7 @@ func new_game() -> void:
 
 func discard_level() -> void:
 	get_tree().paused = false
+	GameAudio.stop_gameplay_sfx()
 	if is_instance_valid(level):
 		remove_child(level)
 		level.queue_free()
@@ -432,6 +442,7 @@ func discard_level() -> void:
 
 func show_camp() -> void:
 	discard_level()
+	GameAudio.play_music(&"menu")
 	Session.rollback()
 	mode = "camp"
 	clear_ui()
@@ -452,6 +463,7 @@ func start_run(id: String = "level_01") -> void:
 
 func load_level() -> void:
 	discard_level()
+	GameAudio.play_music(&"level")
 	clear_ui()
 	mode = "play"
 	DB.select_level(current_level_id)

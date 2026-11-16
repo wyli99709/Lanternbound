@@ -257,4 +257,4 @@ func run() -> void:
 	await beat_stag()
 	release()
 	print("CLOUD COMBAT ", checks, " checks, ", failures, " failures")
-	quit(0 if failures == 0 else 1)
+	root.get_node("GameAudio").quit_game(0 if failures == 0 else 1)

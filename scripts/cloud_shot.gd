@@ -31,7 +31,9 @@ func _physics_process(delta: float) -> void:
 	global_position = next
 	var impact := global_position + direction * (32.0 if kind == "blade" else 10.0)
 	for target in hit.targets(self, impact):
-		target.take_damage(damage, 1 if direction.x >= 0.0 else -1)
+		var damaged: bool = target.take_damage(damage, 1 if direction.x >= 0.0 else -1)
+		if damaged and kind == "orb":
+			GameAudio.play_sfx(&"mob_hit")
 		queue_free()
 
 func _draw() -> void:

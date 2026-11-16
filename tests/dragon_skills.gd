@@ -206,4 +206,4 @@ func run() -> void:
 	await clear()
 	check(level.shots.get_child_count()==0,"clearing arena also clears boss effects")
 	print("DRAGON RESULT ",checks," checks; failures=",failures)
-	quit(0 if failures.is_empty() else 1)
+	root.get_node("GameAudio").quit_game(0 if failures.is_empty() else 1)
