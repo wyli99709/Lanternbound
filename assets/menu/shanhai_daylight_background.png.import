@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2cswhv1sii5y"
-path="res://.godot/imported/bamboo_charm.png-2d73fa99bfcbd8fe74e438387a4ccd7e.ctex"
+uid="uid://dj7gtf3cspc4w"
+path="res://.godot/imported/shanhai_daylight_background.png-7433efc193424b45f3b3f596224222ae.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/items/bamboo_charm.png"
-dest_files=["res://.godot/imported/bamboo_charm.png-2d73fa99bfcbd8fe74e438387a4ccd7e.ctex"]
+source_file="res://assets/menu/shanhai_daylight_background.png"
+dest_files=["res://.godot/imported/shanhai_daylight_background.png-7433efc193424b45f3b3f596224222ae.ctex"]
 
 [params]
 

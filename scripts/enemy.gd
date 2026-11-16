@@ -1,6 +1,7 @@
 extends "res://scripts/actor.gd"
 
 const Hit = preload("res://scripts/hit.gd")
+const DECK_EDGE_INSET := 10.0
 var config: Dictionary
 @export var enemy_type = "wood_puppet"
 var max_hp = 44
@@ -19,6 +20,7 @@ var death_time := 0.0
 var death_previous_hp := 0.0
 var death_display_hp := 0.0
 var death_bar_alpha := 1.0
+var guard_deck := Rect2()
 
 func _ready() -> void:
 	config = DB.enemies[enemy_type]
@@ -63,6 +65,7 @@ func ground_ai(delta: float) -> void:
 	if stagger > 0:
 		return
 	var dx = arena.player.position.x-position.x
+	var on_deck := on_guard_deck()
 	if phase == "wait":
 		pose("idle")
 		if phase_time <= 0:
@@ -70,11 +73,16 @@ func ground_ai(delta: float) -> void:
 			if group=="boss":
 				move_name = "sweep" if absf(dx)<=config.sweep_choice_distance else "charge"
 				begin_windup(config[move_name])
-			elif absf(dx) <= config.attack_distance:
+			elif absf(dx) <= config.attack_distance and (not on_deck or absf(arena.player.position.y-position.y)<110.0):
 				begin_windup(config)
 			else:
-				velocity.x = facing*config.move_speed
-				pose("walk_a" if int(clock*7)%2==0 else "walk_b")
+				var speed := float(config.move_speed)
+				if on_deck:
+					var limit := guard_deck.end.x-DECK_EDGE_INSET if facing>0 else guard_deck.position.x+DECK_EDGE_INSET
+					speed = minf(speed,maxf(0.0,(limit-position.x)*facing/delta))
+				velocity.x = facing*speed
+				if speed>0:
+					pose("walk_a" if int(clock*7)%2==0 else "walk_b")
 	elif phase == "windup":
 		pose(move_name+"_windup" if group=="boss" else ("idle" if group=="melee" else "attack"))
 		if phase_time <= 0:
@@ -103,6 +111,9 @@ func ground_ai(delta: float) -> void:
 		if phase_time <= 0:
 			phase = "wait"
 			phase_time = config.get("decision_wait",0.12)
+
+func on_guard_deck() -> bool:
+	return guard_deck.has_area() and is_on_floor() and absf(position.y-guard_deck.position.y)<2.0
 
 ## 竹木傀的整帧表演：走路做起伏和前后摇，攻击做蓄力后仰、
 ## 出招前压并在身前画一道竹棍弧光。Boss 与灯蛾不走这里。
@@ -207,6 +218,12 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 	if group!="boss":
 		velocity.x = direction*knock
 		stagger = 0.12
+		# 台边的重击可以把傀儡推出落脚面，落地后继续正常追击。
+		if hp>0 and knock>=55.0 and direction!=0 and on_guard_deck():
+			var edge := guard_deck.end.x if direction>0 else guard_deck.position.x
+			if absf(position.x-edge)<=32.0:
+				velocity.x = direction*420.0
+				stagger = 0.20
 	if hp<=0:
 		start_death(previous_hp,direction,knock)
 		arena.enemy_defeated(self)

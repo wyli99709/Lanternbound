@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bmh7t668artrr"
-path="res://.godot/imported/bamboo_charm_preview.png-41ee934f9f88f93e92e67b433f3475ae.ctex"
+uid="uid://caqj3arkc6o56"
+path="res://.godot/imported/homecoming.png-a99c345946c595ff7c68ddc1bb29f57b.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://art/ui/items/bamboo_charm_preview.png"
-dest_files=["res://.godot/imported/bamboo_charm_preview.png-41ee934f9f88f93e92e67b433f3475ae.ctex"]
+source_file="res://assets/cloud/homecoming.png"
+dest_files=["res://.godot/imported/homecoming.png-a99c345946c595ff7c68ddc1bb29f57b.ctex"]
 
 [params]
 
@@ -23,7 +23,7 @@ compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

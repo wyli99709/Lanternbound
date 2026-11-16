@@ -3,6 +3,7 @@ var index := 0
 var lit := true
 var side := 220.0
 var ambient := true
+var world_fixture := false
 var age := 0.0
 var glow_strength := 1.0
 var sprite: Sprite2D
@@ -15,9 +16,10 @@ func _ready() -> void:
 	sprite.scale = Vector2.ONE*side/float(sprite.texture.get_width())
 	var mat = ShaderMaterial.new()
 	mat.shader = preload("res://scripts/lantern_art.gdshader")
-	mat.set_shader_parameter("light_amount",1.0 if lit else 0.0)
 	sprite.material = mat
 	add_child(sprite)
+	mat.set_shader_parameter("unlit_alpha", 0.95 if world_fixture else 0.42)
+	set_lit(lit)
 
 func _process(delta: float) -> void:
 	age += delta
@@ -29,7 +31,7 @@ func _process(delta: float) -> void:
 func set_lit(value: bool) -> void:
 	lit = value
 	if is_instance_valid(sprite):
-		sprite.material.set_shader_parameter("light_amount",1.0 if lit else 0.0)
+		sprite.material.set_shader_parameter("light_amount", 1.0 if lit else (0.33 if world_fixture else 0.0))
 
 func _draw() -> void:
 	if lit:

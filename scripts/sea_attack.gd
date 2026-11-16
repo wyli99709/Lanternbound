@@ -1,6 +1,15 @@
 extends Node2D
 const Profile = preload("res://scripts/dragon_attack_profile.gd")
 const DragonFx = preload("res://scripts/dragon_vfx.gd")
+const WaterArt = preload("res://scripts/dragon_vfx_art.gd")
+const CLAW_CONTACT = 0.09
+const CLAW_NEAR = 8.0
+const CLAW_REACH = 123.0
+const CLAW_HEIGHT = 86.0
+const SPEAR_CONTACT = 0.07
+const MOB_COLUMN_WIDTH = 84.0
+const MOB_COLUMN_HEIGHT = 224.0
+const MOB_COLUMN_CONTACT = 0.09
 
 var arena
 var owner_actor
@@ -17,6 +26,9 @@ var radius = 16.0
 var length = 650.0
 var boss_attack = false
 var visual_fx
+var column_sprite: Sprite2D
+var column_floor: AnimatableBody2D
+var column_floor_offset = Vector2.ZERO
 var activated = false
 var cast_serial = 0
 var detonated = false
@@ -27,16 +39,26 @@ func _ready() -> void:
 		visual_fx = preload("res://scripts/dragon_projectile_fx.gd").new()
 		visual_fx.subject = self
 		add_child(visual_fx)
+	elif kind=="column":
+		column_sprite = WaterArt.water(self, Vector2.ZERO, Vector2(MOB_COLUMN_WIDTH,MOB_COLUMN_HEIGHT), "column")
+		column_sprite.offset.y = -1
+		column_sprite.show_behind_parent = true
+		column_sprite.hide()
+		column_sprite.material.set_shader_parameter("crop", Vector4(48,48,350,356)/444.0)
 
 func _physics_process(delta: float) -> void:
 	clock+=delta
 	if not is_instance_valid(owner_actor) or owner_actor.dead or arena.player.dead:
 		queue_free()
 		return
-	# Countering interrupts queued attacks, but never erases released shots.
-	if boss_attack and not activated and warning>0 and cast_serial!=owner_actor.cast_serial:
+	# An interrupted windup cancels its warning; a released attack keeps its own timing.
+	if not activated and warning>0 and cast_serial!=owner_actor.cast_serial:
 		queue_free()
 		return
+	if kind=="claw": position = owner_actor.position
+	if is_instance_valid(column_floor):
+		global_position = column_floor.to_global(column_floor_offset)
+		fit_column_height()
 	if clock>warning+duration:
 		if boss_attack and kind=="pearl" and not reflected:
 			detonate()
@@ -52,6 +74,13 @@ func _physics_process(delta: float) -> void:
 		if boss_attack and kind=="jet":
 			position = owner_actor.position+owner_actor.mouth_offset()
 			length = 650-absf(owner_actor.mouth_offset().x)
+	if column_sprite!=null:
+		var progress = clampf((clock-warning)/duration,0,1)
+		column_sprite.show()
+		column_sprite.scale.y = mob_column_height()*0.5
+		column_sprite.material.set_shader_parameter("age", clock-warning)
+		column_sprite.material.set_shader_parameter("opacity", lerpf(0.85,0.48,progress))
+		column_sprite.material.set_shader_parameter("dissolve", progress*0.20)
 	var hero = arena.player
 	if kind in ["spear","pearl","wave"]:
 		if reflected:
@@ -85,6 +114,7 @@ func _physics_process(delta: float) -> void:
 			return
 		if hero.take_damage(damage,int(sign(direction.x))):
 			hit = true
+			if kind=="claw": arena.shake = maxf(arena.shake,1.3)
 			if is_instance_valid(visual_fx): visual_fx.impact(hurt.intersection(attack).get_center())
 			if kind in ["pearl","spear"]: queue_free()
 	queue_redraw()
@@ -97,7 +127,12 @@ func damage_rect() -> Rect2:
 			var box = Rect2(points[0],Vector2.ZERO)
 			for point in points: box = box.expand(point)
 			return box
-	if kind=="column": return Rect2(position+Vector2(-42,-350),Vector2(84,350))
+	if kind=="claw":
+		var left = CLAW_NEAR if direction.x>0 else -CLAW_REACH
+		return Rect2(position+Vector2(left,-CLAW_HEIGHT),Vector2(CLAW_REACH-CLAW_NEAR,CLAW_HEIGHT-3))
+	if kind=="column":
+		var height = mob_column_height()
+		return Rect2(position+Vector2(-MOB_COLUMN_WIDTH*0.5,-height),Vector2(MOB_COLUMN_WIDTH,height))
 	if kind=="jet": return Rect2(position+Vector2(-length if direction.x<0 else 0,-26),Vector2(length,52))
 	return Rect2(position-Vector2.ONE*radius,Vector2.ONE*radius*2)
 
@@ -115,7 +150,28 @@ func intersects_hurt(hurt: Rect2) -> bool:
 	if boss_attack:
 		if kind in ["jet","wave"]: return Profile.polygon_hits_rect(damage_polygon(),hurt)
 		if kind=="pearl": return Profile.circle_hits_rect(position,radius,hurt)
-	return hurt.intersects(damage_rect())
+	var reach = damage_rect()
+	if not hurt.intersects(reach): return false
+	if kind=="claw":
+		var origin = global_position+Vector2(0,-42)
+		var point = get_parent().to_global(hurt.intersection(reach).get_center())
+		var ray = PhysicsRayQueryParameters2D.create(origin,point,1)
+		return get_world_2d().direct_space_state.intersect_ray(ray).is_empty()
+	return true
+
+func mob_column_height() -> float:
+	return length*lerpf(0.18,1.0,smoothstep(0,0.10,clock-warning))
+
+func bind_column_floor(support: AnimatableBody2D) -> void:
+	column_floor = support
+	if is_instance_valid(support): column_floor_offset = support.to_local(global_position)
+	fit_column_height()
+
+func fit_column_height() -> void:
+	var from = global_position-Vector2(0,4)
+	var ray = PhysicsRayQueryParameters2D.create(from,global_position-Vector2(0,MOB_COLUMN_HEIGHT),1)
+	var ceiling = get_world_2d().direct_space_state.intersect_ray(ray)
+	length = MOB_COLUMN_HEIGHT if ceiling.is_empty() else global_position.y-ceiling.position.y
 
 func detonate() -> void:
 	if detonated: return
@@ -132,16 +188,10 @@ func _draw() -> void:
 	if boss_attack: return
 	var ready = clock>=warning
 	var color = Color("8ce9eb") if kind=="pearl" else Color("7ad5dd")
-	if kind=="column":
-		if not ready:
-			draw_set_transform(Vector2(0,-4),0,Vector2(1,0.28))
-			draw_arc(Vector2.ZERO,18+clock*10,0,TAU,24,Color(0.65,0.93,0.96,0.35),2,true)
-			draw_set_transform(Vector2.ZERO)
-			for i in 3: draw_circle(Vector2(sin(clock*5+i)*14,-fposmod(clock*30+i*11,38)),2.5,Color(0.7,0.95,1,0.4))
-		else:
-			draw_rect(Rect2(-42,-350,84,350),Color(0.35,0.8,0.9,0.35))
-			for i in 5:
-				draw_line(Vector2(-34+i*16,-345),Vector2(-34+i*16+sin(clock*30+i)*9,0),Color(0.7,1,1,0.65),4,true)
+	if kind=="claw":
+		draw_claw(ready)
+	elif kind=="column":
+		draw_mob_column(ready)
 	elif kind=="jet":
 		var end = direction*length
 		if ready:
@@ -154,5 +204,50 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO,15,color if not reflected else Color("ffe6a5"))
 		draw_arc(Vector2.ZERO,23,clock*5,clock*5+4.2,20,Color.WHITE,2,true)
 	else:
-		draw_line(-direction*28,direction*20,Color("b0f3f2"),4,true)
-		draw_colored_polygon(PackedVector2Array([direction*27,direction*7+Vector2(0,-8),direction*7+Vector2(0,8)]),color)
+		draw_set_transform(Vector2.ZERO,direction.angle())
+		draw_colored_polygon(PackedVector2Array([Vector2(-64,0),Vector2(-9,-7),Vector2(9,0),Vector2(-9,7)]),Color(0.28,0.81,0.9,0.45))
+		draw_line(Vector2(-39,0),Vector2(1,0),Color("b0f3f2"),3,true)
+		draw_colored_polygon(PackedVector2Array([Vector2(16,0),Vector2(-7,-11),Vector2(-2,0),Vector2(-7,11)]),Color("f9cc83"))
+		draw_line(Vector2(-2,0),Vector2(14,0),Color("fff5d6"),2,true)
+		draw_set_transform(Vector2.ZERO)
+
+func draw_claw(ready: bool) -> void:
+	var side = direction.x
+	if not ready:
+		var glow = smoothstep(0,warning,clock)
+		var near = Vector2(side*(CLAW_NEAR+9),-4)
+		var far = Vector2(side*CLAW_REACH,-4)
+		draw_line(near,far,Color(1,0.58,0.29,0.11+glow*0.28),7,true)
+		draw_line(near.lerp(far,0.34),far,Color(1,0.8,0.48,0.25+glow*0.58),2,true)
+		draw_line(far+Vector2(-side*11,-7),far,Color(1,0.8,0.48,0.25+glow*0.58),2,true)
+		return
+	var progress = clampf((clock-warning)/duration,0,1)
+	var opacity = lerpf(0.96,0.38,progress)
+	var edge = PackedVector2Array()
+	var crescent = PackedVector2Array()
+	for i in 17:
+		var t = float(i)/16
+		var reach = lerpf(28,49,t)+sin(t*PI)*(CLAW_REACH-41)
+		edge.append(Vector2(side*reach,lerpf(-CLAW_HEIGHT,-7,t)))
+		crescent.append(edge[-1])
+	for i in range(15,0,-1):
+		var inset = sin(float(i)*PI/16)*23
+		crescent.append(edge[i]-Vector2(side*inset,0))
+	draw_colored_polygon(crescent,Color(1,0.57,0.25,opacity*0.68))
+	draw_polyline(edge,Color(1,0.9,0.62,opacity),3,true)
+	for i in 5:
+		var fleck = edge[3+i*2]+Vector2(side*(i+2)*progress,-8*progress)
+		draw_circle(fleck,1.5+(i%2),Color(1,0.81,0.56,opacity),true,-1,true)
+
+func draw_mob_column(ready: bool) -> void:
+	var half = MOB_COLUMN_WIDTH*0.5
+	var glow = smoothstep(0,warning,clock)
+	draw_set_transform(Vector2(0,-4),0,Vector2(1,0.24))
+	draw_circle(Vector2.ZERO,half,Color(0.13,0.56,0.62,0.16+glow*0.23),true,-1,true)
+	draw_arc(Vector2.ZERO,half,0,TAU,36,Color(1,0.78,0.44,0.48+glow*0.43),2,true)
+	draw_arc(Vector2.ZERO,half*lerpf(0.45,0.83,glow),clock*7,clock*7+4.8,28,Color(0.63,1,0.95,0.7),1.8,true)
+	draw_set_transform(Vector2.ZERO)
+	if ready: return
+	for i in 5:
+		var point = Vector2(sin(clock*8+i*2)*half*0.76,-fposmod(clock*48+i*8,42)*glow)
+		draw_circle(point,2+i%2,Color(0.68,0.98,0.97,0.25+glow*0.52),true,-1,true)

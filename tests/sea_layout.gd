@@ -26,9 +26,13 @@ func _ready() -> void:
 	await frames(3)
 	var level = prepare()
 	await frames(3)
+	var rosters = [["crab","shrimp","crab"], ["crab","shrimp","caster","crab"], ["crab","shrimp","caster"],
+		["crab","shrimp","shrimp","caster","crab"], ["crab","shrimp","caster","caster","shrimp"],
+		["crab","shrimp","caster","crab","shrimp"], ["crab","shrimp","shrimp"],
+		["crab","shrimp","caster","caster","crab","shrimp"]]
 	for i in 8:
 		var stage = level.stages[i]
-		check(stage.enemies.size()==3 and stage.enemies.map(func(e): return e.kind)==["crab","shrimp","caster"],"stage %d keeps all three enemy types" % i)
+		check(stage.enemies.map(func(e): return e.kind)==rosters[i],"stage %d uses its terrain-specific roster" % i)
 		for enemy in stage.enemies:
 			var p = Vector2(enemy.position[0],enemy.position[1])
 			var ray = PhysicsRayQueryParameters2D.create(p-Vector2(0,5),p+Vector2(0,12),1)

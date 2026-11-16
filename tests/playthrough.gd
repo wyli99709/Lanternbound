@@ -20,6 +20,9 @@ var boss_instance = 0
 var lamp_prep_done = false
 var dialogue_seen = false
 var next_dialogue_advance = 0.0
+var ascent_deck := Rect2()
+var ascent_airborne := false
+var ascent_double := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -137,6 +140,14 @@ func _physics_process(delta: float) -> void:
 			snapshot("boss_"+boss.move_name)
 	if not lamp_prep_done and "encounter_c" in arena.cleared:
 		check(Session.profile.level>=3,"normal clears unlock level 3 before Boss")
+		if clean_run:
+			var budget: Dictionary = DB.level.expected_rewards_before_boss
+			check(arena.total_kills==budget.wood_puppets+budget.lantern_moths,"both layers cleared in all rooms")
+			check(Session.profile.level==budget.level and Session.profile.xp==budget.current_level_xp,"clean route reaches Boss at the expected level and XP")
+			var sand := int(Session.profile.materials.spirit_sand)
+			for pickup in arena.pickups:
+				sand += int(pickup.value)
+			check(sand==budget.sand,"all expected sand was collected or remains on the terrain")
 		if not replay_run:
 			check(Session.profile.materials.spirit_sand>0,"death/retry keeps collected sand")
 		check(not Session.profile.owned_equipment.has("bamboo_charm"),"C room grants no equipment")
@@ -173,16 +184,22 @@ func approach(player, x: float, distance: float) -> void:
 		pulse("move_right" if dx>0 else "move_left")
 
 func fight(arena, player) -> void:
+	if follow_ascent(player):
+		return
 	var nearest
-	var gap = INF
+	var best = INF
 	for enemy in arena.living:
-		if not enemy.dead and absf(enemy.position.x-player.position.x)<gap:
+		var score := absf(enemy.position.x-player.position.x)+3.0*maxf(0.0,absf(enemy.position.y-player.position.y)-75.0)
+		if not enemy.dead and score<best:
 			nearest = enemy
-			gap = absf(enemy.position.x-player.position.x)
+			best = score
 	if not is_instance_valid(nearest):
 		pulse("move_right")
 		return
+	var gap := absf(nearest.position.x-player.position.x)
 	var boss = nearest.group=="boss"
+	if not boss and change_height(arena,player,nearest,gap):
+		return
 	if boss and nearest.move_name=="charge" and nearest.phase in ["windup","active"]:
 		if gap<350:
 			pulse("move_left" if nearest.position.x>player.position.x else "move_right")
@@ -200,10 +217,62 @@ func fight(arena, player) -> void:
 		if player.state=="idle" and player.is_on_floor():
 			if "lantern_wheel" in Session.profile.learned_skills and player.cooldowns.lantern_wheel<=0:
 				pulse("lantern_wheel")
-			elif player.cooldowns.dash<=0 and (not boss or nearest.mark_time>0):
+			elif player.position.y>=590 and player.cooldowns.dash<=0 and (not boss or nearest.mark_time>0):
 				pulse("dash")
-	elif gap<310 and player.state=="idle" and player.is_on_floor() and player.cooldowns.dash<=0 and not boss:
+	elif gap<310 and player.position.y>=590 and player.state=="idle" and player.is_on_floor() and player.cooldowns.dash<=0 and not boss:
 		pulse("dash")
+
+func follow_ascent(player) -> bool:
+	if not ascent_deck.has_area():
+		return false
+	if player.is_on_floor() and ascent_airborne:
+		ascent_deck = Rect2()
+		ascent_airborne = false
+		return false
+	var x := clampf(player.position.x,ascent_deck.position.x+32.0,ascent_deck.end.x-32.0)
+	approach(player,x,8.0)
+	if player.is_on_floor():
+		if player.state=="idle":
+			pulse("jump")
+	else:
+		ascent_airborne = true
+		if ascent_double and player.jump_count==1 and player.velocity.y>=-250.0:
+			pulse("jump")
+	return true
+
+func change_height(arena, player, enemy, gap: float) -> bool:
+	var deck: Rect2 = enemy.guard_deck
+	if deck.has_area() and absf(enemy.position.y-deck.position.y)<5.0 and player.is_on_floor():
+		var on_target: bool = absf(player.position.y-deck.position.y)<5.0 and player.position.x>=deck.position.x-10.0 and player.position.x<=deck.end.x+10.0
+		if not on_target:
+			var destination := deck
+			if player.position.y-deck.position.y>240.0:
+				var closest := INF
+				for step: Rect2 in arena.terrain.decks.values():
+					var distance := absf(step.get_center().x-deck.get_center().x)
+					if step.position.y>deck.position.y+120.0 and distance<closest:
+						closest = distance
+						destination = step
+			var x := clampf(player.position.x,destination.position.x+32.0,destination.end.x-32.0)
+			var rise: float = player.position.y-destination.position.y
+			var launch_distance := 195.0 if rise>138.0 else (175.0 if rise<40.0 else 135.0)
+			approach(player,x,8.0)
+			if absf(x-player.position.x)<launch_distance and player.state=="idle":
+				ascent_deck = destination
+				ascent_double = rise>138.0
+				pulse("jump")
+			return true
+	if player.is_on_floor() and enemy.position.y>player.position.y+42.0:
+		for support: Rect2 in arena.terrain.decks.values():
+			if absf(player.position.y-support.position.y)<2.0 and player.position.x>support.position.x-20.0 and player.position.x<support.end.x+20.0:
+				pulse("move_left" if player.position.x<support.get_center().x else "move_right")
+				return true
+	if enemy.group=="moth" and player.position.y>enemy.position.y+125.0:
+		approach(player,enemy.position.x,65.0)
+		if gap<125.0 and player.is_on_floor() and player.state=="idle":
+			pulse("jump")
+		return true
+	return false
 
 func final_checks() -> void:
 	await snapshot("clear")

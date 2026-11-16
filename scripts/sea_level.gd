@@ -2,6 +2,9 @@ extends "res://scripts/level.gd"
 
 const SeaEnemy = preload("res://scripts/sea_enemy.gd")
 const SeaArt = preload("res://scripts/sea_art.gd")
+const SeaBackgroundMotion = preload("res://scripts/sea_background_motion.gd")
+const SeaNavigation = preload("res://scripts/sea_navigation.gd")
+var background_motion: SeaBackgroundMotion
 var surfaces: Array = []
 var decorations: Array = []
 var stages: Array = []
@@ -14,6 +17,9 @@ var spawn_frames: Dictionary = {}
 var scenery_chunks: Array = []
 var last_draw_usec = 0
 var redraw_count = 0
+var navigation: SeaNavigation
+var navigation_bounds = Vector2.ZERO
+var navigation_gates = -1
 
 func _ready() -> void:
 	world_width = float(DB.level.world_size[0])
@@ -30,6 +36,9 @@ func _ready() -> void:
 	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	background_motion = SeaBackgroundMotion.new()
+	background_motion.name = "SeaBackgroundMotion"
+	bg.add_child(background_motion)
 	layer.add_child(bg)
 	add_child(layer)
 	actors = Node2D.new()
@@ -62,7 +71,7 @@ func _ready() -> void:
 func add_surface(rect: Rect2, style: String, one_way: bool=false) -> void:
 	var body = wall(rect.get_center(),rect.size,self)
 	body.get_child(0).one_way_collision = one_way
-	surfaces.append({"rect":rect,"style":style,"one_way":one_way})
+	surfaces.append({"rect":rect,"style":style,"one_way":one_way,"body":body})
 
 func build_terrain() -> void:
 	wall(Vector2(-20,400),Vector2(40,1600),self)
@@ -137,6 +146,19 @@ func environment_current(hero) -> Vector2:
 	for hazard in hazards: current+=hazard.current_for(hero)
 	return current
 
+func enemy_navigation() -> SeaNavigation:
+	var closed = 0
+	for i in mechanisms.size():
+		if not mechanisms[i].opened: closed |= 1 << i
+	if navigation==null or navigation_bounds!=bounds or navigation_gates!=closed:
+		var obstacles: Array[Rect2] = []
+		for mechanism in mechanisms:
+			if not mechanism.opened: obstacles.append(mechanism.gate_rect)
+		navigation = SeaNavigation.new(surfaces,bounds,obstacles)
+		navigation_bounds = bounds
+		navigation_gates = closed
+	return navigation
+
 func save_landing(index: int) -> void:
 	Session.checkpoint.spawn = stages[index].spawn.duplicate() if index<8 else [boss_left+40,620]
 	Session.checkpoint.sea_layout_version = int(DB.level.layout_version)
@@ -190,6 +212,8 @@ func _physics_process(delta: float) -> void:
 	for i in stages.size():
 		if player.position.x>=stages[i].span[0] and player.position.x<stages[i].span[1] and current_section!=i:
 			current_section = i
+	background_motion.at_coral_terrace = player.position.x < stages[0].span[1]
+	background_motion.boss_encounter = boss_started and not boss_done
 	var framing = camera_framing()
 	camera.position = camera.position.lerp(framing.position,minf(1,delta*5))
 	camera.zoom = camera.zoom.lerp(framing.zoom,minf(1,delta*3))
@@ -204,7 +228,7 @@ func start_sea_encounter(index: int) -> void:
 	var stage = stages[index]
 	lock_bounds(Vector2(stage.bounds[0],stage.bounds[1]))
 	for entry in stage.enemies:
-		var id = active.id+"_"+entry.kind
+		var id = active.id+"_"+str(entry.get("id",entry.kind))
 		if id in claimed: continue
 		var enemy = spawn_sea_enemy(entry.kind,Vector2(entry.position[0],entry.position[1]))
 		enemy.reward_id = id
@@ -302,8 +326,15 @@ func objective_text() -> String:
 
 func _draw() -> void:
 	var draw_started = Time.get_ticks_usec()
+	var visible_range = 700.0 / camera.zoom.x if camera != null else INF
+	var opacity = 0.22 * lerpf(0.45, 1.0, background_motion.activity)
 	for i in 130:
-		var pos = Vector2(fposmod(i*127+sin(elapsed+i)*12,world_width),fposmod(i*73-elapsed*(12+i%5*6),1000))
-		if camera==null or absf(pos.x-camera.position.x)<700: draw_arc(pos,2+i%4,0,TAU,12,Color(0.7,0.95,1,0.22),1,true)
+		var y = fposmod(i * 73 - elapsed * (12 + i % 5 * 6), 1000.0)
+		var drift = (1000.0 - y) * 0.095 + sin(elapsed * 0.68 + i * 0.71) * 7.0
+		var x = fposmod(i * 127 + drift, world_width)
+		if camera != null and absf(x - camera.position.x) > visible_range:
+			continue
+		var fade = smoothstep(0.0, 55.0, minf(y, 1000.0 - y))
+		draw_arc(Vector2(x, y), 2 + i % 4, 0, TAU, 12, Color(0.7, 0.95, 1, opacity * fade), 1, true)
 	last_draw_usec = Time.get_ticks_usec()-draw_started
 	redraw_count+=1

@@ -18,11 +18,13 @@ func run() -> void:
 	check(Session.begin_run(),"start snapshot")
 	check(not Session.learn_wheel(true),"level gate prevents early wheel")
 	check(not Session.enhance("weapon",true),"insufficient materials is no-op")
-	for i in 10:
-		Session.reward(12,2)
-	for i in 4:
-		Session.reward(18,3)
-	check(Session.profile.level==3 and Session.profile.xp==62 and Session.profile.materials.spirit_sand==32,"normal reward budget (10 puppets + 4 moths)")
+	var budget: Dictionary = DB.level.expected_rewards_before_boss
+	for encounter in DB.level.encounters:
+		for wave in encounter.waves:
+			for entry in wave:
+				var enemy: Dictionary = DB.enemies[entry.type]
+				Session.reward(enemy.xp,enemy.sand)
+	check(Session.profile.level==budget.level and Session.profile.xp==budget.current_level_xp and Session.profile.materials.spirit_sand==budget.sand,"normal reward budget from the first level waves")
 	check("lamp_mark" in Session.profile.learned_skills,"automatic level 2 mark")
 	var pre = Session.profile.duplicate(true)
 	check(not Session.enhance("weapon",false) and Session.profile==pre,"unsafe enhancement unchanged")
@@ -34,11 +36,11 @@ func run() -> void:
 
 	check(Session.learn_wheel(true) and not Session.learn_wheel(true),"wheel learn exactly once")
 	check(Session.enhance("weapon",true) and Session.enhance("weapon",true),"enhance successive costs")
-	check(Session.profile.materials.spirit_sand==10 and Session.stats().attack==20,"slot +2 costs 8+14")
-	check(not Session.enhance("weapon",true) and Session.profile.materials.spirit_sand==10,"insufficient third cost")
+	check(Session.profile.materials.spirit_sand==budget.sand-22 and Session.stats().attack==20,"slot +2 costs 8+14")
+	check(not Session.enhance("weapon",true) and Session.profile.materials.spirit_sand==budget.sand-22,"insufficient third cost")
 	check(Session.equip("bamboo_charm",true) and Session.stats().hp==148,"equipment hp recomputed")
 	check(Session.skill_level("dash")==1 and Session.skill_level("lantern_wheel")==1,"learned skills start at level 1")
-	check(Session.upgrade_skill("dash") and Session.profile.materials.spirit_sand==0 and Session.skill_level("dash")==2,"skill upgrade costs 10 sand")
+	check(Session.upgrade_skill("dash") and Session.profile.materials.spirit_sand==budget.sand-32 and Session.skill_level("dash")==2,"skill upgrade costs 10 sand")
 	check(Session.skill_cooldown("dash")<4.0 and Session.skill_damage_multiplier("dash")>1.0,"skill upgrade changes cooldown and damage")
 	check(not Session.upgrade_skill("dash") and Session.skill_level("dash")==2,"skill upgrade needs sand")
 	var st = Session.stats()
@@ -57,7 +59,7 @@ func run() -> void:
 	var clear = Session.profile.duplicate(true)
 	check(Session.complete_level() and Session.profile==clear,"clear idempotent")
 	Session.begin_run()
-	Session.reward(192,32)
+	Session.reward(budget.xp,budget.sand)
 	Session.collect_bamboo_charm()
 	check(Session.profile.owned_equipment.count("bamboo_charm")==1 and Session.lamp_count()==1,"replay keeps one charm and one lamp")
 	Session.complete_level()

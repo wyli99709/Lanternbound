@@ -1,0 +1,67 @@
+{
+  "id": "level_03",
+  "world_size": [1320, 3260],
+  "floor_y": 3000,
+  "restored_shrine": {"position": [1120, 0]},
+  "platforms": {
+    "P01": [70, 490, 3000, "left"],
+    "P02": [580, 1020, 2895, "right"],
+    "P03": [180, 520, 2730, "left"],
+    "P04": [575, 755, 2625, "dispersing"],
+    "P05": [820, 1000, 2520, "short"],
+    "P06": [460, 780, 2350, "center"],
+    "P07": [805, 1260, 2245, "right"],
+    "P08": [245, 760, 2080, "left"],
+    "P09": [95, 520, 1970, "left"],
+    "P10": [580, 930, 1855, "center"],
+    "P11": [860, 1290, 1750, "right"],
+    "P12": [470, 805, 1580, "center"],
+    "P13": [135, 435, 1480, "left"],
+    "P14": [460, 810, 1315, "center"],
+    "P15": [855, 1275, 1210, "right"],
+    "P16": [620, 800, 1095, "dispersing"],
+    "P17": [95, 565, 990, "left"],
+    "P18": [620, 800, 825, "short"],
+    "P19": [850, 1270, 720, "right"],
+    "P20": [470, 815, 555, "center"],
+    "P21": [667, 847, 455, "dispersing"],
+    "P22": [890, 1260, 350, "right"],
+    "P23": [455, 825, 185, "center"],
+    "P24": [40, 1280, 0, "summit"],
+    "R01": [827, 1007, 2790, "short"],
+    "R02": [230, 430, 470, "short"]
+  },
+  "encounters": [
+    {
+      "id": "cloud_pass", "name": "崖口", "entry": "P01", "rest_x": 180,
+      "highest": "P03", "lower_limit": 3230,
+      "ground": [["beast", "P02", 705], ["banner", "P02", 951], ["beast", "P03", 326], ["banner", "P03", 234]],
+      "birds": [["P02", 645, 165]]
+    },
+    {
+      "id": "cloud_valley", "name": "中段崖谷", "entry": "P06", "rest_x": 520,
+      "highest": "P13", "lower_limit": 2850,
+      "ground": [["beast", "P06", 678], ["beast", "P07", 1103], ["banner", "P08", 413], ["banner", "P10", 778]],
+      "birds": [["P07", 925, 125], ["P10", 630, 125]]
+    },
+    {
+      "id": "cloud_rift", "name": "上段云隙", "entry": "P14", "rest_x": 515,
+      "highest": "P19", "lower_limit": 1810,
+      "ground": [["beast", "P15", 1070], ["beast", "P17", 305], ["banner", "P14", 733], ["banner", "P19", 1097]],
+      "birds": [["P15", 911, 120], ["P18", 714, 110]]
+    },
+    {
+      "id": "cloud_crown", "name": "长台下方", "entry": "P20", "rest_x": 545,
+      "highest": "P23", "lower_limit": 1150,
+      "ground": [["beast", "P20", 706], ["beast", "P22", 1045], ["banner", "P22", 1178], ["banner", "P23", 598]],
+      "birds": [["P20", 629, 85], ["P22", 1020, 117], ["P23", 747, 109]]
+    }
+  ],
+  "boss": {
+    "name": "曜角云鹿",
+    "hp": 3600,
+    "spawn_x": 235,
+    "retry_platform": "P23",
+    "retry_x": 659
+  }
+}

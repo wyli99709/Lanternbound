@@ -56,7 +56,7 @@ func run() -> void:
 	check("竹影深处" in codex.detail_body.text,"zero-lamp description does not claim a lamp was collected")
 	await snapshot("codex_empty")
 	codex.get_node("CodexLamp_2").pressed.emit()
-	check(codex.selected==2 and "后续章节筹备中" in codex.detail_body.text,"locked chapter can be inspected without entering")
+	check(codex.selected==2 and "通关云顶归灯后归藏" in codex.detail_body.text,"locked chapter can be inspected without entering")
 	await key(KEY_ESCAPE)
 	check(not is_instance_valid(game.overlay) and game.mode=="menu","Escape closes codex from map")
 	Session.profile.cleared_levels = ["level_01"]
@@ -156,7 +156,7 @@ func run() -> void:
 	await snapshot("codex_1920")
 	game.close_overlay()
 	game.show_menu()
-	check(DB.level_entry("level_02").enabled and not DB.level_entry("level_03").enabled,"sea available and third level remains in preparation")
+	check(DB.level_entry("level_02").enabled and DB.level_entry("level_03").enabled and not DB.level_enterable("level_03", Session.profile),"the cloud chapter requires the sea clear")
 	var report = FileAccess.open("res://validation/ending_report.json",FileAccess.WRITE)
 	report.store_string(JSON.stringify({"checks":checks,"failures":failures},"  "))
 	report.close()

@@ -1,4 +1,5 @@
 {
+  "background": "assets/menu/shanhai_daylight_background.png",
   "texture": "assets/menu/menu_plaques_v2.png",
   "buttons": [
     {"region": [0,145,512,330], "face_y": 325, "text_x": 355},

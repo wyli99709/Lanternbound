@@ -120,7 +120,7 @@ func new_game() -> bool:
 	return false
 
 func begin_run(id: String = "level_01") -> bool:
-	# 每次重新进关从入口开始；海底关卡仅在本次运行中保留安全落脚点。
+	# 每次重新进关从入口开始；海渊和云顶仅在本次运行中保留安全落脚点。
 	# 经验/灵砂/装备/技能在获得时已经即时提交，死亡或主动退出都不会丢失。
 	checkpoint = {"level_id":id, "checkpoint_id":"run_start", "spawn":[160,620], "cleared_encounter_ids":[], "encounter_reward_claims":[], "boss_defeated":false}
 	changed.emit()
@@ -184,7 +184,7 @@ func shop_item_unlocked(id: String) -> bool:
 		return false
 	return DB.items[id].get("rarity","") != "spirit" or "level_03_rest" in profile.get("shop_flags",[])
 
-## 供未来第三关首个休整点调用；仅通关第二关或攒钱不能开放灵品。
+## 由云顶崖口休整点调用。
 func unlock_spirit_at_rest() -> bool:
 	if checkpoint.get("level_id","") != "level_03" or not has_lamp("level_02"):
 		return false

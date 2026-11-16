@@ -10,8 +10,9 @@
       "chapter_number": 1,
       "map_position": [
         260,
-        425
+        371
       ],
+      "map_art": "art/ui/map/qingzhu_map.png",
       "map_subtitle": "竹影山径 · 第一盏灵灯",
       "data_path": "res://data/level_01.json",
       "scene_path": "res://scenes/levels/level_01.tscn",
@@ -25,8 +26,9 @@
       "chapter_number": 2,
       "map_position": [
         640,
-        340
+        458
       ],
+      "map_art": "art/ui/map/chen_deng_map.png",
       "map_subtitle": "珊瑚断崖 · 海渊灯",
       "data_path": "res://data/level_02.json",
       "scene_path": "res://scenes/levels/level_02.tscn",
@@ -35,16 +37,17 @@
     {
       "id": "level_03",
       "title": "云顶归灯",
-      "enabled": false,
+      "enabled": true,
       "unlock_after": "level_02",
       "chapter_number": 3,
       "map_position": [
         1020,
-        425
+        324
       ],
-      "map_subtitle": "暂定 · 内容筹备中",
-      "data_path": null,
-      "scene_path": null,
+      "map_art": "art/ui/map/yun_ding_map.png",
+      "map_subtitle": "循云登顶 · 云顶灯",
+      "data_path": "res://data/level_03.json",
+      "scene_path": "res://scenes/levels/level_03.tscn",
       "next_level_id": null
     }
   ]

@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
 $steps = @(
     @{Name='routes'; Script='maze_update'; Flags=@('--performance-probe','--maze-routes'); Result='UPDATE RESULT 11 checks; failures=\[\]'},
     @{Name='hazards_hud'; Script='maze_update'; Flags=@('--performance-probe','--maze-test'); Result='UPDATE RESULT 11 checks; failures=\[\]'},
-    @{Name='connectors'; Script='maze_update'; Flags=@('--performance-probe','--maze-test','--maze-connectors'); Result='UPDATE RESULT 16 checks; failures=\[\]'},
+    @{Name='connectors'; Script='maze_update'; Flags=@('--performance-probe','--maze-test','--maze-connectors'); Result='UPDATE RESULT 23 checks; failures=\[\]'},
     @{Name='opening'; Script='opening_update'; Flags=@('--performance-probe','--opening-boot-test'); Result='OPENING RESULT 15 checks; failures=\[\]'}
 )
 foreach ($step in $steps) {

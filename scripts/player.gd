@@ -84,7 +84,10 @@ func _physics_process(delta: float) -> void:
 		elif not is_on_floor() and jump_count<int(DB.combat.player.max_jumps):
 			perform_jump(true)
 	if state == "idle" and hurt_lock <= 0:
-		var target_speed = direction * DB.combat.player.move_speed+current.x
+		var walk_scale := 1.0
+		if is_on_floor() and velocity.y>=0 and arena.has_method("ground_walk_scale"):
+			walk_scale = arena.ground_walk_scale(global_position)
+		var target_speed = direction * DB.combat.player.move_speed * walk_scale + current.x
 		velocity.x = move_toward(velocity.x,target_speed,delta*(DB.combat.player.acceleration if direction!=0 else DB.combat.player.deceleration))
 		if direction != 0:
 			facing = int(sign(direction))
@@ -157,6 +160,7 @@ func _on_footstep(side: int) -> void:
 	if arena==null or not is_on_floor() or run_weight<0.35:
 		return
 	var puff = preload("res://scripts/dust.gd").new()
+	puff.water = arena.has_method("ground_walk_scale") and arena.ground_walk_scale(global_position)<1.0
 	puff.position = global_position+Vector2(-facing*(24 if side==0 else 10),-3)
 	arena.add_child(puff)
 

@@ -118,9 +118,10 @@
           ]
         },
         {
-          "kind": "caster",
+          "id": "crab_terrace",
+          "kind": "crab",
           "position": [
-            950,
+            948,
             400
           ]
         }
@@ -163,6 +164,14 @@
             2040,
             380
           ]
+        },
+        {
+          "id": "crab_gallery",
+          "kind": "crab",
+          "position": [
+            2450,
+            700
+          ]
         }
       ],
       "hint": "先向右登台，再向左折返上层；触碰潮印处按 E，开启右侧潮闸。"
@@ -191,9 +200,10 @@
           ]
         },
         {
+          "id": "shrimp_beam",
           "kind": "shrimp",
           "position": [
-            3690,
+            3670,
             650
           ]
         },
@@ -226,7 +236,15 @@
         {
           "kind": "crab",
           "position": [
-            4510,
+            4395,
+            800
+          ]
+        },
+        {
+          "id": "shrimp_well",
+          "kind": "shrimp",
+          "position": [
+            4595,
             800
           ]
         },
@@ -241,6 +259,14 @@
           "kind": "caster",
           "position": [
             5570,
+            420
+          ]
+        },
+        {
+          "id": "crab_bank",
+          "kind": "crab",
+          "position": [
+            5030,
             420
           ]
         }
@@ -283,6 +309,22 @@
             6610,
             800
           ]
+        },
+        {
+          "id": "caster_upper",
+          "kind": "caster",
+          "position": [
+            8100,
+            440
+          ]
+        },
+        {
+          "id": "shrimp_gallery",
+          "kind": "shrimp",
+          "position": [
+            7850,
+            560
+          ]
         }
       ],
       "hint": "上下回廊与双重潮闸相连，登高、折返后可重新绕回出口。"
@@ -323,6 +365,22 @@
             9590,
             560
           ]
+        },
+        {
+          "id": "crab_bridge",
+          "kind": "crab",
+          "position": [
+            10095,
+            620
+          ]
+        },
+        {
+          "id": "shrimp_exit",
+          "kind": "shrimp",
+          "position": [
+            10325,
+            740
+          ]
         }
       ],
       "hint": "上层断梁与下层礁岛都能通过。选择落脚点，避免在深渊上方盲目跳跃。"
@@ -358,10 +416,11 @@
           ]
         },
         {
-          "kind": "caster",
+          "id": "shrimp_mooring",
+          "kind": "shrimp",
           "position": [
-            12100,
-            500
+            10740,
+            680
           ]
         }
       ],
@@ -402,6 +461,30 @@
           "position": [
             13730,
             260
+          ]
+        },
+        {
+          "id": "caster_return",
+          "kind": "caster",
+          "position": [
+            12755,
+            620
+          ]
+        },
+        {
+          "id": "crab_steps",
+          "kind": "crab",
+          "position": [
+            13048,
+            500
+          ]
+        },
+        {
+          "id": "shrimp_seal",
+          "kind": "shrimp",
+          "position": [
+            13132,
+            200
           ]
         }
       ],
