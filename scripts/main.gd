@@ -463,7 +463,7 @@ func start_run(id: String = "level_01") -> void:
 
 func load_level() -> void:
 	discard_level()
-	GameAudio.play_music(&"level")
+	GameAudio.play_music(StringName(current_level_id))
 	clear_ui()
 	mode = "play"
 	DB.select_level(current_level_id)

@@ -6,12 +6,16 @@
 
 ## 背景音乐
 
+当前音乐来源：`D:\WinDesktop\Final Music\try`，已复制到项目中。
+
 | 原文件 | 项目文件 | 播放位置 |
 | --- | --- | --- |
-| bgm/Chapter 1_02.mp3 | assets/audio/bgm/menu.mp3 | 初始剧情、旅程地图、营地和灯市 |
-| bgm/Chapter 1_01.mp3 | assets/audio/bgm/level.mp3 | 三个关卡，包括关卡内弹窗和结算演出 |
+| 土系.mp3 | assets/audio/bgm/menu.mp3 | 主界面、初始剧情、旅程地图、营地和灯市 |
+| 木系.mp3 | assets/audio/bgm/level.mp3 | 地图一：青竹山径 |
+| 水系.mp3 | assets/audio/bgm/level_02.mp3 | 地图二：沉灯海渊 |
+| 须弥山.mp3 | assets/audio/bgm/level_03.mp3 | 地图三：云顶归灯 |
 
-音乐循环播放。同一曲目在菜单页面间切换时不重头播放；进入关卡或返回地图时切换对应曲目。
+四首音乐均循环播放。同一曲目在菜单页面间切换、同一关重试时不重头播放；按 `current_level_id` 为每张地图选曲，返回主界面时恢复土系音乐。关卡内弹窗和结算演出继续使用所在地图的音乐。
 
 ## 清单对应关系
 
