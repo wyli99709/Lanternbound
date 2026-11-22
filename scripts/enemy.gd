@@ -20,6 +20,7 @@ var death_time := 0.0
 var death_previous_hp := 0.0
 var death_display_hp := 0.0
 var death_bar_alpha := 1.0
+var display_hp: float = 0.0
 var guard_deck := Rect2()
 
 func _ready() -> void:
@@ -27,6 +28,7 @@ func _ready() -> void:
 	group = config.art_group
 	max_hp = int(config.hp) if hp <= 1 else hp
 	hp = max_hp
+	display_hp = hp
 	if group == "moth":
 		build_actor(Vector2(48,48),Vector2.ZERO,4,16)
 		home_y = position.y
@@ -46,6 +48,7 @@ func _physics_process(delta: float) -> void:
 	animate(delta)
 	mark_time = maxf(0, mark_time-delta)
 	stagger = maxf(0,stagger-delta)
+	display_hp = move_toward(display_hp,float(hp),delta*maxf(40.0,float(max_hp)*3.0))
 	phase_time -= delta
 	if group == "moth":
 		moth_ai(delta)
@@ -156,6 +159,8 @@ func animate_melee(delta: float) -> void:
 	visual.position = offset
 	visual.rotation = rot
 	visual.scale = Vector2(art_scale*facing*sx,art_scale*sy)
+	if flash>0 and group != "boss":
+		visual.scale *= Vector2(1.035,0.97)
 
 func begin_windup(a: Dictionary) -> void:
 	phase = "windup"
@@ -242,6 +247,7 @@ func _draw() -> void:
 	var y = -250 if group=="boss" else (-130 if group=="melee" else -55)
 	var width = 120 if group=="boss" else 52
 	draw_style_box(bar_style(Color(0.05,0.16,0.13,0.8)),Rect2(-width/2,y,width,5))
+	draw_rect(Rect2(-width/2,y,width*float(display_hp)/max_hp,5),Color("e5b970"))
 	draw_rect(Rect2(-width/2,y,width*float(hp)/max_hp,5),Color("d96a55"))
 	if group=="melee" and phase=="active":
 		var start := -1.15 if facing>0 else PI-1.15

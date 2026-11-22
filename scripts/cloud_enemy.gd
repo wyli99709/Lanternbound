@@ -214,4 +214,5 @@ func _draw() -> void:
 	if hp < max_hp:
 		var height := -128.0 if kind == "banner" else -110.0
 		draw_rect(Rect2(-26, height, 52, 5), Color("34273f"))
+		draw_rect(Rect2(-25, height + 1.0, 50.0 * display_hp / max_hp, 3), Color("f4d599"))
 		draw_rect(Rect2(-25, height + 1.0, 50.0 * hp / max_hp, 3), Color("eda669"))
