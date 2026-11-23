@@ -17,9 +17,11 @@ var sprite: Sprite2D
 var hurtbox: Area2D
 var clock := 0.0
 var flash := 0.0
+var display_hp: float = 0.0
 
 func build(body_size: Vector2, hurt_size: Vector2, world_collision: bool) -> void:
 	max_hp = hp
+	display_hp = hp
 	collision_layer = 4
 	collision_mask = 1 if world_collision else 0
 	platform_floor_layers = 1 if world_collision else 0
@@ -48,11 +50,13 @@ func advance_feedback(delta: float) -> void:
 	clock += delta
 	mark_time = maxf(0, mark_time - delta)
 	flash = maxf(0, flash - delta)
+	display_hp = move_toward(display_hp,float(hp),delta*maxf(40.0,float(max_hp)*3.0))
 
 func present(pose: String, authored_facing: int) -> void:
 	Art.pose(sprite, kind, pose)
 	sprite.scale = Vector2(art_scale * facing * authored_facing, art_scale)
 	sprite.modulate = Color(1.9, 1.55, 1.2) if flash > 0.0 else Color.WHITE
+	if flash > 0.0 and not dead: sprite.scale *= Vector2(1.035,0.97)
 	queue_redraw()
 
 func take_damage(amount: int, direction: int = 1, knock: float = 0.0, burst: bool = false) -> bool:

@@ -41,7 +41,9 @@ const SOUNDS := {
 }
 const MUSIC := {
 	&"menu": preload("res://assets/audio/bgm/menu.mp3"),
-	&"level": preload("res://assets/audio/bgm/level.mp3"),
+	&"level_01": preload("res://assets/audio/bgm/level.mp3"),
+	&"level_02": preload("res://assets/audio/bgm/level_02.mp3"),
+	&"level_03": preload("res://assets/audio/bgm/level_03.mp3"),
 }
 var music_player: AudioStreamPlayer
 var current_music: StringName = &""

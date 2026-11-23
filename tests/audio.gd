@@ -18,17 +18,35 @@ func check(passed: bool, label: String) -> void:
 func frames(count: int) -> void:
 	for i in count: await get_tree().physics_frame
 
+func check_music_loops() -> void:
+	var paths := {
+		&"menu": "res://assets/audio/bgm/menu.mp3",
+		&"level_01": "res://assets/audio/bgm/level.mp3",
+		&"level_02": "res://assets/audio/bgm/level_02.mp3",
+		&"level_03": "res://assets/audio/bgm/level_03.mp3",
+	}
+	for id in paths:
+		GameAudio.play_music(id)
+		var stream: AudioStreamMP3 = GameAudio.music_player.stream
+		check(GameAudio.MUSIC[id].resource_path == paths[id] and stream.loop, "correct looping music resource for " + id)
+		GameAudio.play_music(id)
+		check(GameAudio.music_player.stream == stream, "same music continues without restarting " + id)
+		GameAudio.music_player.seek(stream.get_length() - 0.10)
+		await get_tree().create_timer(0.6).timeout
+		check(GameAudio.music_player.playing and GameAudio.music_player.get_playback_position() < 2.0, "music wraps to the beginning after the end " + id)
+
 func run() -> void:
 	check(GameAudio.SOUNDS.size() == 35 and
 		GameAudio.SOUNDS.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0),
 		"all 35 active sound mappings load with nonzero duration")
 	check(GameAudio.SOUNDS[&"tidal_spin"].resource_path == "res://assets/audio/sfx2/08.wav", "new sound 08 replaces O skill release")
 	check(GameAudio.SOUNDS[&"dragon_wave_cast"].resource_path == "res://assets/audio/sfx2/13.wav", "sound 13 is enabled for wave release as requested")
-	check(GameAudio.MUSIC.size() == 2 and GameAudio.MUSIC.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0), "both delivered music tracks load")
+	check(GameAudio.MUSIC.size() == 4 and GameAudio.MUSIC.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0), "all four delivered music tracks load")
+	await check_music_loops()
 	check(AudioServer.get_bus_index("Music") >= 0 and AudioServer.get_bus_index("SFX") >= 0 and AudioServer.get_bus_index("UI") >= 0, "music, effects, and UI use separate audio buses")
 	Session.new_game()
 	game.show_opening(true)
-	check(GameAudio.current_music == &"menu" and GameAudio.music_player.stream.loop, "opening uses looping track 02")
+	check(GameAudio.current_music == &"menu" and GameAudio.music_player.stream.loop, "opening uses looping earth music")
 	game.show_menu()
 	var menu_stream: AudioStream = GameAudio.music_player.stream
 	game.show_camp()
@@ -38,7 +56,7 @@ func run() -> void:
 	ui_button.pressed.emit()
 	check(events.count(&"ui_click") == 1, "UI button activation produces exactly one click")
 	check(game.select_map("level_01"), "first level starts")
-	check(GameAudio.current_music == &"level" and GameAudio.music_player.stream.loop, "entering the level switches to looping track 01")
+	check(GameAudio.current_music == &"level_01" and GameAudio.music_player.stream.loop, "first map switches to looping wood music")
 	var level = game.level
 	level.set_physics_process(false)
 	var player = level.player
@@ -121,11 +139,11 @@ func run() -> void:
 	game.show_shop()
 	check(GameAudio.current_music == &"menu", "leaving a level for the shop restores menu music")
 	game.start_run("level_02")
-	check(GameAudio.current_music == &"level", "second level also uses track 01")
+	check(GameAudio.current_music == &"level_02" and GameAudio.music_player.stream.loop, "second map switches to looping water music")
 	await check_sea_audio()
 	await check_cloud_audio()
 	game.show_menu()
-	check(GameAudio.current_music == &"menu" and GameAudio.sfx_players.all(func(p: AudioStreamPlayer) -> bool: return not p.playing), "return to menu restores track 02 and stops leftover combat sounds")
+	check(GameAudio.current_music == &"menu" and GameAudio.sfx_players.all(func(p: AudioStreamPlayer) -> bool: return not p.playing), "return to menu restores earth music and stops leftover combat sounds")
 	print("AUDIO CHECKS ",checks," failed=",failures)
 	game.discard_level()
 	GameAudio.quit_game(0 if failures == 0 else 1)
@@ -269,7 +287,7 @@ func check_cloud_audio() -> void:
 	check(entered, "third chapter opens after the sea clear with audio installed")
 	if not entered:
 		return
-	check(GameAudio.current_music == &"level" and GameAudio.music_player.stream.loop, "third chapter shares the looping level music")
+	check(GameAudio.current_music == &"level_03" and GameAudio.music_player.stream.loop, "third map switches to looping Sumeru music")
 	var level = game.level
 	var hero = level.player
 	await frames(8)
