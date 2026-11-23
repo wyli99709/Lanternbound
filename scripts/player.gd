@@ -1,6 +1,11 @@
 extends "res://scripts/actor.gd"
 
 const Hit = preload("res://scripts/hit.gd")
+const CombatMotion = preload("res://scripts/player_combat_motion.gd")
+const SunfallAction = preload("res://scripts/sunfall_action.gd")
+const AwakeningAction = preload("res://scripts/awakening_action.gd")
+const WHEEL_CATCH_DURATION := 0.17
+const STAGGER_PROTECTED_ACTIONS := ["dash", "lantern_wheel", "tidal_spin", "sunfall", "golden_avatar"]
 var state = "idle"
 var action: Dictionary = {}
 var action_time = 0.0
@@ -12,7 +17,9 @@ var invulnerable = 0.0
 var hurt_lock = 0.0
 var coyote = 0.0
 var jump_buffer = 0.0
-var cooldowns = {"dash":0.0, "lantern_wheel":0.0, "tidal_spin":0.0}
+var cooldowns: Dictionary = {}
+var sunfall := SunfallAction.new()
+var awakening := AwakeningAction.new()
 var hit
 var wheel_spawned = false
 var attacks_started: Array = []
@@ -23,14 +30,21 @@ var landing = 0.0
 var jump_spring = 0.0
 var held_weapon: Node2D
 var combat_vfx: Node2D
+var combat_angle := 0.0
+var wheel_catch_remaining := 0.0
 const VFX = preload("res://scripts/vfx_art.gd")
 
 func _ready() -> void:
+	for skill in DB.combat.skills:
+		cooldowns[skill] = 0.0
+	cooldowns.golden_avatar = 0.0
 	group = "hero"
 	build_actor(Vector2(38,128),Vector2(0,-64),2,8)
+	visual.z_index = 2
 	held_weapon = preload("res://scripts/held_weapon.gd").new()
 	sprite.add_child(held_weapon)
 	held_weapon.setup(sprite)
+	CombatMotion.load_frames()
 	run_rig = preload("res://scripts/run_rig.gd").new()
 	run_rig.visible = false
 	run_rig.footstep.connect(_on_footstep)
@@ -48,6 +62,7 @@ func _physics_process(delta: float) -> void:
 	jump_spring = maxf(0,jump_spring-delta)
 	invulnerable = maxf(0, invulnerable - delta)
 	hurt_lock = maxf(0, hurt_lock - delta)
+	wheel_catch_remaining = maxf(0.0, wheel_catch_remaining - delta)
 	var skill_became_ready := false
 	for key in cooldowns:
 		var previous_cooldown: float = cooldowns[key]
@@ -58,7 +73,10 @@ func _physics_process(delta: float) -> void:
 		GameAudio.play_sfx(&"cooldown_ready")
 	buffer_time = maxf(0, buffer_time - delta)
 	coyote = DB.combat.player.coyote_seconds if is_on_floor() else maxf(0,coyote-delta)
-	jump_buffer = DB.combat.player.jump_buffer_seconds if Input.is_action_just_pressed("jump") else maxf(0,jump_buffer-delta)
+	var dropped := false
+	if Input.is_action_just_pressed("jump") and arena.has_method("wants_drop_through") and arena.wants_drop_through():
+		dropped = arena.drop_through_platform()
+	jump_buffer = DB.combat.player.jump_buffer_seconds if Input.is_action_just_pressed("jump") and not dropped else maxf(0,jump_buffer-delta)
 	if is_on_floor():
 		air_used = false
 		jump_count = 0
@@ -76,20 +94,24 @@ func _physics_process(delta: float) -> void:
 			elif not air_used:
 				air_used = true
 				start_action("air", DB.combat.air_attack)
-	for skill in ["dash", "lantern_wheel", "tidal_spin"]:
+	for skill in DB.combat.skills:
 		if Input.is_action_just_pressed(skill):
 			try_skill(skill)
+	if Input.is_action_just_pressed("golden_avatar"):
+		try_awakening()
+	var direction := Input.get_axis("move_left", "move_right")
+	if state == "golden_avatar" and direction != 0.0:
+		facing = int(sign(direction))
 	if state != "idle":
 		action_time += delta
 		update_action()
-	var direction = Input.get_axis("move_left", "move_right")
 	var current = arena.environment_current(self) if arena.has_method("environment_current") else Vector2.ZERO
-	if jump_buffer>0 and hurt_lock<=0 and (state=="idle" or state=="air"):
+	if jump_buffer>0 and hurt_lock<=0 and state in ["idle","air","golden_avatar"]:
 		if coyote>0 and jump_count==0:
 			perform_jump(false)
 		elif not is_on_floor() and jump_count<int(DB.combat.player.max_jumps):
 			perform_jump(true)
-	if state == "idle" and hurt_lock <= 0:
+	if can_walk() and hurt_lock <= 0:
 		var walk_scale := 1.0
 		if is_on_floor() and velocity.y>=0 and arena.has_method("ground_walk_scale"):
 			walk_scale = arena.ground_walk_scale(global_position)
@@ -101,6 +123,10 @@ func _physics_process(delta: float) -> void:
 			pose("jump")
 		elif direction != 0:
 			pose("run_1")
+		elif state == "golden_avatar":
+			awakening.pose_hero(self)
+		elif wheel_catch_remaining > 0.0:
+			CombatMotion.apply(self,"wheel_catch",1.0 - wheel_catch_remaining / WHEEL_CATCH_DURATION)
 		else:
 			pose("idle")
 	elif hurt_lock > 0:
@@ -111,23 +137,42 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = current.x
 	velocity.y = minf(velocity.y + DB.combat.player.gravity * delta,DB.combat.player.max_fall_speed)
+	if state == "sunfall":
+		sunfall.before_move(self)
 	var was_grounded = is_on_floor()
 	var previous_x = position.x
 	move_and_slide()
+	var sunfall_landed := state == "sunfall" and sunfall.after_move(self)
 	if not was_grounded and is_on_floor():
 		jump_count = 0
 		landing = 0.14
-		GameAudio.play_sfx(&"land")
-	update_locomotion(delta,absf(position.x-previous_x))
+		if not sunfall_landed:
+			GameAudio.play_sfx(&"land")
+	# A moving cloud carries the feet without turning an idle stance into a run.
+	var ground_travel := get_platform_velocity().x * delta if is_on_floor() else 0.0
+	update_locomotion(delta,absf(position.x - previous_x - ground_travel))
 	if invulnerable > 0:
 		var blink = 0.55 + 0.45 * absf(sin(clock * 24))
 		sprite.modulate.a *= blink
 		run_rig.modulate.a *= blink
 
+func pose(frame: String) -> void:
+	if is_instance_valid(held_weapon) and not held_weapon.combat_frame.is_empty():
+		held_weapon.combat_frame = {}
+		var anchor: Array = DB.art.actors.hero.anchor_px
+		sprite.position = -Vector2(anchor[0], anchor[1])
+		sprite.scale = Vector2.ONE
+	super.pose(frame)
+	if arena != null and arena.has_method("jump_pose_offset"):
+		var anchor: Array = DB.art.actors.hero.anchor_px
+		sprite.position = -Vector2(anchor[0], anchor[1])
+		if frame == "jump":
+			sprite.position += arena.jump_pose_offset()
+
 func perform_jump(second: bool) -> void:
 	GameAudio.play_sfx(&"jump")
 	if state=="air":
-		clear_action()
+		clear_action(true)
 	velocity.y = DB.combat.player.double_jump_velocity if second else DB.combat.player.jump_velocity
 	jump_count = 2 if second else 1
 	jump_buffer = 0
@@ -140,8 +185,8 @@ func perform_jump(second: bool) -> void:
 		arena.add_child(ring)
 
 func update_locomotion(delta: float, distance: float) -> void:
-	var running = is_on_floor() and distance>0.05 and state=="idle" and hurt_lock<=0
-	var can_blend = state=="idle" and hurt_lock<=0 and is_on_floor()
+	var can_blend := can_walk() and hurt_lock <= 0 and is_on_floor()
+	var running := can_blend and distance > 0.05
 	var was_stopped = run_weight<=0.001
 	run_weight = 1.0 if running and can_blend else 0.0
 	if running and was_stopped:
@@ -160,7 +205,7 @@ func update_locomotion(delta: float, distance: float) -> void:
 	var idle_scale = Vector2(base_scale.x*(1.0+breath*0.004),base_scale.y*(1.0+breath*0.008))
 	visual.scale = idle_scale.lerp(base_scale,run_weight)
 	visual.position = Vector2(sway*1.5*(1.0-run_weight),breath*2.0*(1.0-run_weight))
-	if state=="idle":
+	if can_walk() and not current_pose.begins_with("wheel_"):
 		var target_rotation = 0.015*facing*run_weight+sway*0.008*(1.0-run_weight)
 		visual.rotation = lerp_angle(visual.rotation,target_rotation,minf(1,delta*10))
 
@@ -172,6 +217,9 @@ func _on_footstep(side: int) -> void:
 	puff.water = arena.has_method("ground_walk_scale") and arena.ground_walk_scale(global_position)<1.0
 	puff.position = global_position+Vector2(-facing*(24 if side==0 else 10),-3)
 	arena.add_child(puff)
+
+func can_walk() -> bool:
+	return state == "idle" or state == "golden_avatar"
 
 func start_combo(index: int) -> void:
 	combo = index
@@ -185,6 +233,7 @@ func start_action(kind: String, config: Dictionary) -> void:
 	queued = false
 	buffer_time = 0
 	wheel_spawned = false
+	wheel_catch_remaining = 0.0
 	if kind == "attack":
 		GameAudio.play_sfx(StringName("swing_%d" % (combo + 1)))
 	elif kind in ["dash", "lantern_wheel", "tidal_spin"]:
@@ -195,37 +244,56 @@ func start_action(kind: String, config: Dictionary) -> void:
 		hit = null
 
 func try_skill(skill: String) -> bool:
+	var skill_config: Dictionary = DB.combat.skills[skill]
 	if not skill in Session.profile.learned_skills:
-		arena.message("打开技能面板免费学习：回灯轮需三级，回潮旋舞需四级。")
+		if Session.profile.level >= skill_config.learn_level:
+			arena.message("按 V 打开技能面板，免费学习%s。" % skill_config.name)
+		else:
+			arena.message("%s在角色 %d 级时开放。" % [skill_config.name, skill_config.learn_level])
 		return false
-	if state != "idle" or hurt_lock > 0 or (not is_on_floor() and skill!="tidal_spin") or cooldowns[skill] > 0:
+	if state != "idle" or hurt_lock > 0 or (not is_on_floor() and skill!="tidal_spin") or cooldowns.get(skill, 0.0) > 0:
 		return false
 	cooldowns[skill] = Session.skill_cooldown(skill)
-	var skill_config = DB.combat.skills[skill].duplicate(true)
+	skill_config = skill_config.duplicate(true)
 	if skill_config.has("damage_multiplier"):
 		skill_config.damage_multiplier = float(skill_config.damage_multiplier)*Session.skill_damage_multiplier(skill)
 	start_action(skill,skill_config)
+	if skill == "sunfall":
+		sunfall.begin(self)
+	return true
+
+func try_awakening() -> bool:
+	var config: Dictionary = DB.combat.awakening
+	if not Session.awakening_unlocked():
+		arena.message("归灯金身需 %d 点觉醒，按 V 查看心法。" % int(config.unlock_points))
+		return false
+	if state != "idle" or not is_on_floor() or hurt_lock > 0.0 or cooldowns.golden_avatar > 0.0:
+		return false
+	cooldowns.golden_avatar = float(config.cooldown)
+	start_action("golden_avatar", config)
+	awakening.begin(self)
 	return true
 
 func update_action() -> void:
+	if state == "sunfall":
+		sunfall.update(self)
+		return
+	if state == "golden_avatar":
+		awakening.update(self)
+		return
 	if state == "lantern_wheel":
-		pose("cast")
-		if not wheel_spawned and action_time >= 0.12:
+		CombatMotion.apply(self,state,clampf(action_time / action.cast_lock, 0.0, 1.0))
+		if not wheel_spawned and action_time >= CombatMotion.WHEEL_RELEASE:
 			wheel_spawned = true
 			arena.spawn_wheel(self)
-			VFX.emit(arena,position+Vector2(50*facing,-85),"cast",facing)
+			var release_point: Vector2 = held_weapon.casting_palm() + Vector2(17.0 * facing,-1.0)
+			VFX.emit(arena,arena.to_local(release_point),"cast",facing)
 		if action_time >= action.cast_lock:
 			clear_action()
 		return
 	var active = action.active
-	pose("attack_windup" if action_time < active[0] else ("attack_3" if state == "attack" and combo == 2 else "attack_1"))
-	if state=="tidal_spin":
-		pose("attack_3")
-		held_weapon.spin(clampf(action_time/action.duration,0,1))
-	elif action_time>=active[0]:
-		var swing = clampf((action_time-active[0])/(active[1]-active[0]),0,1)
-		held_weapon.arc_swing(lerpf(-0.6,0.6,swing)*(-1 if state=="attack" and combo==1 else 1))
-	visual.rotation = sin(action_time / action.duration * PI) * (-0.09 if combo==1 else 0.07) * facing
+	var clip: String = "staff_%d" % (combo + 1) if state == "attack" else state
+	CombatMotion.apply(self,clip,clampf(action_time / action.duration, 0.0, 1.0))
 	if state == "attack" and combo < 2 and buffer_time > 0 and action_time >= action.queue_window[0]:
 		queued = true
 	if action_time >= active[0] and action_time <= active[1]:
@@ -238,7 +306,9 @@ func update_action() -> void:
 		else:
 			clear_action()
 
-func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack) -> void:
+func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
+		knock_override := -1.0, direction_override := 0) -> bool:
+	var has_own_impact: bool = state in ["sunfall", "golden_avatar"]
 	var amount = maxi(1,roundi(Session.stats().attack * multiplier))
 	var burst = skill and target.mark_time > 0 and not attack.detonated.has(target.get_instance_id())
 	if burst:
@@ -247,15 +317,19 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack) -> voi
 		amount += roundi(Session.stats().attack * DB.combat.lamp_mark.detonation_damage_multiplier)
 		target.bursts += 1
 	var knock = float(action.get("normal_enemy_knockback",0)) if not skill else 70.0
+	if knock_override >= 0.0:
+		knock = knock_override
+	var direction: int = facing if direction_override == 0 else direction_override
 	var before_hp: int = target.hp
-	target.take_damage(amount,facing,knock,burst)
+	target.take_damage(amount,direction,knock,burst)
 	var landed = target.hp<before_hp
 	if landed:
 		if state == "attack" and not skill:
 			GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
-		var point = Vector2(clampf(global_position.x,target.global_position.x-32,target.global_position.x+32),target.global_position.y+(-20 if target.group=="moth" else -75))
-		if burst: point.x = target.global_position.x
-		VFX.emit(arena,point,"burst" if burst else "impact",facing,1.25 if mark else 0.8)
+		if burst or not has_own_impact:
+			var point = Vector2(clampf(global_position.x,target.global_position.x-32,target.global_position.x+32),target.global_position.y+(-20 if target.group=="moth" else -75))
+			if burst: point.x = target.global_position.x
+			VFX.emit(arena,point,"burst" if burst else "impact",direction,1.25 if mark else 0.8)
 	if landed and mark and not target.dead and "lamp_mark" in Session.profile.learned_skills:
 		target.mark_time = DB.combat.lamp_mark.duration
 		var sigil = target.get_node_or_null("LampMarkVFX")
@@ -266,32 +340,47 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack) -> voi
 		sigil.age = 0
 	if burst or mark:
 		arena.shake = 3.0
+	return landed
 
-func clear_action() -> void:
+func receive_wheel() -> void:
+	if state == "idle" and is_on_floor() and hurt_lock <= 0.0 and absf(velocity.x) < 30.0:
+		wheel_catch_remaining = WHEEL_CATCH_DURATION
+
+func clear_action(interrupted := false) -> void:
+	if state == "sunfall":
+		visual.show()
+	elif state == "golden_avatar":
+		awakening.finish()
 	state = "idle"
 	action = {}
 	hit = null
 	queued = false
 	buffer_time = 0
+	wheel_catch_remaining = 0.0
 	visual.rotation = 0
-	if is_instance_valid(held_weapon): held_weapon.refresh_pose()
-	if is_instance_valid(combat_vfx): combat_vfx.update_view(0)
+	pose("idle" if is_on_floor() else "jump")
+	if interrupted and is_instance_valid(combat_vfx):
+		combat_vfx.reset()
 	queue_redraw()
 
 func fall_into_abyss() -> void:
 	if dead: return
 	hp = 0
 	dead = true
-	clear_action()
+	clear_action(true)
 	velocity = Vector2.ZERO
 	arena.player_died.call_deferred()
 
 func take_damage(amount: int, direction: int = 1, _knock: float = 0, _burst: bool = false) -> bool:
-	if dead or invulnerable > 0:
+	if dead or invulnerable > 0 or (state == "sunfall" and sunfall.launched and sunfall.landed_at < 0.0):
 		return false
 	if "--test-drive" in OS.get_cmdline_user_args():
 		print("HIT player amount=",amount," y=",position.y," state=",state)
-	clear_action()
+	# Once a skill starts, damage must not consume its cooldown while cancelling
+	# the cast. It still costs HP; lethal damage always clears the action below.
+	var keeps_action: bool = state in STAGGER_PROTECTED_ACTIONS and hp > amount
+	if not keeps_action:
+		clear_action(true)
 	run_weight = 0
 	run_rig.visible = false
 	sprite.modulate.a = 1
@@ -300,8 +389,9 @@ func take_damage(amount: int, direction: int = 1, _knock: float = 0, _burst: boo
 	hp = maxi(0,hp-amount)
 	flash = 0.1
 	invulnerable = DB.combat.player.hurt_invulnerability
-	hurt_lock = DB.combat.player.hurt_lock_seconds
-	velocity.x = direction*160
+	if not keeps_action:
+		hurt_lock = DB.combat.player.hurt_lock_seconds
+		velocity.x = direction*160
 	arena.popup(global_position+Vector2(0,-165),"−"+str(amount),Color("d96a55"))
 	if hp <= 0:
 		dead = true

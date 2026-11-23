@@ -8,11 +8,15 @@ var age := 0.0
 var glow_strength := 1.0
 var sprite: Sprite2D
 const COLORS = [Color("e8c46a"),Color("93d9dc"),Color("f6c96b")]
-const PATHS = ["lamp_01_bamboo","lamp_02_mist","lamp_03_cloud"]
+const PATHS = [
+	"art/ending_v2/lamp_01_bamboo.png",
+	"assets/sea/lamp_02_sea.png",
+	"art/ending_v2/lamp_03_cloud.png",
+]
 
 func _ready() -> void:
 	sprite = Sprite2D.new()
-	sprite.texture = DB.texture("assets/sea/lamp_02_sea.png" if index==1 else "art/ending_v2/"+PATHS[index]+".png")
+	sprite.texture = DB.texture(PATHS[index])
 	sprite.scale = Vector2.ONE*side/float(sprite.texture.get_width())
 	var mat = ShaderMaterial.new()
 	mat.shader = preload("res://scripts/lantern_art.gdshader")

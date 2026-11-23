@@ -198,20 +198,8 @@ func show_pose() -> void:
 func _draw() -> void:
 	if dead:
 		return
-	if state == "windup":
-		var center := Vector2(facing * 33.0, -68)
-		var pulse := 1.0 - clampf(timer / float(config.windup), 0.0, 1.0)
-		match kind:
-			"beast":
-				draw_line(Vector2(0, -4), Vector2(facing * 110.0, -4), Color(0.95, 0.67, 0.27, 0.85), 4.0, true)
-			"banner":
-				center = muzzle() - position
-				draw_dashed_line(center, center + aim * 118.0, Color("f9d489"), 2.0, 9.0)
-				draw_texture_rect(Art.cut("orb"), Rect2(center - Vector2(25, 13), Vector2(50, 26) * (0.7 + pulse * 0.3)), false)
-			"crow":
-				draw_dashed_line(center, (locked - position).limit_length(140.0), Color("ffd283"), 2.0, 9.0)
-		draw_arc(center, 15.0 + pulse * 8.0, -PI * 0.7, PI * 0.7, 19, Color("fff1a9"), 2.5, true)
 	if hp < max_hp:
 		var height := -128.0 if kind == "banner" else -110.0
 		draw_rect(Rect2(-26, height, 52, 5), Color("34273f"))
+		draw_rect(Rect2(-25, height + 1.0, 50.0 * display_hp / max_hp, 3), Color("f4d599"))
 		draw_rect(Rect2(-25, height + 1.0, 50.0 * hp / max_hp, 3), Color("eda669"))

@@ -1,16 +1,16 @@
 extends SceneTree
 
 const ROUTE := [
-	["P02", 467, 623, 1], ["P03", 605, 445, 2], ["P04", 495, 651, 1],
-	["P05", 731, 887, 1], ["P06", 838, 682, 2], ["P07", 752, 908, 1],
-	["P08", 830, 670, 2], ["P09", 464, 312, 1], ["P10", 495, 642, 1],
-	["P11", 791, 947, 1], ["P12", 886, 730, 2], ["P13", 497, 341, 1],
-	["P14", 405, 565, 2], ["P15", 782, 938, 1], ["P16", 886, 739, 1],
-	["P17", 644, 488, 1], ["P18", 538, 698, 2], ["P19", 775, 931, 1],
-	["P20", 882, 722, 2], ["P21", 676, 832, 1], ["P22", 821, 977, 1],
+	["P02", 467, 623, 2], ["P03", 605, 445, 2], ["P04", 495, 651, 2],
+	["P05", 731, 887, 2], ["P06", 838, 682, 2], ["P07", 752, 908, 2],
+	["P08", 830, 670, 2], ["P09", 464, 312, 2], ["P10", 495, 642, 2],
+	["P11", 791, 947, 2], ["P12", 886, 730, 2], ["P13", 497, 341, 2],
+	["P14", 405, 565, 2], ["P15", 782, 938, 2], ["P16", 886, 739, 2],
+	["P17", 644, 488, 2], ["P18", 538, 698, 2], ["P19", 775, 931, 2],
+	["P20", 882, 722, 2], ["P21", 676, 832, 2], ["P22", 821, 977, 2],
 	["P23", 922, 762, 2], ["P24", 659, 659, 2],
 ]
-const INPUTS := ["move_left", "move_right", "jump", "attack", "dash", "lantern_wheel", "tidal_spin"]
+const INPUTS := ["move_left", "move_right", "jump", "attack", "dash", "lantern_wheel", "tidal_spin", "cloud_descend"]
 
 var game
 var session
@@ -58,7 +58,11 @@ func jump_to(id: String, x: float, jumps: int) -> bool:
 			break
 		if sent > 0 and level.floor_platform(hero) == level.platforms[id]:
 			return true
-		var dx: float = x - hero.position.x
+		var destination = level.platforms[id]
+		var landing_x := x
+		if destination.style == "moving":
+			landing_x = clampf(hero.position.x, destination.left() + 55.0, destination.right() - 55.0)
+		var dx: float = landing_x - hero.position.x
 		if absf(dx) > 7.0:
 			Input.action_press("move_right" if dx > 0.0 else "move_left")
 		if sent == 0 and hero.is_on_floor() or sent == 1 and jumps == 2 and hero.jump_count == 1 and hero.velocity.y >= -15.0:
@@ -68,6 +72,34 @@ func jump_to(id: String, x: float, jumps: int) -> bool:
 	release()
 	print("CLOUD jump ", id, " at ", hero.position)
 	return false
+
+func follow_step(route: Array, jumps_override := 0) -> bool:
+	var id: String = route[0]
+	var jumps: int = route[3] if jumps_override == 0 else jumps_override
+	if id == "P09":
+		# Board the moving deck while it crosses the fixed P08 staging position.
+		await move_to(600.0)
+		for i in 900:
+			release()
+			if hero.dead or level.floor_platform(hero) != level.platforms.P08:
+				return false
+			var moving = level.platforms.P09
+			if moving.left() < hero.position.x - 80.0 and moving.right() > hero.position.x + 80.0:
+				return await jump_to(id, hero.position.x, 2)
+			await physics_frame
+		return false
+	if level.floor_platform(hero) == level.platforms.P09:
+		# Ride to the next deck before jumping. No platform phase is overridden.
+		for i in 900:
+			release()
+			if hero.dead or level.floor_platform(hero) != level.platforms.P09:
+				return false
+			if hero.position.x >= 630.0 and hero.position.x <= 820.0:
+				return await jump_to(id, clampf(hero.position.x, 640.0, 810.0), 2)
+			await physics_frame
+		return false
+	await move_to(route[1])
+	return await jump_to(id, route[2], jumps)
 
 func capture(id: String) -> void:
 	if not visual:
@@ -82,23 +114,32 @@ func remove_encounter_fixture() -> void:
 	for enemy in level.living.duplicate():
 		enemy.take_damage(enemy.hp)
 
+func key_event(key: int, pressed: bool) -> void:
+	var event := InputEventKey.new()
+	event.physical_keycode = key
+	event.keycode = key
+	event.pressed = pressed
+	Input.parse_input_event(event)
+
+func tap_drop() -> void:
+	release()
+	key_event(KEY_S, true)
+	await frames(2)
+	key_event(KEY_K, true)
+	await frames(2)
+	key_event(KEY_K, false)
+	key_event(KEY_S, false)
+
 func descend_summit() -> bool:
-	Input.action_press("move_right")
-	for i in 230:
+	var cleared_before: Array = level.cleared.duplicate()
+	await tap_drop()
+	for i in 120:
 		await physics_frame
-		if hero.position.y > 15.0:
-			break
-	release()
-	for i in 95:
-		if hero.position.x > 1198.0:
-			Input.action_press("move_left")
-		else:
-			Input.action_release("move_left")
-		await physics_frame
-		if level.floor_platform(hero) == level.platforms.P22:
-			release()
+		if level.floor_platform(hero) == level.platforms.P23:
+			check(level.cleared == cleared_before and not level.boss_started,
+				"S+K returns to uncleared combat without advancing or resetting progress")
+			check(not level.summit_ground.visible, "the summit base reveals the lower route after dropping through")
 			return true
-	release()
 	return false
 
 func climb() -> bool:
@@ -123,8 +164,7 @@ func climb() -> bool:
 	for route: Array in ROUTE:
 		if not level.active.is_empty() and level.active.id != "cloud_crown":
 			remove_encounter_fixture()
-		await move_to(route[1])
-		var landed := await jump_to(route[0], route[2], route[3])
+		var landed := await follow_step(route)
 		check(landed, "climb lands on " + route[0])
 		if not landed:
 			return false
@@ -141,18 +181,23 @@ func climb() -> bool:
 				mob.take_damage(mob.hp)
 			level.living[0].set_physics_process(false)
 	check(not level.boss_started and level.objective_text() == "清理剩余小怪", "landing on P24 with a live bird never starts the boss")
-	check(await descend_summit(), "descend from P24 back to P22 through the right edge")
+	check(level.summit_ground.visible, "landing on the summit enables its continuous cloud foundation")
+	check(await descend_summit(), "S+K drops through P24 onto P23")
 	remove_encounter_fixture()
 	check(level.cleared.size() == 4 and not level.boss_started, "clearing below the summit does not spawn the boss")
-	await move_to(922)
-	if not await jump_to("P23", 762, 2):
-		return false
 	await move_to(659)
 	return await jump_to("P24", 659, 2)
 
 func clear_and_save() -> void:
 	await frames(68)
 	check(is_instance_valid(level.boss) and level.boss.hp == 3600, "all four cleared, then landed: boss arrives on P24")
+	await tap_drop()
+	await frames(4)
+	check(level.floor_platform(hero) == level.summit and hero.position.y < 2.0,
+		"S+K cannot drop out of an active boss fight")
+	var summit_floor_screen_y: float = 360.0 + (level.summit.position.y - level.camera.position.y) * level.camera.zoom.y
+	check(level.summit_ground.visible and summit_floor_screen_y > 570.0 and summit_floor_screen_y < 620.0,
+		"the grounded summit composition places the arena near the viewport bottom")
 	var world_half := 640.0 / float(level.camera.zoom.x)
 	check(level.camera.position.x - world_half < level.boss_left and level.camera.position.x + world_half > level.boss_right,
 		"summit camera includes both ends of the continuous arena")

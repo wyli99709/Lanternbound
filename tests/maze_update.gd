@@ -141,7 +141,7 @@ func hazard_checks() -> void:
 	# HUD state: two ready skills out of three, then a fully recovered row.
 	hero.cooldowns.dash = 3
 	await frame(2)
-	check(game.readiness_text.text.contains("2 / 3") and game.status_frame.skill_states==[0,1,1],"HUD clearly counts ready learned skills")
+	check(game.readiness_text.text.contains("2 / 3") and game.status_frame.skill_states==[0,1,1,-1,-1],"HUD clearly counts ready learned skills")
 
 func connectors() -> void:
 	await setup(Vector2(10060,620))

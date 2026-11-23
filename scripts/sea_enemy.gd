@@ -61,6 +61,7 @@ var sidestep_cooldown = 0.0
 var stagger_cooldown = 0.0
 var tide_cooldown = 0.0
 var shadow_drop = 0.0
+var display_hp: float = 0.0
 
 func _ready() -> void:
 	spawned_frame = Engine.get_physics_frames()
@@ -78,6 +79,7 @@ func _ready() -> void:
 			walk_exclusions.append(lift.get_rid())
 		if kind=="caster": tide_cooldown = 1.45+fposmod(position.x,125.0)/250.0
 	max_hp = hp
+	display_hp = hp
 	collision_layer = 4
 	collision_mask = 1
 	var body = CollisionShape2D.new()
@@ -114,6 +116,7 @@ func _physics_process(delta: float) -> void:
 	timer-=delta
 	mark_time = maxf(0,mark_time-delta)
 	flash = maxf(0,flash-delta)
+	display_hp = move_toward(display_hp,float(hp),delta*maxf(40.0,float(max_hp)*3.0))
 	var previous_x = position.x
 	if kind=="dragon":
 		update_dragon(delta)
@@ -174,6 +177,7 @@ func update_visual(delta: float, travelled: float=0.0) -> void:
 		var progress = clampf(1-timer/maxf(0.001,windup_duration),0,1)
 		Motion.apply(sprite,move_name,state,progress,action_clock,idle_clock,facing,counter_stagger)
 		sprite.modulate = Color(1,0.65,0.5) if flash>0 else Color.WHITE
+		if flash>0 and kind != "dragon": sprite.scale *= Vector2(1.035,0.97)
 	else:
 		mob_pose.update_view(delta, travelled)
 
@@ -581,4 +585,5 @@ func _draw() -> void:
 		draw_set_transform(Vector2.ZERO)
 	if hp<max_hp and kind!="dragon":
 		draw_rect(Rect2(-30,-150,60,5),Color("142f39"))
+		draw_rect(Rect2(-30,-150,60*float(display_hp)/max_hp,5),Color("e5b970"))
 		draw_rect(Rect2(-30,-150,60*float(hp)/max_hp,5),Color("96d7cd"))

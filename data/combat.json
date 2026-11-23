@@ -48,6 +48,12 @@
     ],
     "tidal_spin": [
       "O"
+    ],
+    "sunfall": [
+      "P"
+    ],
+    "golden_avatar": [
+      "L"
     ]
   },
   "player": {
@@ -97,11 +103,7 @@
           60,
           -75
         ],
-        "normal_enemy_knockback": 45,
-        "pose": [
-          "attack_windup",
-          "attack_1"
-        ]
+        "normal_enemy_knockback": 45
       },
       {
         "id": "normal_2",
@@ -123,11 +125,7 @@
           65,
           -78
         ],
-        "normal_enemy_knockback": 55,
-        "pose": [
-          "attack_windup",
-          "attack_1"
-        ]
+        "normal_enemy_knockback": 55
       },
       {
         "id": "normal_3",
@@ -147,11 +145,7 @@
           -80
         ],
         "normal_enemy_knockback": 150,
-        "apply_lamp_mark": true,
-        "pose": [
-          "attack_windup",
-          "attack_3"
-        ]
+        "apply_lamp_mark": true
       }
     ]
   },
@@ -237,7 +231,42 @@
       ],
       "grants_invulnerability": false,
       "learn_cost": 0
+    },
+    "sunfall": {
+      "name": "坠日斩",
+      "learn_level": 6,
+      "learn_cost": 0,
+      "cooldown": 22.0,
+      "launch_at": 0.18,
+      "launch_speed": 740.0,
+      "hover_at": 0.46,
+      "dive_at": 1.24,
+      "dive_speed": 1120.0,
+      "recovery": 0.38,
+      "launch_damage": 0.45,
+      "launch_size": [268, 172],
+      "launch_offset": [81, -76],
+      "air_size": [392, 286],
+      "air_offset": [63, 10],
+      "cuts": [[0.35, 0.50], [0.52, 0.55], [0.69, 0.58], [0.87, 0.62], [1.05, 0.70]],
+      "impact_damage": 4.10,
+      "impact_size": [536, 181],
+      "impact_offset": [0, -80]
     }
+  },
+  "awakening": {
+    "name": "归灯金身",
+    "unlock_points": 10,
+    "cooldown": 34.0,
+    "duration": 3.26,
+    "summon": 0.32,
+    "strikes": [
+      { "at": 0.52, "windup": 0.16, "active_for": 0.16, "tip": [387, -114], "bend": 0, "height": 206, "damage": 1.32 },
+      { "at": 0.97, "windup": 0.18, "active_for": 0.16, "tip": [383, -112], "bend": 30, "height": 202, "damage": 1.43 },
+      { "at": 1.42, "windup": 0.20, "active_for": 0.17, "tip": [373, -219], "bend": 19, "height": 234, "damage": 1.53 },
+      { "at": 1.87, "windup": 0.21, "active_for": 0.18, "tip": [391, -43], "bend": -15, "height": 180, "damage": 1.63 },
+      { "at": 2.49, "windup": 0.25, "active_for": 0.24, "tip": [534, -109], "bend": 0, "height": 242, "damage": 3.40 }
+    ]
   },
   "lamp_mark": {
     "name": "灯印连携",

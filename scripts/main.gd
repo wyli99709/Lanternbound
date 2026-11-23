@@ -49,6 +49,8 @@ const C_GOLD := Color("e9b85f")
 const C_MINT := Color("70c6a2")
 const C_SKY := Color("71b9d2")
 const C_CORAL := Color("df7867")
+const SunfallArt = preload("res://scripts/sunfall_art.gd")
+const GoldenArt = preload("res://scripts/golden_art.gd")
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -83,6 +85,14 @@ func _ready() -> void:
 	else: show_menu()
 	if "--vfx-test" in OS.get_cmdline_user_args():
 		var test = load("res://tests/vfx.gd").new()
+		test.game = self
+		add_child(test)
+	if "--sunfall-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/sunfall.gd").new()
+		test.game = self
+		add_child(test)
+	if "--awakening-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/awakening.gd").new()
 		test.game = self
 		add_child(test)
 	if "--sea-test" in OS.get_cmdline_user_args():
@@ -151,7 +161,7 @@ func is_validation_launch() -> bool:
 	if "--audio-test" in OS.get_cmdline_user_args(): return true
 	if "--opening-boot-test" in OS.get_cmdline_user_args(): return false
 	for arg in OS.get_cmdline_user_args():
-		if arg in ["--performance-probe","--vfx-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
+		if arg in ["--performance-probe","--vfx-test","--sunfall-test","--awakening-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
 	return false
 
 func show_opening(allow_skip: bool) -> void:
@@ -262,12 +272,19 @@ func stat_chip(parent: Node, label: String, value: String, pos: Vector2, width: 
 	text(chip,value,Vector2(12,24),19,accent)
 
 func icon(parent: Node, id: String, pos: Vector2, side: float=52) -> TextureRect:
+	if id == "sunfall":
+		return texture_icon(parent, SunfallArt.detail(SunfallArt.Detail.ICON), pos, side)
+	if id == "golden_avatar":
+		return texture_icon(parent, GoldenArt.detail(GoldenArt.Detail.ICON), pos, side)
 	return icon_path(parent,"assets/sea/tidal_spin.png" if id=="tidal_spin" else "assets/ui/"+id+".png",pos,side)
 
 ## 装备图标来自 data/equipment.json 的 icon 字段，允许 assets/ui 以外的路径。
 func icon_path(parent: Node, path: String, pos: Vector2, side: float=52) -> TextureRect:
+	return texture_icon(parent, DB.texture(path), pos, side)
+
+func texture_icon(parent: Node, texture: Texture2D, pos: Vector2, side: float) -> TextureRect:
 	var image = TextureRect.new()
-	image.texture = DB.texture(path)
+	image.texture = texture
 	image.position = pos
 	image.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	image.size = Vector2.ONE*side
@@ -463,7 +480,7 @@ func start_run(id: String = "level_01") -> void:
 
 func load_level() -> void:
 	discard_level()
-	GameAudio.play_music(&"level")
+	GameAudio.play_music(StringName(current_level_id))
 	clear_ui()
 	mode = "play"
 	DB.select_level(current_level_id)
@@ -564,18 +581,28 @@ func _process(delta: float) -> void:
 	var learned = 0
 	var ready = 0
 	var skill_states: Array = []
-	for skill in ["dash","lantern_wheel","tidal_spin"]:
+	for skill in DB.combat.skills:
 		if skill in p.learned_skills:
 			learned+=1
-			if level.player.cooldowns[skill]<=0:
+			var off_cooldown: bool = level.player.cooldowns.get(skill, 0.0) <= 0.0
+			if off_cooldown:
 				ready+=1
-			skill_states.append(1 if level.player.cooldowns[skill]<=0 else 0)
+			skill_states.append(1 if off_cooldown else 0)
 		else: skill_states.append(-1)
+	var awakening_points := Session.awakening_points()
+	var avatar_unlocked := awakening_points >= int(DB.combat.awakening.unlock_points)
+	var avatar_ready: bool = avatar_unlocked and level.player.cooldowns.get("golden_avatar", 0.0) <= 0.0
+	skill_states.append(int(avatar_ready) if avatar_unlocked else -1)
+	learned += int(avatar_unlocked)
+	ready += int(avatar_ready)
 	status_frame.update_skills(skill_states)
 	readiness_text.text = "技能就绪  %d / %d" % [ready,learned]
 	readiness_text.tooltip_text = "已学技能中，冷却完成并可使用的数量；每个技能的冷却见底部图标。"
 	objective.text = current_objective()
-	field_hud.update_cooldowns(level.player.cooldowns)
+	var avatar_remaining := 0.0
+	if level.player.state == "golden_avatar":
+		avatar_remaining = maxf(0.0, float(DB.combat.awakening.duration) - level.player.action_time)
+	field_hud.update_cooldowns(level.player.cooldowns, awakening_points, avatar_remaining)
 	boss_title.visible = is_instance_valid(level.boss) and not level.boss.dead
 	boss_bar.visible = boss_title.visible
 	if boss_bar.visible:
@@ -917,6 +944,9 @@ func open_bag() -> void:
 
 func open_skills() -> void:
 	open_journal("skills")
+
+func open_awakening() -> void:
+	open_journal("awakening")
 
 func open_character() -> void:
 	open_bag()

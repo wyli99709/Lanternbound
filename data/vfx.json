@@ -1,51 +1,9 @@
 {
-  "texture": "assets/vfx/lamp_combat_atlas.png",
+  "texture": "assets/vfx/lamp_mark_world.png",
   "regions": {
-    "slash": [
-      2,
-      2,
-      440,
-      440
-    ],
-    "heavy": [
-      446,
-      2,
-      439,
-      440
-    ],
-    "spin": [
-      889,
-      2,
-      439,
-      440
-    ],
-    "wheel": [
-      1332,
-      2,
-      440,
-      440
-    ],
-    "impact": [
-      2,
-      446,
-      440,
-      439
-    ],
-    "burst": [
-      446,
-      446,
-      439,
-      439
-    ],
-    "trail": [
-      889,
-      446,
-      439,
-      439
-    ],
     "sigil": [
-      1332,
-      446,
+      0,
+      0,
       440,
       439
     ]

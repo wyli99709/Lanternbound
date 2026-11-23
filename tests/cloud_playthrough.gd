@@ -90,7 +90,7 @@ func ascend() -> bool:
 		if is_instance_valid(mob):
 			await fight_on_deck(deck, mob)
 			continue
-		if deck.width >= 300.0 and deck != level.summit:
+		if deck.width >= 300.0 and deck != level.summit and deck.style not in ["moving", "dispersing"]:
 			for enemy in level.living:
 				if enemy.kind == "crow":
 					mob = enemy
@@ -113,11 +113,9 @@ func ascend() -> bool:
 			await frames(5)
 			continue
 		var step: Array = ROUTE[index]
-		await move_to(step[1], 2.5)
-		await frames(8)
 		if hero.state != "idle" or hero.hurt_lock > 0.0:
 			await frames(18)
-		await jump_to(step[0], step[2], 2)
+		await follow_step(step, 2)
 		await frames(4)
 	return false
 
@@ -129,7 +127,11 @@ func jump_to(id: String, x: float, jumps: int) -> bool:
 			return false
 		if sent > 0 and level.floor_platform(hero) == level.platforms[id]:
 			return true
-		press_move(x, 7.0)
+		var destination = level.platforms[id]
+		var landing_x := x
+		if destination.style == "moving":
+			landing_x = clampf(hero.position.x, destination.left() + 55.0, destination.right() - 55.0)
+		press_move(landing_x, 7.0)
 		if hero.hurt_lock <= 0.0 and hero.state in ["idle", "air"]:
 			if sent == 0 and hero.is_on_floor() or sent == 1 and jumps == 2 and hero.jump_count == 1 and hero.velocity.y >= -15.0:
 				Input.action_press("jump")

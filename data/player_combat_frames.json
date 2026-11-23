@@ -1,0 +1,42 @@
+{
+  "normal": [
+    {"id":"staff_draw", "foot":[230,408], "grip":[147,264], "hand":[16,17]},
+    {"id":"staff_thrust", "foot":[674,407], "grip":[818,240], "hand":[16,13]},
+    {"id":"staff_low", "foot":[1088,411], "grip":[1147,333], "hand":[17,18]},
+    {"id":"staff_rise", "foot":[1556,411], "grip":[1670,126], "hand":[15,17]},
+    {"id":"staff_overhead", "foot":[232,859], "grip":[230,520], "hand":[16,17], "other_grip":[266,520]},
+    {"id":"staff_down", "foot":[677,858], "grip":[746,792], "hand":[16,18], "other_grip":[762,792]},
+    {"id":"staff_ready", "foot":[1100,859], "grip":[1152,731], "hand":[18,18]},
+    {"id":"staff_air", "foot":[1556,813], "grip":[1665,673], "hand":[16,15]}
+  ],
+  "skills": [
+    {"id":"dash_coil", "foot":[209,416], "grip":[144,306], "hand":[17,19]},
+    {"id":"dash_drive", "foot":[690,413], "grip":[799,305], "hand":[13,17]},
+    {"id":"dash_brake", "foot":[1108,416], "grip":[1197,312], "hand":[16,17]},
+    {"id":"dash_ready", "foot":[1543,416], "grip":[1617,292], "hand":[17,18]},
+    {"id":"wheel_gather", "foot":[224,857], "grip":[160,737], "hand":[16,18], "palm":[292,682]},
+    {"id":"wheel_draw", "foot":[665,859], "grip":[564,732], "hand":[17,19], "palm":[744,642]},
+    {"id":"wheel_throw", "foot":[1094,857], "grip":[986,726], "hand":[18,16], "palm":[1237,653]},
+    {"id":"wheel_ready", "foot":[1544,859], "grip":[1495,739], "hand":[18,18], "palm":[1614,705]}
+  ],
+  "spin": [
+    {"id":"spin_coil", "foot":[220,413], "grip":[191,278], "hand":[17,15]},
+    {"id":"spin_front", "foot":[658,413], "grip":[667,297], "hand":[17,15]},
+    {"id":"spin_left", "foot":[1091,410], "grip":[982,285], "hand":[15,18]},
+    {"id":"spin_side", "foot":[1537,407], "grip":[1418,255], "hand":[16,18]},
+    {"id":"spin_back_left", "foot":[224,849], "grip":[105,698], "hand":[15,16]},
+    {"id":"spin_back_right", "foot":[661,852], "grip":[773,710], "hand":[16,16]},
+    {"id":"spin_finish", "foot":[1090,855], "grip":[1226,739], "hand":[17,18]},
+    {"id":"spin_ready", "foot":[1534,856], "grip":[1541,720], "hand":[17,16]}
+  ],
+  "ultimate": [
+    {"id":"sun_coil", "foot":[222,425], "grip":[150,322], "hand":[16,17], "other_grip":[128,313]},
+    {"id":"sun_rise", "foot":[648,429], "grip":[750,100], "hand":[17,17], "other_grip":[725,72]},
+    {"id":"sun_sweep", "foot":[1093,409], "grip":[1262,234], "hand":[17,18]},
+    {"id":"sun_reverse", "foot":[1553,403], "grip":[1499,154], "hand":[14,17]},
+    {"id":"sun_cross", "foot":[223,859], "grip":[355,730], "hand":[18,16]},
+    {"id":"sun_brace", "foot":[663,822], "grip":[684,504], "hand":[17,17], "other_grip":[729,500]},
+    {"id":"sun_dive", "foot":[1103,851], "grip":[1116,732], "hand":[17,20]},
+    {"id":"sun_land", "foot":[1551,862], "grip":[1640,813], "hand":[18,18]}
+  ]
+}

@@ -12,8 +12,6 @@ const LOW_BLADE := -34.0
 const HIGH_BLADE := -184.0
 const STORM_SWITCH_TIME := 1.24
 const BLADE_GAP_TIME := 0.73
-const GOLD := Color("ffe5a3")
-const PURPLE := Color("604384")
 const RAM_HITBOX := Vector2(146, 72)
 const RAM_LEAD := 62.0
 const RAM_HEIGHT := -40.0
@@ -221,16 +219,6 @@ func objective_text() -> String:
 		"arrival":
 			return "云鹿现身 · 守住峰顶"
 		"windup", "strike":
-			if state == "windup":
-				match move_name:
-					"ram":
-						return "踏岚冲锋 · 跳过冲锋线"
-					"curtain":
-						return "鹿角雷幕 · 移入青色空隙"
-					"trail":
-						return "追迹蹄雷 · 离开蹄印"
-					"crosswind":
-						return "断风双刃 · 先跳再落地"
 			return MOVE_NAMES[move_name]
 		"recover":
 			return "云鹿伏低 · 趁势反击"
@@ -248,39 +236,8 @@ func _draw() -> void:
 	if state == "arrival" or state == "storm":
 		var p := clampf(state_time / 0.95, 0.0, 1.0)
 		draw_texture_rect(Art.cut("mist"), Rect2(-186, -82 + p * 55, 370, 80), false, Color(1, 1, 1, sin(p * PI) * 0.8))
-	if state == "windup" and move_name == "ram":
-		draw_ram_warning()
 	if state == "strike" and move_name == "ram":
 		for i in 3:
 			var drift := fposmod(state_time * 480.0 + i * 53.0, 150.0)
 			var x := -facing * (117.0 + drift)
 			draw_texture_rect(Art.cut("mist"), Rect2(x - 53.0, -18.0 + i * 3.0, 105.0, 29.0), false, Color(1, 1, 1, 0.45 * (1.0 - drift / 150.0)))
-	if state in ["windup", "strike"] and move_name == "curtain":
-		var lane := Rect2(safe_gap.x - position.x + 1.0, -8.0, safe_gap.y - safe_gap.x - 2.0, 8.0)
-		draw_rect(lane, Color("7adbc7c9"))
-		draw_rect(lane, Color("d4ffdf"), false, 1.5)
-	if move_name == "crosswind" and (state == "windup" or (state == "strike" and not extra_wave)):
-		if state == "windup":
-			draw_blade_warning(LOW_BLADE, GOLD)
-		draw_blade_warning(HIGH_BLADE, Color("9372bf"))
-	if state == "recover":
-		var ember := ember_position() - position
-		draw_circle(ember, 21.0 + sin(clock * 13.0) * 3.0, Color(1, 0.63, 0.21, 0.26), true, -1, true)
-		draw_arc(ember, 24.0, 0, TAU, 32, Color(GOLD, 0.62), 2.0, true)
-
-func draw_ram_warning() -> void:
-	var near := minf(ram_start, ram_end) - position.x
-	var far := maxf(ram_start, ram_end) - position.x
-	var lane := Rect2(near + facing * RAM_LEAD - RAM_HITBOX.x * 0.5, RAM_HEIGHT - RAM_HITBOX.y * 0.5,
-		far - near + RAM_HITBOX.x, RAM_HITBOX.y)
-	draw_rect(lane, Color(PURPLE, 0.27))
-	draw_line(Vector2(lane.position.x, lane.end.y), Vector2(lane.end.x, lane.end.y), GOLD, 3.0, true)
-	for i in int((far - near) / 56.0) + 1:
-		var x := near + i * 56.0
-		draw_polyline(PackedVector2Array([Vector2(x - facing * 11, -55), Vector2(x, -40), Vector2(x - facing * 11, -25)]), GOLD, 2.5, true)
-
-func draw_blade_warning(height: float, color: Color) -> void:
-	var edge: float = arena.boss_left - position.x
-	var width: float = arena.boss_right - arena.boss_left
-	draw_rect(Rect2(edge, height - 17.0, width, 34.0), Color(color, 0.20))
-	draw_dashed_line(Vector2(edge, height), Vector2(edge + width, height), Color(color, 0.9), 3.0, 16.0)

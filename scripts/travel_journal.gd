@@ -1,5 +1,7 @@
 extends Control
 const Glyph = preload("res://scripts/field_glyph.gd")
+const GoldenArt = preload("res://scripts/golden_art.gd")
+const GoldenAvatar = preload("res://scripts/golden_avatar.gd")
 const INK = Color("493821")
 const MUTED = Color("7e6948")
 const JADE = Color("386952")
@@ -61,7 +63,7 @@ func button(value: String, pos: Vector2, side: Vector2, callback: Callable, prim
 		style.content_margin_top = 2
 		style.content_margin_bottom = 2
 		b.add_theme_stylebox_override(state,style)
-	if page == "skills":
+	if page in ["skills", "awakening"]:
 		var focus := Glyph.plate(Color.TRANSPARENT, Color("634720") if not primary else Color("395b45"))
 		focus.set_expand_margin_all(3)
 		b.add_theme_stylebox_override("focus", focus)
@@ -190,18 +192,78 @@ func skills() -> void:
 	skill_surface(Rect2(155, 87, 981, 546), Glyph.plate(Color.TRANSPARENT, Color("ba9f70")))
 	skill_cover()
 
-	label("灵技图谱", Vector2(495, 100), 30)
-	label("招式、修习阶位与消耗", Vector2(497, 143), 14, MUTED)
-	game.icon(self, "spirit_sand", Vector2(980, 107), 27)
-	label("灵砂  %d" % Session.profile.materials.spirit_sand, Vector2(1012, 110), 16, GOLD)
-	for index in Glyph.TECHNIQUES.size():
-		skill_entry(Glyph.TECHNIQUES[index], 179 + index * 125)
+	var in_awakening: bool = page == "awakening"
+	var points := Session.awakening_points()
+	var required := int(DB.combat.awakening.unlock_points)
+	var unlocked := points >= required
+	label("觉醒心法" if in_awakening else "灵技图谱", Vector2(495, 100), 30)
+	label("每次升阶获得 1 点" if in_awakening else "招式、修习阶位与消耗", Vector2(497, 143), 14, MUTED)
+	awakening_meter(points, required)
+	game.icon(self, "spirit_sand", Vector2(881, 107), 24)
+	label("灵砂 %d" % Session.profile.materials.spirit_sand, Vector2(908, 110), 14, GOLD)
+	var tab := button("返回招式" if in_awakening else "心法", Vector2(1000, 104),
+		Vector2(104, 40), game.open_skills if in_awakening else game.open_awakening, unlocked and not in_awakening)
+	tab.name = "SkillsTab" if in_awakening else "AwakeningTab"
+	if in_awakening:
+		awakening_page(points, required)
+	else:
+		for index in Glyph.TECHNIQUES.size():
+			skill_entry(Glyph.TECHNIQUES[index], 179 + index * 94)
 	ornament("rule", Rect2(495, 557, 609, 4))
 	if not Session.save_error.is_empty():
 		label(Session.save_error, Vector2(498, 583), 13, RED, 410)
-	else:
+	elif not in_awakening:
 		label("学习招式免费，进阶消耗灵砂", Vector2(498, 590), 14, MUTED)
 	button("关闭  V / Esc", Vector2(944, 577), Vector2(160, 40), game.close_overlay, true).grab_focus()
+
+
+func awakening_meter(points: int, required: int) -> void:
+	var x := 691.0
+	var met := points >= required
+	var edge := Color("948054") if met else Color("ba9f70")
+	skill_surface(Rect2(x, 101, 176, 51), Glyph.plate(Color("e8d3a5"), edge, 4))
+	var readout := label("觉醒点 %d / %d" % [points, required], Vector2(x + 12.0, 108.0), 16,
+		JADE if met else INK)
+	readout.name = "AwakeningPoints"
+	var width := 151.0
+	var gap := 3.0
+	var segment := width / required
+	for i in required:
+		var shade := Color("956a36") if i < points else Color("c9b58c")
+		skill_surface(Rect2(x + 12.0 + i * segment, 135, segment - gap, 4), Glyph.plate(shade, shade, 1))
+
+
+func awakening_page(points: int, required: int) -> void:
+	var unlocked := points >= required
+	var config: Dictionary = DB.combat.awakening
+	skill_surface(Rect2(495, 179, 609, 368), Glyph.plate(Color("f7eacc"), Color("b79c6e")))
+	var portrait_plate := skill_surface(Rect2(505, 189, 289, 348), Glyph.plate(Color("1b302c"), Color("9f8854")))
+	portrait_plate.clip_contents = true
+	var portrait := GoldenAvatar.new()
+	portrait.position = Vector2(157, 309)
+	portrait.scale = Vector2.ONE * 0.79
+	portrait_plate.add_child(portrait)
+	portrait.display(GoldenArt.Pose.READY, 1, 1.0, 1.24, 0.0)
+
+	label(config.name, Vector2(812, 202), 31)
+	var badge_fill := Color("dbdfc3") if unlocked else Color("ecdcaf")
+	skill_surface(Rect2(812, 253, 272, 34), Glyph.plate(badge_fill, Color("baa77f")))
+	var status := label("已解锁" if unlocked else "还需 %d 点解锁" % (required - points),
+		Vector2(824, 260), 16, JADE if unlocked else GOLD)
+	status.name = "AwakeningStatus"
+	label("从随身提灯中唤出金身。\n随阿烁横移，向面前连出五拳。", Vector2(813, 305), 16)
+	awakening_control("L", "召出金身", 389)
+	awakening_control("A / D", "移动和回身", 434)
+	label("基础冷却 %.0f 秒" % float(config.cooldown), Vector2(813, 491), 14, MUTED)
+
+
+func awakening_control(key: String, action: String, y: int) -> void:
+	var keycap := label(key, Vector2(812, y), 14, Color("fff0cb"))
+	keycap.size = Vector2(58, 30)
+	keycap.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	keycap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	keycap.add_theme_stylebox_override("normal", Glyph.plate(Color("29443a"), Color("a3844c")))
+	label(action, Vector2(881, y + 4), 16)
 
 
 func skill_cover() -> void:
@@ -255,43 +317,45 @@ func skill_entry(technique: Dictionary, y: int) -> void:
 	var learned: bool = id in Session.profile.learned_skills
 	var rank := Session.skill_level(id)
 	var max_rank := int(DB.growth.skill_upgrade.max_level)
-	skill_surface(Rect2(495, y, 609, 110), Glyph.plate(Color("f8edcf") if learned else Color("e8dcc0"), Color("baa77f")))
-	skill_surface(Rect2(507, y + 12, 69, 86), Glyph.plate(Color("243831") if learned else Color("454d42"), Color("9d8b60")))
-	var icon: TextureRect = game.icon(self, id, Vector2(517, y + 14), 49)
+	skill_surface(Rect2(495, y, 609, 86), Glyph.plate(Color("f8edcf") if learned else Color("e8dcc0"), Color("baa77f")))
+	skill_surface(Rect2(507, y + 7, 69, 72), Glyph.plate(Color("243831") if learned else Color("454d42"), Color("9d8b60")))
+	var icon: TextureRect = game.icon(self, id, Vector2(520, y + 8), 43)
 	if not learned:
 		icon.modulate = Color("a3aaa2")
-	var key := label(technique.key, Vector2(528, y + 66), 13, Color("fff0cc"))
+	var key := label(technique.key, Vector2(528, y + 53), 13, Color("fff0cc"))
 	key.size = Vector2(26, 21)
 	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	key.add_theme_stylebox_override("normal", Glyph.plate(Color("141e1b"), Color("a59671")))
-	label(technique.title, Vector2(592, y + 12), 23)
-	label(technique.description, Vector2(593, y + 48), 14, MUTED)
+	label(technique.title, Vector2(592, y + 5), 21)
+	label(technique.description, Vector2(593, y + 33), 14, MUTED)
 	if learned:
-		var base := float(data.get("damage_multiplier", data.get("damage_multiplier_per_pass", 1.0)))
+		var base := float(data.get("impact_damage", data.get("damage_multiplier", data.get("damage_multiplier_per_pass", 1.0))))
 		var multiplier := base * Session.skill_damage_multiplier(id)
 		var damage := "每程倍率" if id == "lantern_wheel" else "伤害倍率"
-		label("冷却 %.1f 秒  ·  %s %.2f" % [Session.skill_cooldown(id), damage, multiplier], Vector2(593, y + 77), 14, JADE)
-		label("修习 %d / %d" % [rank, max_rank], Vector2(926, y + 13), 13, GOLD)
+		if id == "sunfall":
+			damage = "落地倍率"
+		label("冷却 %.1f 秒  ·  %s %.2f" % [Session.skill_cooldown(id), damage, multiplier], Vector2(593, y + 57), 14, JADE)
+		label("修习 %d / %d" % [rank, max_rank], Vector2(926, y + 7), 13, GOLD)
 		for index in max_rank:
 			var color := Color("88612b") if index < rank else Color("cdbd98")
-			skill_surface(Rect2(927 + index * 30, y + 37, 25, 4), Glyph.plate(color, color))
+			skill_surface(Rect2(927 + index * 30, y + 28, 25, 4), Glyph.plate(color, color))
 		var cost := Session.skill_upgrade_cost(id)
 		var short_on_sand: bool = cost > Session.profile.materials.spirit_sand
 		if short_on_sand:
-			label("灵砂不足", Vector2(1015, y + 13), 13, RED)
+			label("灵砂不足", Vector2(1015, y + 7), 13, RED)
 		var caption := "修习 · %d 灵砂" % cost
 		if cost < 0:
 			caption = "已臻圆满" if rank >= max_rank else "五级开放四阶" if Session.profile.level < 5 else "七级开放五阶"
-		button(caption, Vector2(924, y + 58), Vector2(165, 34), func():
+		button(caption, Vector2(924, y + 44), Vector2(165, 32), func():
 			Session.upgrade_skill(id)
 			game.open_skills(), true, cost < 0 or short_on_sand)
 	else:
 		var can_learn: bool = Session.profile.level >= int(data.learn_level)
-		label("尚未习得  ·  角色 %d 级开放" % int(data.learn_level), Vector2(593, y + 77), 14, GOLD)
+		label("尚未习得  ·  角色 %d 级开放" % int(data.learn_level), Vector2(593, y + 57), 14, GOLD)
 		if not can_learn:
-			Glyph.lock(self, Rect2(924, y + 13, 21, 21), MUTED)
-		label("可修习" if can_learn else "未解锁", Vector2(926 if can_learn else 951, y + 14), 14, MUTED)
-		button("免费学习", Vector2(924, y + 58), Vector2(165, 34), func():
+			Glyph.lock(self, Rect2(924, y + 7, 21, 21), MUTED)
+		label("可修习" if can_learn else "未解锁", Vector2(926 if can_learn else 951, y + 8), 14, MUTED)
+		button("免费学习", Vector2(924, y + 44), Vector2(165, 32), func():
 			Session.learn_skill(id)
 			game.open_skills(), true, not can_learn)

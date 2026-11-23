@@ -1,6 +1,11 @@
 extends Node2D
 
 const Hit = preload("res://scripts/hit.gd")
+const Brush = preload("res://scripts/brush_trail.gd")
+const Ornament = preload("res://scripts/combat_ornaments.gd")
+const WHEEL_GOLD := Color("ffaf48")
+const WHEEL_JADE := Color("58cbbb")
+const WHEEL_CORE := Color("fff3cd")
 var arena
 var owner_actor
 var direction = Vector2.ZERO
@@ -9,16 +14,17 @@ var wheel = false
 var returning = false
 var distance_travelled = 0.0
 var hit
-var sprite: Sprite2D
 const VFX = preload("res://scripts/vfx_art.gd")
-var trail_points: Array = []
+var trail_points := PackedVector2Array()
+var wheel_clock := 0.0
+var turn_flash := 0.0
 
 func _ready() -> void:
 	if wheel:
 		lifetime = DB.combat.skills.lantern_wheel.lifetime
 		hit = Hit.new(Vector2.ONE*DB.combat.skills.lantern_wheel.hitbox_radius*2,16)
-		sprite = VFX.sprite("wheel",Vector2.ONE*86)
-		add_child(sprite)
+		trail_points.append(global_position)
+		z_index = 2
 	else:
 		lifetime = owner_actor.config.projectile_lifetime
 		hit = Hit.new(Vector2.ONE*owner_actor.config.projectile_radius*2,8)
@@ -30,19 +36,18 @@ func _physics_process(delta: float) -> void:
 		return
 	var next: Vector2
 	if wheel:
+		wheel_clock += delta
+		turn_flash = maxf(0.0,turn_flash - delta)
 		if returning:
 			direction = (owner_actor.global_position+Vector2(0,-85)-global_position).normalized()
 			if global_position.distance_to(owner_actor.global_position+Vector2(0,-85))<30:
 				GameAudio.play_sfx(&"wheel_catch")
-				VFX.emit(arena,global_position,"catch",owner_actor.facing)
+				owner_actor.receive_wheel()
+				VFX.emit(arena,arena.to_local(global_position),"catch",owner_actor.facing)
 				queue_free()
 				return
 		next = global_position+direction*DB.combat.skills.lantern_wheel.speed*delta
 		distance_travelled += next.distance_to(global_position)
-		sprite.rotation += delta*11
-		sprite.material.set_shader_parameter("phase",distance_travelled/480)
-		trail_points.push_front(global_position)
-		if trail_points.size()>9: trail_points.pop_back()
 	else:
 		next = global_position+direction*owner_actor.config.projectile_speed*delta
 	var ray = PhysicsRayQueryParameters2D.create(global_position,next,1)
@@ -54,6 +59,10 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	global_position = next
+	if wheel:
+		trail_points.append(global_position)
+		if trail_points.size() > 17:
+			trail_points.remove_at(0)
 	for target in hit.targets(self,global_position):
 		if wheel:
 			var wheel_damage = float(DB.combat.skills.lantern_wheel.damage_multiplier_per_pass)*Session.skill_damage_multiplier("lantern_wheel")
@@ -68,16 +77,64 @@ func _physics_process(delta: float) -> void:
 
 func turn_back() -> void:
 	returning = true
+	turn_flash = 0.16
 	hit.next_pass()
+	VFX.emit(arena,arena.to_local(global_position),"wheel_turn",owner_actor.facing)
+	queue_redraw()
 
 func _draw() -> void:
 	if wheel:
-		for i in range(trail_points.size()-1,0,-1):
-			var a = 1.0-float(i)/9
-			draw_set_transform(trail_points[i]-global_position,direction.angle())
-			draw_texture_rect(VFX.texture("trail"),Rect2(-36,-14,55,28),false,Color(1,1,1,a*0.36))
-		draw_set_transform(Vector2.ZERO)
-	if not wheel:
+		draw_wheel()
+	else:
 		draw_circle(Vector2.ZERO,16,Color(0.96,0.68,0.27,0.15))
 		draw_circle(Vector2.ZERO,9,Color("f6a04d"))
 		draw_circle(Vector2(-2,-2),4,Color("f5e9c7"))
+
+func draw_wheel() -> void:
+	var wake := PackedVector2Array()
+	var filaments := PackedVector2Array()
+	var cold_fringe := PackedVector2Array()
+	for i in trail_points.size():
+		var p := to_local(trail_points[i])
+		wake.append(p)
+		var wave := sin(wheel_clock * 24.0 - i * 0.51) * 13.0
+		filaments.append(p + Vector2(0.0,wave))
+		cold_fringe.append(p + Vector2(0.0,-wave * 0.82 + 4.0))
+	var warm := WHEEL_JADE if returning else WHEEL_GOLD
+	var cool := WHEEL_GOLD if returning else WHEEL_JADE
+	var lead_ink := Brush.Ink.TIDE if returning else Brush.Ink.GOLD
+	var accent_ink := Brush.Ink.GOLD if returning else Brush.Ink.TIDE
+	Brush.stroke(self,wake,23.0,warm,WHEEL_CORE,0.44)
+	Brush.paint(self,wake,23.0,lead_ink,wheel_clock,0.92)
+	Brush.paint(self,filaments,9.0,Brush.Ink.FILIGREE,wheel_clock,0.80)
+	Brush.paint(self,cold_fringe,12.0,accent_ink,wheel_clock + 0.08,0.59)
+	var spin := wheel_clock * 10.5
+	var pulse := minf(1.0,0.68 + wheel_clock * 8.0) * (1.0 + 0.19 * turn_flash / 0.16)
+	pulse *= 1.0 + sin(wheel_clock * 18.0) * 0.042
+	var tilt := sin(wheel_clock * 7.6) * 0.13
+	var plane := Vector2(1.0,0.90 + sin(wheel_clock * 9.8) * 0.085)
+	var rim_tint := Color(0.81,1.21,1.28) if returning else Color(1.16,1.07,0.95)
+	var leaf_tint := Color(0.83,1.20,1.27) if returning else Color(1.12,1.04,0.94)
+	var rim_in := lerpf(0.63,1.03,smoothstep(0.0,0.085,wheel_clock))
+	Brush.halo(self,Vector2.ZERO,Vector2(60.0,54.0) * plane * pulse,-spin * 0.71,2.16,cool,0.80)
+	Ornament.draw_piece(self,Ornament.Part.CORONET,Vector2.ZERO,Vector2(91.0,91.0) * plane * pulse,
+		spin * 1.17,Color(leaf_tint,0.93))
+	Ornament.draw_piece(self,Ornament.Part.HUB,Vector2.ZERO,Vector2(55.0,55.0) * plane * pulse,
+		sin(spin * 0.76) * 0.22,Color(rim_tint,1.0))
+	Ornament.draw_ring(self,Ornament.Part.RIM,Vector2.ZERO,Vector2(49.0,49.0) * plane * pulse,
+		tilt,-spin * 0.64,rim_in,0.18 * turn_flash / 0.16,rim_tint)
+	for leaf in 6:
+		var orbit := spin * 0.82 + leaf * TAU / 6.0
+		var reach := (54.0 + sin(spin * 2.1 + leaf * 1.4) * 5.0) * pulse
+		var point := (Vector2.from_angle(orbit) * plane).rotated(tilt) * reach
+		var dim := lerpf(0.51,1.0,0.5 + 0.5 * sin(orbit + spin * 0.3))
+		var size := Vector2(13.5,23.0) * pulse * lerpf(0.75,1.0,dim)
+		Ornament.draw_piece(self,Ornament.Part.GOLD_LEAF,point,size,orbit + 0.92,Color(leaf_tint,dim))
+		Brush.glint(self,point,4.0 * pulse,orbit,WHEEL_CORE,dim * 0.85)
+	Brush.glint(self,Vector2.ZERO,7.0 * pulse,spin * 0.31,WHEEL_CORE,0.76)
+	if turn_flash > 0.0:
+		var fade := turn_flash / 0.16
+		for i in 7:
+			var angle := i * TAU / 7.0 + spin * 0.13
+			var point := Vector2.from_angle(angle) * lerpf(65.0,27.0,fade)
+			Brush.glint(self,point,7.0 * fade,angle,WHEEL_CORE,fade * 0.87)

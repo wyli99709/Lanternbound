@@ -1,6 +1,6 @@
 extends Control
 ## A light jade-and-brass treatment, kept quieter than the main menu art.
-var skill_states: Array = [-1,-1,-1]
+var skill_states: Array = [-1,-1,-1,-1,-1]
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -23,10 +23,12 @@ func _draw() -> void:
 	draw_polyline(contour,Color("8b9870"),1.5,true)
 	draw_polyline(PackedVector2Array([Vector2(112,13),Vector2(380,13),Vector2(401,27)]),Color(0.88,0.76,0.43,0.45),1,true)
 	draw_line(Vector2(118,44),Vector2(389,44),Color(0.55,0.72,0.61,0.22),1,true)
-	for i in 3:
-		var x = 323+i*23
+	for i in skill_states.size():
+		var x = 300+i*23
 		var value = skill_states[i]
 		var color = Color("8ae0cd") if value==1 else (Color("547d77") if value==0 else Color("314d47"))
+		if i == skill_states.size() - 1 and value >= 0:
+			color = Color("ffdb83") if value == 1 else Color("887551")
 		var points = PackedVector2Array([Vector2(x,64),Vector2(x+7,72),Vector2(x,81),Vector2(x-7,72)])
 		if value==1: draw_circle(Vector2(x,72),10,Color(0.4,0.9,0.77,0.07))
 		draw_colored_polygon(points,color)
