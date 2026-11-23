@@ -5,7 +5,7 @@ var checks = 0
 var failures = 0
 var graphical = false
 var out_dir = "res://validation/weapons/"
-var poses = ["idle","run_1","run_2","run_3","run_4","run_5","run_6","jump","attack_windup","attack_1","attack_3","cast","hurt"]
+var poses = ["idle","run_1","run_2","run_3","run_4","run_5","run_6","jump","cast","hurt"]
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -38,7 +38,7 @@ func run() -> void:
 	var body = player.held_weapon
 	var runner = player.run_rig.held_weapon
 	check(not body.visible and player.sprite.material==null,"initial staff preserves original actor artwork")
-	check(body.definitions.poses.size()==DB.art.actors.hero.frames.size(),"all thirteen runtime poses calibrated")
+	check(body.definitions.poses.size()==DB.art.actors.hero.frames.size(),"all base poses calibrated")
 	Session.profile.owned_equipment.append_array(["bamboo_staff","mist_staff","returning_light_staff"])
 	Session.commit()
 	var face_reference: Image
@@ -66,9 +66,9 @@ func run() -> void:
 						# 不同 GPU 绘制批次允许单通道 1/255 的舍入差异。
 						check(same_pixels(face,face_reference),"weapon replacement preserves original face colors "+id)
 						preview_tiles.append(shot)
-				if frame=="idle" or frame=="attack_3":
+				if frame=="idle" or frame=="cast":
 					shot.save_png(out_dir+id+"_"+frame+".png")
-		check(poses_synced,"all thirteen animated frames follow equipped weapon "+id)
+		check(poses_synced,"all base poses follow equipped weapon "+id)
 		if graphical:
 			var strip = Image.create(1440,960,false,Image.FORMAT_RGBA8)
 			strip.fill(Color("142c29"))
@@ -81,16 +81,16 @@ func run() -> void:
 			preview.blit_rect(preview_tiles[index],Rect2i(0,0,360,240),Vector2i(index*360,0))
 		preview.save_png(out_dir+"equipped_comparison.png")
 	# 镜像继承同一个 Visual 变换，无额外缩放或错误翻转。
-	show_pose(player,"attack_1")
+	show_pose(player,"cast")
 	player.facing = -1
-	player.pose("attack_1")
+	player.pose("cast")
 	var left_direction = (body.weapon.global_transform.x*body.weapon.scale.x).normalized()
 	player.facing = 1
-	player.pose("attack_1")
+	player.pose("cast")
 	var right_direction = (body.weapon.global_transform.x*body.weapon.scale.x).normalized()
 	check(left_direction.x*right_direction.x<0,"left-facing weapon mirrors with actor")
 	player.facing = -1
-	player.pose("attack_1")
+	player.pose("cast")
 	await settle()
 	if graphical:
 		await RenderingServer.frame_post_draw
@@ -112,7 +112,9 @@ func run() -> void:
 		player.start_combo(0)
 		player.action_time = player.action.active[0]+0.01
 		player.update_action()
-		check(target.hp==hp_before-Session.stats().attack and player.held_weapon.pose_id=="attack_1","equipped weapon uses existing combat damage and pose "+id)
+		check(target.hp==hp_before-Session.stats().attack and player.held_weapon.pose_id=="staff_thrust"
+			and player.held_weapon.weapon.texture == DB.texture(DB.items[id].icon),
+			"equipped weapon follows the new strike pose and uses existing combat damage "+id)
 		player.clear_action()
 	game.discard_level()
 	game.load_level()

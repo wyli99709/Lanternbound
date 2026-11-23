@@ -32,6 +32,12 @@ const SOUNDS := {
 	&"dragon_pearl_cast": preload("res://assets/audio/sfx2/12.wav"),
 	&"dragon_wave_cast": preload("res://assets/audio/sfx2/13.wav"),
 	&"mob_hit": preload("res://assets/audio/sfx2/14.wav"),
+	&"sunfall_charge": preload("res://assets/audio/sfx/sunfall_charge.wav"),
+	&"sunfall_cut": preload("res://assets/audio/sfx/sunfall_cut.wav"),
+	&"sunfall_impact": preload("res://assets/audio/sfx/sunfall_impact.wav"),
+	&"avatar_summon": preload("res://assets/audio/sfx/avatar_summon.wav"),
+	&"avatar_punch": preload("res://assets/audio/sfx/avatar_punch.wav"),
+	&"avatar_finisher": preload("res://assets/audio/sfx/avatar_finisher.wav"),
 }
 const MUSIC := {
 	&"menu": preload("res://assets/audio/bgm/menu.mp3"),
@@ -70,7 +76,7 @@ func _on_node_added(node: Node) -> void:
 func play_ui_click() -> void:
 	play_sfx(&"ui_click")
 
-func play_sfx(id: StringName) -> void:
+func play_sfx(id: StringName, pitch := 1.0) -> void:
 	if shutting_down:
 		return
 	if not SOUNDS.has(id):
@@ -90,6 +96,7 @@ func play_sfx(id: StringName) -> void:
 		if is_ui: next_ui = (next_ui + 1) % pool.size()
 		else: next_sfx = (next_sfx + 1) % pool.size()
 	voice.stream = SOUNDS[id]
+	voice.pitch_scale = pitch
 	voice.volume_db = -10.0 if id in [&"step_left", &"step_right"] else 0.0
 	voice.play()
 	sfx_played.emit(id)

@@ -156,45 +156,6 @@
             444
           ]
         },
-        "attack_windup": {
-          "path": "assets/characters/hero/attack_windup.png",
-          "source_bbox": [
-            45,
-            461,
-            345,
-            816
-          ],
-          "source_pivot": [
-            205,
-            813
-          ]
-        },
-        "attack_1": {
-          "path": "assets/characters/hero/attack_1.png",
-          "source_bbox": [
-            452,
-            501,
-            873,
-            819
-          ],
-          "source_pivot": [
-            600,
-            813
-          ]
-        },
-        "attack_3": {
-          "path": "assets/characters/hero/attack_3.png",
-          "source_bbox": [
-            901,
-            434,
-            1203,
-            819
-          ],
-          "source_pivot": [
-            1050,
-            813
-          ]
-        },
         "jump": {
           "path": "assets/characters/hero/jump.png",
           "source_bbox": [
@@ -257,19 +218,6 @@
           ],
           "source_pivot": [
             275,
-            508
-          ]
-        },
-        "walk": {
-          "path": "assets/characters/boss/walk.png",
-          "source_bbox": [
-            577,
-            80,
-            1080,
-            511
-          ],
-          "source_pivot": [
-            790,
             508
           ]
         },
@@ -496,19 +444,6 @@
         114,
         1232,
         445
-      ]
-    },
-    "health_orb": {
-      "path": "assets/ui/health_orb.png",
-      "size_px": [
-        256,
-        256
-      ],
-      "source_bbox": [
-        63,
-        507,
-        355,
-        821
       ]
     },
     "experience": {

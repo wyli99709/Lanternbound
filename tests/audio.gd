@@ -19,7 +19,9 @@ func frames(count: int) -> void:
 	for i in count: await get_tree().physics_frame
 
 func run() -> void:
-	check(GameAudio.SOUNDS.size() == 29 and GameAudio.SOUNDS.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0), "all 29 active sound mappings load with nonzero duration")
+	check(GameAudio.SOUNDS.size() == 35 and
+		GameAudio.SOUNDS.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0),
+		"all 35 active sound mappings load with nonzero duration")
 	check(GameAudio.SOUNDS[&"tidal_spin"].resource_path == "res://assets/audio/sfx2/08.wav", "new sound 08 replaces O skill release")
 	check(GameAudio.SOUNDS[&"dragon_wave_cast"].resource_path == "res://assets/audio/sfx2/13.wav", "sound 13 is enabled for wave release as requested")
 	check(GameAudio.MUSIC.size() == 2 and GameAudio.MUSIC.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0), "both delivered music tracks load")

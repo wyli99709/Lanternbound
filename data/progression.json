@@ -34,6 +34,11 @@
       "level": 4,
       "id": "tidal_spin",
       "mode": "free_learn"
+    },
+    {
+      "level": 6,
+      "id": "sunfall",
+      "mode": "free_learn"
     }
   ],
   "initial_skills": [

@@ -5,7 +5,7 @@ const Plaque = preload("res://scripts/field_plaque.gd")
 const PARCHMENT := Color("f5e9d1")
 const QUIET := Color("b2bcb1")
 const LOCKED := Color("9ba79f")
-const TRACK_WIDTH := 104.0
+const TRACK_WIDTH := 91.0
 var game
 var slots: Dictionary = {}
 
@@ -17,8 +17,9 @@ func _ready() -> void:
 		{"id": "jump", "key": "K", "title": "跳跃", "role": "二段跳跃", "color": Color("c5d0a0")},
 	]
 	entries.append_array(Glyph.TECHNIQUES)
+	entries.append(Glyph.AWAKENING)
 	for index in entries.size():
-		add_slot(entries[index], Vector2(23 + index * 139, 639))
+		add_slot(entries[index], Vector2(23 + index * 122, 639))
 	access_button(1, "背包", "B", Vector2(875, 614), game.open_bag)
 	access_button(3, "技能", "V", Vector2(1070, 614), game.open_skills)
 	var escape: Label = game.text(self, "Esc  暂停", Vector2(1184, 603), 13, PARCHMENT)
@@ -31,23 +32,23 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 	var tile := WoodSlot.new()
 	tile.sea = game.current_level_id == "level_02"
 	tile.position = at
-	tile.size = Vector2(132, 62)
+	tile.size = Vector2(116, 62)
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tile)
 	var icon: Control
 	if entry.id == "jump":
-		var arrow: Label = game.text(tile, "↑", Vector2(13, 9), 28, PARCHMENT)
+		var arrow: Label = game.text(tile, "↑", Vector2(10, 9), 28, PARCHMENT)
 		arrow.size = Vector2(29, 36)
 		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		icon = arrow
 	else:
 		var image_id: String = "staff" if entry.id == "attack" else entry.id
-		icon = game.icon(tile, image_id, Vector2(9, 9), 40)
-	var lock := Glyph.lock(tile, Rect2(35, 34, 12, 12), PARCHMENT)
+		icon = game.icon(tile, image_id, Vector2(7, 10), 35)
+	var lock := Glyph.lock(tile, Rect2(29, 33, 12, 12), PARCHMENT)
 	lock.hide()
-	game.text(tile, entry.title, Vector2(50, 12), 13, PARCHMENT)
-	keycap(tile, entry.key, Vector2(106, 11))
-	var status: Label = game.text(tile, entry.role, Vector2(50, 30), 12, QUIET)
+	game.text(tile, entry.title, Vector2(42, 12), 12, PARCHMENT)
+	keycap(tile, entry.key, Vector2(95, 11))
+	var status: Label = game.text(tile, entry.role, Vector2(43, 30), 11, QUIET)
 	var track := ColorRect.new()
 	track.position = Vector2(14, 50)
 	track.size = Vector2(TRACK_WIDTH, 2)
@@ -62,24 +63,37 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 	slots[entry.id] = {"icon": icon, "lock": lock, "status": status, "fill": fill, "accent": accent}
 
 
-func update_cooldowns(cooldowns: Dictionary) -> void:
+func update_cooldowns(cooldowns: Dictionary, awakening_points: int, avatar_remaining: float) -> void:
 	for technique in Glyph.TECHNIQUES:
 		var id: String = technique.id
-		var slot: Dictionary = slots[id]
 		var learned: bool = id in Session.profile.learned_skills
-		var seconds: float = cooldowns[id]
-		if slot.get("learned") != learned:
-			slot.learned = learned
-			slot.icon.modulate = Color.WHITE if learned else Color("afb6b8d4")
-			slot.lock.visible = not learned
-			slot.status.add_theme_color_override("font_color", slot.accent if learned else LOCKED)
-		if not learned:
-			var required := int(DB.combat.skills[id].learn_level)
-			slot.status.text = "可修习" if Session.profile.level >= required else "%d级可学" % required
-		else:
-			slot.status.text = "冷却 %.1fs" % seconds if seconds > 0.0 else "就绪"
-		var fraction := 1.0 - seconds / Session.skill_cooldown(id) if learned and seconds > 0.0 else float(learned)
-		slot.fill.size.x = TRACK_WIDTH * clampf(fraction, 0.0, 1.0)
+		var seconds: float = cooldowns.get(id, 0.0)
+		var required := int(DB.combat.skills[id].learn_level)
+		var locked := "可修习" if Session.profile.level >= required else "%d级可学" % required
+		update_slot(id, learned, locked, seconds, Session.skill_cooldown(id))
+	var needed := int(DB.combat.awakening.unlock_points)
+	var avatar_cd: float = cooldowns.get("golden_avatar", 0.0)
+	update_slot("golden_avatar", awakening_points >= needed, "觉醒 %d/%d" % [awakening_points, needed],
+		avatar_cd, float(DB.combat.awakening.cooldown))
+	if avatar_remaining > 0.0:
+		var slot: Dictionary = slots.golden_avatar
+		slot.status.text = "金身 %.1fs" % avatar_remaining
+		slot.fill.size.x = TRACK_WIDTH * clampf(avatar_remaining / float(DB.combat.awakening.duration), 0.0, 1.0)
+
+
+func update_slot(id: String, learned: bool, locked: String, seconds: float, total: float) -> void:
+	var slot: Dictionary = slots[id]
+	if slot.get("learned") != learned:
+		slot.learned = learned
+		slot.icon.modulate = Color.WHITE if learned else Color("afb6b8d4")
+		slot.lock.visible = not learned
+		slot.status.add_theme_color_override("font_color", slot.accent if learned else LOCKED)
+	if learned:
+		slot.status.text = "冷却 %.1fs" % seconds if seconds > 0.0 else "就绪"
+	else:
+		slot.status.text = locked
+	var fraction := 1.0 - seconds / total if learned and seconds > 0.0 else float(learned)
+	slot.fill.size.x = TRACK_WIDTH * clampf(fraction, 0.0, 1.0)
 
 
 func keycap(parent: Node, caption: String, at: Vector2) -> void:

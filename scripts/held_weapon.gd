@@ -3,17 +3,24 @@ extends Node2D
 ## 挂在 Sprite2D 下，自动继承跑动帧、朝向、缩放、受伤闪烁和死亡淡出。
 
 const MASK_SHADER = preload("res://scripts/held_weapon.gdshader")
+const REPAIR_STAFF_RECT := Rect2(289,320,1596,85)
+const REPAIR_STAFF := {"tip":[1584,42],"butt":[12,43],"grip":[655,43],"length":230,"width_ratio":1.55}
 static var masks: Dictionary = {}
 static var definitions: Dictionary = {}
+static var repair_sprite: AtlasTexture
 
 var source: Sprite2D
 var weapon: Sprite2D
 var hands: Sprite2D
 var body_material: ShaderMaterial
 var hand_material: ShaderMaterial
+var combat_hand_material: ShaderMaterial
 var item_id = ""
 var pose_id = ""
 var grip_position = Vector2.ZERO
+var combat_frame: Dictionary = {}
+var combat_axis := Vector2.RIGHT
+var combat_behind := false
 
 func setup(actor_sprite: Sprite2D) -> void:
 	source = actor_sprite
@@ -24,6 +31,9 @@ func setup(actor_sprite: Sprite2D) -> void:
 	hand_material = ShaderMaterial.new()
 	hand_material.shader = MASK_SHADER
 	hand_material.set_shader_parameter("hands_only",true)
+	combat_hand_material = ShaderMaterial.new()
+	combat_hand_material.shader = MASK_SHADER
+	combat_hand_material.set_shader_parameter("combat_grip",true)
 	weapon = Sprite2D.new()
 	weapon.name = "EquippedWeapon"
 	weapon.centered = false
@@ -42,36 +52,82 @@ func refresh_equipment() -> void:
 	item_id = Session.profile.get("equipped",{}).get("weapon","repair_staff")
 	refresh_pose()
 
-func refresh_pose(force_weapon: bool = false) -> void:
+func refresh_pose() -> void:
 	if source.texture == null:
 		return
+	if not combat_frame.is_empty():
+		refresh_combat_weapon()
+		return
 	pose_id = source.texture.resource_path.get_file().get_basename()
-	var active = (definitions.items.has(item_id) or force_weapon) and definitions.poses.has(pose_id)
+	var active = definitions.items.has(item_id) and definitions.poses.has(pose_id)
 	visible = active
 	# 原始短棍完全走原绘制路径，避免重复显示或改变原角色。
 	source.material = body_material if active else null
 	if not active:
 		return
 	var pose_data: Dictionary = definitions.poses[pose_id]
-	var item: Dictionary = definitions.items.get(item_id,{"tip":[55,45],"butt":[190,195],"grip":[140,125],"length":220})
+	var item: Dictionary = definitions.items[item_id]
 	var mask = get_pose_mask(pose_id,pose_data)
 	body_material.set_shader_parameter("pose_mask",mask)
 	hand_material.set_shader_parameter("pose_mask",mask)
+	hands.material = hand_material
 	hands.texture = source.texture
+	hands.visible = true
+	weapon.z_index = 0
 	weapon.texture = DB.texture(DB.items[item_id].icon)
+	grip_position = point(pose_data.grip)
+	place_weapon(item, point(pose_data.direction).normalized(), pose_data.get("flip",false))
+
+func set_combat_frame(frame: Dictionary, staff_axis: Vector2, behind: bool) -> void:
+	combat_frame = frame
+	combat_axis = staff_axis
+	combat_behind = behind
+	if source.texture != frame.texture:
+		source.texture = frame.texture
+	else:
+		refresh_combat_weapon()
+
+func refresh_combat_weapon() -> void:
+	var texture: AtlasTexture = combat_frame.texture
+	var atlas_size := texture.atlas.get_size()
+	var grip := point(combat_frame.grip)
+	pose_id = combat_frame.id
+	grip_position = grip - texture.region.position
+	visible = true
+	source.material = null
+	hands.material = combat_hand_material
+	hands.texture = texture
+	hands.visible = not combat_behind
+	combat_hand_material.set_shader_parameter("hand_uv", grip / atlas_size)
+	combat_hand_material.set_shader_parameter("hand_radius", point(combat_frame.hand) / atlas_size)
+	combat_hand_material.set_shader_parameter("other_hand_uv", point(combat_frame.get("other_grip", [-100, -100])) / atlas_size)
+	weapon.z_index = -1 if combat_behind else 0
+	if item_id == "repair_staff":
+		if repair_sprite == null:
+			repair_sprite = AtlasTexture.new()
+			repair_sprite.atlas = DB.texture("assets/characters/hero/combat/repair_staff.png")
+			repair_sprite.region = REPAIR_STAFF_RECT
+			repair_sprite.filter_clip = true
+		weapon.texture = repair_sprite
+	else:
+		weapon.texture = DB.texture(DB.items[item_id].icon)
+	var item: Dictionary = definitions.items.get(item_id,REPAIR_STAFF)
+	var shorten := combat_axis.length()
+	place_weapon(item,combat_axis.normalized(),combat_axis.x > 0.0,shorten,1.0 / source.scale.x)
+
+func place_weapon(item: Dictionary, direction: Vector2, flip: bool, foreshorten := 1.0, pose_scale := 1.0) -> void:
 	var tip = point(item.tip)
 	var butt = point(item.butt)
 	var grip = point(item.grip)
-	var direction = point(pose_data.direction).normalized()
-	grip_position = point(pose_data.grip)
 	# 翻转装饰所在侧，让流苏和丝带避开脸部；棍轴与握持点保持不变。
 	var axis = (tip-butt).normalized()
 	var across = Vector2(-axis.y,axis.x)
 	var target_across = Vector2(-direction.y,direction.x)
-	if pose_data.get("flip",false):
+	if flip:
 		target_across *= -1
-	var length_scale = float(item.length)/(tip-butt).length()
-	var width_scale = length_scale*float(item.get("width_ratio",1.0))
+	var base_scale = pose_scale * float(item.length)/(tip-butt).length()
+	var length_scale = base_scale * foreshorten
+	var width_scale = base_scale * float(item.get("width_ratio",1.0)) * lerpf(0.72,1.0,foreshorten)
 	# 图片里的棍轴是斜向的：在棍轴的垂直方向收细，保持棍长与手中锚点。
 	var placement = Transform2D(
 		direction*axis.x*length_scale + target_across*across.x*width_scale,
@@ -80,15 +136,12 @@ func refresh_pose(force_weapon: bool = false) -> void:
 	placement.origin = grip_position - placement*grip
 	weapon.transform = placement
 
-func spin(progress: float) -> void:
-	arc_swing(TAU*progress)
+func staff_tip() -> Vector2:
+	var item: Dictionary = definitions.items.get(item_id,REPAIR_STAFF)
+	return weapon.to_global(point(item.tip))
 
-func arc_swing(angle: float) -> void:
-	refresh_pose(true)
-	if not visible: return
-	var turn = Transform2D(angle,Vector2.ZERO)
-	var before = weapon.transform
-	weapon.transform = Transform2D(turn*before.x,turn*before.y,grip_position+turn*(before.origin-grip_position))
+func casting_palm() -> Vector2:
+	return source.to_global(point(combat_frame.palm) - combat_frame.texture.region.position)
 
 static func point(value: Array) -> Vector2:
 	return Vector2(value[0],value[1])

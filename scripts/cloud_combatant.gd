@@ -22,7 +22,8 @@ func build(body_size: Vector2, hurt_size: Vector2, world_collision: bool) -> voi
 	max_hp = hp
 	collision_layer = 4
 	collision_mask = 1 if world_collision else 0
-	platform_floor_layers = 0
+	platform_floor_layers = 1 if world_collision else 0
+	platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
 	add_child(rectangle(body_size))
 	hurtbox = Area2D.new()
 	hurtbox.name = "HurtBox"

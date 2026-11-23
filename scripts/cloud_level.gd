@@ -7,6 +7,7 @@ const CloudEnemy = preload("res://scripts/cloud_enemy.gd")
 const CloudBoss = preload("res://scripts/cloud_boss.gd")
 const CloudShot = preload("res://scripts/cloud_shot.gd")
 const CloudStrike = preload("res://scripts/cloud_strike.gd")
+const SummitBase = preload("res://scripts/cloud_summit_base.gd")
 const LanternArt = preload("res://scripts/lantern_art.gd")
 const EMBER_FLIGHT_TIME := 1.65
 
@@ -21,6 +22,10 @@ var rest_visited := false
 var ember: Sprite2D
 var ember_source := Vector2.ZERO
 var flight_time := 0.0
+var summit_ground: SummitBase
+var summit_view := false
+var dropping_platforms: Dictionary = {}
+var jump_sole_offset := Vector2.ZERO
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
@@ -28,9 +33,19 @@ func _ready() -> void:
 	victory_scroll_delay = EMBER_FLIGHT_TIME
 	popup_outline = Color("3e2b51")
 	settings = DB.read_json("level_03")
+	# The tucked jump drawing ends above its shared anchor. Align its visible sole
+	# with the actual feet so a cloud cannot appear reached while still out of range.
+	var jump_bounds: Rect2i = DB.pose("hero", "jump").get_image().get_used_rect()
+	jump_sole_offset.y = float(DB.art.actors.hero.anchor_px[1]) - float(jump_bounds.end.y)
+	if not InputMap.has_action("cloud_descend"):
+		InputMap.add_action("cloud_descend")
+		var down := InputEventKey.new()
+		down.physical_keycode = KEY_S
+		InputMap.action_add_event("cloud_descend", down)
 	world_width = float(settings.world_size[0])
 	bounds = Vector2(0, world_width)
 	scenery = CloudScenery.new()
+	scenery.floor_y = float(settings.floor_y)
 	add_child(scenery)
 	for id: String in settings.platforms:
 		var entry: Array = settings.platforms[id]
@@ -40,22 +55,33 @@ func _ready() -> void:
 		platform.width = entry[1] - entry[0]
 		platform.position = Vector2((entry[0] + entry[1]) * 0.5, entry[2])
 		platform.style = entry[3]
+		if platform.style == "moving":
+			var motion: Dictionary = settings.platform_motion[id]
+			platform.motion_min_x = motion.center_min_x
+			platform.motion_max_x = motion.center_max_x
+			platform.motion_period = motion.period
 		add_child(platform)
 		platforms[id] = platform
 	summit = platforms.P24
 	boss_left = summit.left()
 	boss_right = summit.right()
 	boss_camera_x = summit.position.x
-	wall(Vector2(-20, 1300), Vector2(40, 4200), self)
-	wall(Vector2(world_width + 20, 1300), Vector2(40, 4200), self)
+	summit_ground = SummitBase.new()
+	summit_ground.left_edge = boss_left
+	summit_ground.right_edge = boss_right
+	summit_ground.summit_y = summit.position.y
+	summit_ground.rim_height = summit.visual_height()
+	summit_ground.visible = false
+	add_child(summit_ground)
+	var wall_height := float(settings.world_size[1]) + 1400.0
+	for x in [-20.0, world_width + 20.0]:
+		wall(Vector2(x, (float(settings.world_size[1]) - 1000.0) * 0.5), Vector2(40, wall_height), self)
 
 	cleared = Session.checkpoint.get("cleared_encounter_ids", []).duplicate()
 	claimed = Session.checkpoint.get("encounter_reward_claims", []).duplicate()
 	boss_done = Session.checkpoint.get("boss_defeated", false)
 	victory_finished = boss_done
-	if Session.checkpoint.get("checkpoint_id", "run_start") == "run_start":
-		var first: Dictionary = settings.encounters[0]
-		remember_landing(first.id, first.entry, first.rest_x)
+	restore_landing()
 
 	actors = Node2D.new()
 	shots = Node2D.new()
@@ -65,6 +91,8 @@ func _ready() -> void:
 	add_child(gates)
 	player = Player.new()
 	player.arena = self
+	# Keep the established jump arc when stepping off the wind-borne platform.
+	player.platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
 	var spawn: Array = Session.checkpoint.spawn
 	player.position = Vector2(spawn[0], spawn[1] - 1.0)
 	actors.add_child(player)
@@ -83,6 +111,8 @@ func _ready() -> void:
 	lantern.z_index = -1
 	add_child(lantern)
 	if boss_done:
+		summit_view = true
+		summit_ground.visible = true
 		scenery.light_pavilion()
 
 func floor_platform(body: CharacterBody2D) -> CloudPlatform:
@@ -95,24 +125,51 @@ func floor_platform(body: CharacterBody2D) -> CloudPlatform:
 			return surface
 	return null
 
+func jump_pose_offset() -> Vector2:
+	return jump_sole_offset
+
 func remember_landing(id: String, platform: String, x: float) -> void:
 	Session.checkpoint.checkpoint_id = id
 	Session.checkpoint.spawn = [x, platforms[platform].position.y]
+	Session.checkpoint.cloud_layout_version = int(settings.layout_version)
+
+func restore_landing() -> void:
+	# Logical checkpoints survive a layout change; old absolute heights do not.
+	if boss_done:
+		Session.checkpoint.spawn = settings.restored_shrine.position.duplicate()
+		return
+	var id: String = Session.checkpoint.get("checkpoint_id", "run_start")
+	if id == "cloud_stag":
+		remember_landing(id, settings.boss.retry_platform, settings.boss.retry_x)
+		return
+	for encounter: Dictionary in settings.encounters:
+		if encounter.id == id:
+			remember_landing(id, encounter.entry, encounter.rest_x)
+			return
+	var first: Dictionary = settings.encounters[0]
+	remember_landing(first.id, first.entry, first.rest_x)
 
 func camera_position() -> Vector2:
 	var falling := smoothstep(90.0, 650.0, player.velocity.y)
 	var lead := lerpf(151.0, 65.0, falling)
-	return Vector2(world_width * 0.5, -126.0 if boss_started else clampf(player.position.y - lead, -126.0, 2883.0))
+	return Vector2(world_width * 0.5, -245.0 if boss_started or summit_view else clampf(player.position.y - lead, -245.0, float(settings.floor_y) - 117.0))
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
+	update_drop_through()
 	if player.dead:
 		return
+	var floor_ := floor_platform(player)
+	if floor_ == summit:
+		summit_view = true
+	elif not boss_started and player.position.y > summit.position.y + 24.0:
+		summit_view = false
+	summit_ground.visible = summit_view or boss_started
 	if player.position.y > float(settings.world_size[1]):
 		player.fall_into_abyss()
 		return
 	if not boss_started and not boss_done:
-		update_progress(floor_platform(player))
+		update_progress(floor_)
 	if cutscene_active:
 		update_ember(delta)
 	camera.position = camera.position.lerp(camera_position(), 1.0 - exp(-delta * 7.8))
@@ -136,10 +193,41 @@ func update_progress(floor_: CloudPlatform) -> void:
 		if cleared.size() == settings.encounters.size():
 			start_boss()
 		else:
-			message("清理剩余小怪 · 可从长台右沿退回下方")
+			message("清理剩余小怪 · S + K 穿过峰顶返回下层")
 	if floor_ == platforms[settings.boss.retry_platform] and cleared.size() == settings.encounters.size() and Session.checkpoint.checkpoint_id != "cloud_stag":
 		remember_landing("cloud_stag", settings.boss.retry_platform, settings.boss.retry_x)
 	summit_touching = standing_on_top
+
+func wants_drop_through() -> bool:
+	return Input.is_action_pressed("cloud_descend") and floor_platform(player) != null
+
+func drop_through_platform() -> bool:
+	var platform := floor_platform(player)
+	if platform == null:
+		return false
+	if boss_started and not boss_done:
+		message("终战进行中 · 留在峰顶迎战")
+		return true
+	player.add_collision_exception_with(platform)
+	dropping_platforms[platform] = 0.0
+	player.jump_buffer = 0.0
+	player.coyote = 0.0
+	player.jump_count = 1
+	player.velocity.y = maxf(player.velocity.y, 90.0)
+	if platform == summit:
+		summit_view = false
+		summit_ground.visible = false
+	return true
+
+func update_drop_through() -> void:
+	for platform in dropping_platforms.keys():
+		if not is_instance_valid(platform):
+			dropping_platforms.erase(platform)
+			continue
+		dropping_platforms[platform] += get_physics_process_delta_time()
+		if player.position.y - 128.0 > platform.position.y + 18.0 or dropping_platforms[platform] > 1.0:
+			player.remove_collision_exception_with(platform)
+			dropping_platforms.erase(platform)
 
 func begin_encounter(encounter: Dictionary) -> void:
 	active = encounter

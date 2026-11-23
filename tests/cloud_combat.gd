@@ -32,7 +32,12 @@ func platform_checks() -> void:
 			Input.action_press("move_left")
 			await frames(22)
 			Input.action_release("move_left")
-			await frames(47)
+			# Auxiliary decks now sit on readable tiers; wait for the actual lower
+			# landing instead of the former layout's shorter fall duration.
+			for i in 180:
+				await physics_frame
+				if level.floor_platform(hero) == level.platforms[test[2]]:
+					break
 			check(level.floor_platform(hero) == level.platforms[test[2]], test[0] + " drops back to " + test[2])
 
 func encounter_fixture(index: int) -> void:
@@ -47,14 +52,14 @@ func mob_checks() -> void:
 	await encounter_fixture(0)
 	var beast = level.living[0]
 	beast.position.x = 601.0
-	await place_hero(Vector2(709, 2894))
+	await place_hero(Vector2(709, level.platforms.P02.position.y - 1.0))
 	beast.state = "recover"
 	beast.timer = 1.6
 	beast.take_damage(1, -1, 150.0)
-	await frames(36)
+	await frames(64)
 	check(beast.is_on_floor() and level.floor_platform(beast) == level.platforms.P01 and beast.hp == beast.max_hp - 1,
 		"a heavy hit pushes the beast from P02 to P01 and preserves HP")
-	beast.position = Vector2(1088, 3266)
+	beast.position = Vector2(1088, float(level.settings.world_size[1]) + 6.0)
 	await frames(12)
 	check(level.floor_platform(beast) == level.platforms.P02 and beast.hp == beast.max_hp - 1,
 		"a fallen beast that misses the lower decks returns to its home deck with its current HP")
@@ -65,7 +70,7 @@ func mob_checks() -> void:
 	for mob in level.living:
 		if mob != banner:
 			mob.set_physics_process(false)
-	await place_hero(Vector2(475, 2729))
+	await place_hero(Vector2(475, level.platforms.P03.position.y - 1.0))
 	var crossed := false
 	for i in 185:
 		for shot in level.shots.get_children():
@@ -80,7 +85,7 @@ func mob_checks() -> void:
 	while level.living.size() > 1:
 		var mob = level.living[0]
 		mob.take_damage(mob.hp)
-	await place_hero(Vector2(1020, 349))
+	await place_hero(Vector2(1020, level.platforms.P22.position.y - 1.0))
 	var crow = level.living[0]
 	var lowest: float = crow.position.y
 	for i in 1600:
@@ -99,13 +104,14 @@ func mob_checks() -> void:
 				last_attack = i
 		await physics_frame
 	release()
-	check(crow.dead and not hero.dead and level.cleared.size() == 4 and lowest > 275.0,
+	check(crow.dead and not hero.dead and level.cleared.size() == 4 and lowest > level.platforms.P22.position.y - 75.0,
 		"the last crow crosses tiers, dives to melee height, and can be cleared using normal attacks")
 
 func setup(save_name := "combat_verification", enter_cloud := true) -> void:
 	session = root.get_node("Session")
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/cloud"))
 	session.save_path = "res://validation/cloud/" + save_name + ".json"
+	session.presentation_path = "res://validation/cloud/" + save_name + "_presentation.json"
 	session.presentation.opening_seen = true
 	session.new_game()
 	session.profile.level = 7
@@ -198,10 +204,14 @@ func fight_stag() -> void:
 		keys.append(encounter.id)
 	session.checkpoint.cleared_encounter_ids = keys
 	session.checkpoint.checkpoint_id = "cloud_stag"
+	# Load the former layout's absolute coordinate to exercise logical migration.
 	session.checkpoint.spawn = [659, 185]
+	session.checkpoint.cloud_layout_version = 1
 	game.retry()
 	bind_level()
 	await frames(6)
+	check(level.floor_platform(hero) == level.platforms.P23 and session.checkpoint.spawn[1] == level.platforms.P23.position.y,
+		"the former summit checkpoint migrates to the new P23 height")
 	check(await jump_to("P24", 659, 2), "fight starts by jumping through the summit deck")
 
 func beat_stag() -> bool:

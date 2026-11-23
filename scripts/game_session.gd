@@ -23,6 +23,11 @@ func _ready() -> void:
 	elif "--vfx-test" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/vfx"))
 		save_path = "res://validation/vfx/save.json"
+	elif "--sunfall-test" in OS.get_cmdline_user_args():
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/sunfall"))
+		save_path = "res://validation/sunfall/save.json"
+	elif "--awakening-test" in OS.get_cmdline_user_args():
+		save_path = "user://awakening_verification.json"
 	elif "--sea-test" in OS.get_cmdline_user_args() or "--sea-preview" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/sea"))
 		save_path = "res://validation/sea/verification.json"
@@ -76,7 +81,7 @@ func initial_profile() -> Dictionary:
 func ensure_skill_levels() -> void:
 	if not profile.has("skill_levels") or not profile.skill_levels is Dictionary:
 		profile.skill_levels = {}
-	for skill in ["dash","lantern_wheel","tidal_spin"]:
+	for skill in DB.combat.skills:
 		if not profile.skill_levels.has(skill):
 			profile.skill_levels[skill] = 1 if skill in profile.learned_skills else 0
 		profile.skill_levels[skill] = clampi(int(profile.skill_levels[skill]),0,int(DB.growth.skill_upgrade.max_level))
@@ -84,6 +89,17 @@ func ensure_skill_levels() -> void:
 func skill_level(skill: String) -> int:
 	ensure_skill_levels()
 	return int(profile.skill_levels.get(skill,0))
+
+func awakening_points() -> int:
+	ensure_skill_levels()
+	var points := 0
+	for skill in DB.combat.skills:
+		if skill in profile.learned_skills:
+			points += maxi(0, int(profile.skill_levels[skill]) - 1)
+	return points
+
+func awakening_unlocked() -> bool:
+	return awakening_points() >= int(DB.combat.awakening.unlock_points)
 
 func skill_cooldown(skill: String) -> float:
 	var level = skill_level(skill)
@@ -114,7 +130,7 @@ func new_game() -> bool:
 	var old_profile = profile.duplicate(true)
 	var old_checkpoint = checkpoint.duplicate(true)
 	profile = initial_profile()
-	profile["skill_levels"] = {"dash":1,"lantern_wheel":0}
+	ensure_skill_levels()
 	checkpoint = {}
 	if commit():
 		return true
