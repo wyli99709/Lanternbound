@@ -65,10 +65,10 @@ func run() -> void:
 	await ticks(6)
 	var field = game.level
 	var hero = field.player
-	key(KEY_P, true)
+	key(KEY_F, true)
 	await ticks(2)
-	key(KEY_P, false)
-	expect(hero.state == "idle" and hero.cooldowns.sunfall == 0.0, "physical P respects the lock")
+	key(KEY_F, false)
+	expect(hero.state == "idle" and hero.cooldowns.sunfall == 0.0, "physical F respects the lock")
 	if capture:
 		await ticks(365)
 
@@ -93,8 +93,10 @@ func run() -> void:
 	await capture_frame("skills.png")
 	game.close_overlay()
 	await ticks(2)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	expect(game.field_hud.slots.has("sunfall") and game.status_frame.skill_states == [1, 1, 1, 1, -1],
-		"skill slot and readiness pips include P")
+		"skill slot and readiness pips include F")
 
 	field.set_physics_process(false)
 	hero.position = Vector2(555.0, 620.0)
@@ -137,13 +139,13 @@ func cast_and_check(hero, ahead, behind, outside) -> void:
 	if capture:
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUTPUT + "frames"))
 		await capture_frame("frames/000.png")
-	key(KEY_P, true)
+	key(KEY_F, true)
 	for i in range(1, 147):
 		await ticks(1)
 		if i == 2:
-			key(KEY_P, false)
+			key(KEY_F, false)
 			expect(hero.state == "sunfall" and hero.cooldowns.sunfall > 21.9 and hero.visual.is_visible_in_tree(),
-				"physical P starts the cooldown and the visible windup")
+				"physical F starts the cooldown and the visible windup")
 		if i == 30 and not capture:
 			var hp: int = hero.hp
 			expect(not hero.take_damage(hp + 1) and hero.state == "sunfall" and hero.hp == hp,
@@ -185,11 +187,10 @@ func cast_and_check(hero, ahead, behind, outside) -> void:
 		"the landing blow is the strongest and a mark only detonates once")
 	expect(behind.velocity.x < 0 and ahead.velocity.x > 0, "impact knocks ground targets outward")
 	var cast_sounds := sounds.slice(sound_start)
-	expect(cast_sounds.count(&"sunfall_charge") == 1 and cast_sounds.count(&"sunfall_cut") == 5
-		and cast_sounds.count(&"sunfall_impact") == 1, "audio matches each step of the cast")
-	key(KEY_P, true)
+	expect(cast_sounds.count(&"sunfall") == 1, "cast plays the F recording once")
+	key(KEY_F, true)
 	await ticks(2)
-	key(KEY_P, false)
+	key(KEY_F, false)
 	expect(hero.state == "idle" and hero.cooldowns.sunfall > 19.0, "a second press cannot skip the cooldown")
 
 
@@ -218,9 +219,9 @@ func check_floor(chapter: String) -> void:
 	var hero = game.level.player
 	expect(hero.is_on_floor(), chapter + " begins on its actual floor")
 	hero.facing = -1
-	key(KEY_P, true)
+	key(KEY_F, true)
 	await ticks(2)
-	key(KEY_P, false)
+	key(KEY_F, false)
 	await ticks(88)
 	expect(hero.sunfall.cut_index == 5 and hero.sunfall.landed_at >= DB.combat.skills.sunfall.dive_at
 		and hero.is_on_floor() and hero.visual.scale.x < 0.0 and hero.visual.is_visible_in_tree(),

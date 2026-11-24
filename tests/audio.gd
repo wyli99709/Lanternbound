@@ -36,9 +36,9 @@ func check_music_loops() -> void:
 		check(GameAudio.music_player.playing and GameAudio.music_player.get_playback_position() < 2.0, "music wraps to the beginning after the end " + id)
 
 func run() -> void:
-	check(GameAudio.SOUNDS.size() == 35 and
+	check(GameAudio.SOUNDS.size() == 31 and
 		GameAudio.SOUNDS.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0),
-		"all 35 active sound mappings load with nonzero duration")
+		"all 31 active sound mappings load with nonzero duration")
 	check(GameAudio.SOUNDS[&"tidal_spin"].resource_path == "res://assets/audio/sfx2/08.wav", "new sound 08 replaces O skill release")
 	check(GameAudio.SOUNDS[&"dragon_wave_cast"].resource_path == "res://assets/audio/sfx2/13.wav", "sound 13 is enabled for wave release as requested")
 	check(GameAudio.MUSIC.size() == 4 and GameAudio.MUSIC.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0), "all four delivered music tracks load")
@@ -86,6 +86,14 @@ func run() -> void:
 	var target = level.spawn_enemy("bamboo_guardian", player.position + Vector2(65,0))
 	target.set_physics_process(false)
 	await frames(3)
+	events.clear()
+	player.start_action("air", DB.combat.air_attack)
+	check(events == [&"swing_1"], "air attack plays its swing before contact")
+	player.action_time = float(player.action.active[0]) + 0.01
+	player.update_action()
+	player.update_action()
+	check(events == [&"swing_1", &"hit_1"], "air attack plays one impact sound on actual damage")
+	player.clear_action()
 	for index in 3:
 		events.clear()
 		player.start_combo(index)

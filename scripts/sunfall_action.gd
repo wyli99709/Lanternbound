@@ -17,7 +17,7 @@ func begin(hero) -> void:
 	cut_index = 0
 	attack = Hit.new(Motion.point(hero.action.launch_size), 16)
 	damage_scale = Session.skill_damage_multiplier("sunfall")
-	GameAudio.play_sfx(&"sunfall_charge")
+	GameAudio.play_sfx(&"sunfall")
 
 
 func update(hero) -> void:
@@ -35,7 +35,6 @@ func update(hero) -> void:
 	Motion.apply(hero, "sunfall", minf(time / (float(config.dive_at) + 0.12), 1.0))
 	if cut_index < config.cuts.size() and time >= config.cuts[cut_index][0]:
 		Effect.emit(hero.arena, hero.global_position, Effect.Kind.CUT, hero.facing, cut_index)
-		GameAudio.play_sfx(&"sunfall_cut", 1.0 + cut_index * 0.065)
 		var multiplier: float = config.cuts[cut_index][1]
 		cut_index += 1
 		pulse(hero, config.air_size, config.air_offset, multiplier, 12.0)
@@ -70,7 +69,6 @@ func after_move(hero) -> bool:
 	hero.visual.show()
 	var config: Dictionary = hero.action
 	Effect.emit(hero.arena, hero.global_position, Effect.Kind.IMPACT, hero.facing)
-	GameAudio.play_sfx(&"sunfall_impact")
 	pulse(hero, config.impact_size, config.impact_offset, config.impact_damage, 186.0, true)
 	hero.arena.shake = maxf(hero.arena.shake, 5.5)
 	return true

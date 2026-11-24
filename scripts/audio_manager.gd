@@ -32,12 +32,8 @@ const SOUNDS := {
 	&"dragon_pearl_cast": preload("res://assets/audio/sfx2/12.wav"),
 	&"dragon_wave_cast": preload("res://assets/audio/sfx2/13.wav"),
 	&"mob_hit": preload("res://assets/audio/sfx2/14.wav"),
-	&"sunfall_charge": preload("res://assets/audio/sfx/sunfall_charge.wav"),
-	&"sunfall_cut": preload("res://assets/audio/sfx/sunfall_cut.wav"),
-	&"sunfall_impact": preload("res://assets/audio/sfx/sunfall_impact.wav"),
-	&"avatar_summon": preload("res://assets/audio/sfx/avatar_summon.wav"),
-	&"avatar_punch": preload("res://assets/audio/sfx/avatar_punch.wav"),
-	&"avatar_finisher": preload("res://assets/audio/sfx/avatar_finisher.wav"),
+	&"sunfall": preload("res://assets/audio/sfx/voice_f.wav"),
+	&"golden_avatar": preload("res://assets/audio/sfx/voice_l.wav"),
 }
 const MUSIC := {
 	&"menu": preload("res://assets/audio/bgm/menu.mp3"),

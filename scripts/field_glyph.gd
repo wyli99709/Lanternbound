@@ -14,7 +14,7 @@ const TECHNIQUES := [
 		"description": "旋身挥击，同时打击左右两侧。", "color": Color("9bd6df"),
 	},
 	{
-		"id": "sunfall", "key": "P", "title": "坠日斩", "role": "终结爆发",
+		"id": "sunfall", "key": "F", "title": "坠日斩", "role": "终结爆发",
 		"description": "从地面起招，腾空五连斩，坠地引爆火浪。", "color": Color("ffc180"),
 	},
 ]

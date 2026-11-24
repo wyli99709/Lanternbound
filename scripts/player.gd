@@ -236,6 +236,8 @@ func start_action(kind: String, config: Dictionary) -> void:
 	wheel_catch_remaining = 0.0
 	if kind == "attack":
 		GameAudio.play_sfx(StringName("swing_%d" % (combo + 1)))
+	elif kind == "air":
+		GameAudio.play_sfx(&"swing_1")
 	elif kind in ["dash", "lantern_wheel", "tidal_spin"]:
 		GameAudio.play_sfx(StringName(kind))
 	if config.has("hitbox_size"):
@@ -326,6 +328,8 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 	if landed:
 		if state == "attack" and not skill:
 			GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
+		elif state == "air" and not skill:
+			GameAudio.play_sfx(&"hit_1")
 		if burst or not has_own_impact:
 			var point = Vector2(clampf(global_position.x,target.global_position.x-32,target.global_position.x+32),target.global_position.y+(-20 if target.group=="moth" else -75))
 			if burst: point.x = target.global_position.x

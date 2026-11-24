@@ -130,6 +130,8 @@ func run() -> void:
 		GameAudio.quit_game(1)
 		return
 	await ticks(2)
+	await get_tree().process_frame
+	await get_tree().process_frame
 	expect(game.field_hud.slots.has_all(["sunfall", "golden_avatar"])
 		and game.status_frame.skill_states == [1, 1, 1, 1, 1], "P and L have separate ready slots")
 	await tap(KEY_P)
@@ -222,8 +224,7 @@ func cast(hero, targets: Array) -> void:
 		"the last hit is the strongest")
 	expect(hero.state == "idle" and not is_instance_valid(hero.awakening.view), "the avatar clears after recovery")
 	var sequence := sounds.slice(first_sound)
-	expect(sequence.count(&"avatar_summon") == 1 and sequence.count(&"avatar_punch") == 4
-		and sequence.count(&"avatar_finisher") == 1, "the summon and five releases emit their audio")
+	expect(sequence.count(&"golden_avatar") == 1, "summon plays the L recording once")
 	await tap(KEY_L)
 	expect(hero.state == "idle" and hero.cooldowns.golden_avatar > 28.0,
 		"pressing L again respects the independent cooldown")
