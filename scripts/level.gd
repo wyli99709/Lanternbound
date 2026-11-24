@@ -5,6 +5,7 @@ const Enemy = preload("res://scripts/enemy.gd")
 const MountainTerrain = preload("res://scripts/mountain_terrain.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const SandPickup = preload("res://scripts/sand_pickup.gd")
+const ProceduralHitVFX = preload("res://scripts/procedural_hit_vfx.gd")
 signal died
 signal finished
 signal notice(text: String)
@@ -16,6 +17,7 @@ var player
 var camera: Camera2D
 var actors: Node2D
 var shots: Node2D
+var procedural_hit_vfx: ProceduralHitVFX
 var gates: Node2D
 var terrain: MountainTerrain
 var cleared: Array = []
@@ -56,6 +58,8 @@ var water_notice_shown := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	procedural_hit_vfx = ProceduralHitVFX.new()
+	add_child(procedural_hit_vfx)
 	world_width = float(DB.level.world_size[0])
 	safe_shrine_x = float(DB.level.checkpoint.position[0])
 	restored_shrine_x = float(DB.level.restored_shrine.position[0])

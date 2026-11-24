@@ -330,7 +330,9 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 			GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
 		elif state == "air" and not skill:
 			GameAudio.play_sfx(&"hit_1")
-		if burst or not has_own_impact:
+		if is_instance_valid(arena.procedural_hit_vfx) and (skill or state in ["attack", "air"]):
+			arena.procedural_hit_vfx.emit(target, direction, skill or (state == "attack" and combo == 2))
+		elif burst or not has_own_impact:
 			var point = Vector2(clampf(global_position.x,target.global_position.x-32,target.global_position.x+32),target.global_position.y+(-20 if target.group=="moth" else -75))
 			if burst: point.x = target.global_position.x
 			VFX.emit(arena,point,"burst" if burst else "impact",direction,1.25 if mark else 0.8)

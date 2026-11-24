@@ -68,7 +68,7 @@ func strike(hero, profile: Dictionary, elapsed: float, heavy: bool) -> void:
 	for target in pass_hit.targets(hero, strike_origin + center):
 		var landed: bool = hero.deal_hit(target, float(profile.damage), true, false, pass_hit,
 			165.0 if heavy else 36.0, strike_facing)
-		if landed:
+		if landed and not is_instance_valid(hero.arena.procedural_hit_vfx):
 			var spot: Vector2 = target.global_position
 			spot.y -= 16.0 if target.group == "moth" else 73.0
 			Effect.emit_hit(hero.arena, spot, strike_facing, heavy)

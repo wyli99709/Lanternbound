@@ -87,12 +87,17 @@ func run() -> void:
 	target.set_physics_process(false)
 	await frames(3)
 	events.clear()
+	player.combo = 2
+	var impacts_before: int = level.procedural_hit_vfx.impacts.size()
 	player.start_action("air", DB.combat.air_attack)
 	check(events == [&"swing_1"], "air attack plays its swing before contact")
+	check(level.procedural_hit_vfx.impacts.size() == impacts_before, "air attack startup does not emit a hit effect")
 	player.action_time = float(player.action.active[0]) + 0.01
 	player.update_action()
 	player.update_action()
 	check(events == [&"swing_1", &"hit_1"], "air attack plays one impact sound on actual damage")
+	check(level.procedural_hit_vfx.impacts.size() == impacts_before + 1 and not level.procedural_hit_vfx.impacts.back().heavy,
+		"air attack emits one light hit effect even after the third ground combo")
 	player.clear_action()
 	for index in 3:
 		events.clear()

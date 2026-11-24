@@ -85,7 +85,8 @@ func pulse(hero, size: Array, offset: Array, multiplier: float, knock: float, ra
 			direction = -1
 		elif radial and target.global_position.x > hero.global_position.x:
 			direction = 1
-		if hero.deal_hit(target, multiplier * damage_scale, true, false, attack, knock, direction):
+		var landed: bool = hero.deal_hit(target, multiplier * damage_scale, true, false, attack, knock, direction)
+		if landed and not is_instance_valid(hero.arena.procedural_hit_vfx):
 			var point: Vector2 = target.global_position
 			point.y -= 18.0 if target.group == "moth" else 61.0
 			Effect.emit(hero.arena, point, Effect.Kind.HIT, direction, int(radial))
