@@ -326,6 +326,10 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 	target.take_damage(amount,direction,knock,burst)
 	var landed = target.hp<before_hp
 	if landed:
+		if is_instance_valid(arena.combat_hud_fx):
+			var popup_at: Vector2 = target.global_position + Vector2(0, -38 if target.group == "moth" else -105)
+			if arena.combat_hud_fx.record_hit(popup_at, before_hp - target.hp, cooldowns, direction):
+				GameAudio.play_sfx(&"cooldown_ready")
 		if state == "attack" and not skill:
 			GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
 		elif state == "air" and not skill:

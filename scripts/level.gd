@@ -18,6 +18,7 @@ var camera: Camera2D
 var actors: Node2D
 var shots: Node2D
 var procedural_hit_vfx: ProceduralHitVFX
+var combat_hud_fx: Node2D
 var gates: Node2D
 var terrain: MountainTerrain
 var cleared: Array = []

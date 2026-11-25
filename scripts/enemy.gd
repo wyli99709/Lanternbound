@@ -21,6 +21,8 @@ var death_previous_hp := 0.0
 var death_display_hp := 0.0
 var death_bar_alpha := 1.0
 var display_hp: float = 0.0
+var bar_hit_age := 1.0
+var bar_trail_start := 0.0
 var guard_deck := Rect2()
 
 func _ready() -> void:
@@ -48,7 +50,11 @@ func _physics_process(delta: float) -> void:
 	animate(delta)
 	mark_time = maxf(0, mark_time-delta)
 	stagger = maxf(0,stagger-delta)
-	display_hp = move_toward(display_hp,float(hp),delta*maxf(40.0,float(max_hp)*3.0))
+	if is_instance_valid(arena.combat_hud_fx):
+		bar_hit_age += delta
+		display_hp = lerpf(bar_trail_start, float(hp), smoothstep(0.42, 0.85, bar_hit_age))
+	else:
+		display_hp = move_toward(display_hp,float(hp),delta*maxf(40.0,float(max_hp)*3.0))
 	phase_time -= delta
 	if group == "moth":
 		moth_ai(delta)
@@ -223,8 +229,13 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 		return
 	var previous_hp: int = int(hp)
 	hp = maxi(0,hp-amount)
+	if hp < previous_hp and is_instance_valid(arena.combat_hud_fx):
+		bar_trail_start = maxf(display_hp, float(previous_hp))
+		display_hp = bar_trail_start
+		bar_hit_age = 0.0
 	flash = 0.09
-	arena.popup(global_position+Vector2(0,-105 if group!="moth" else -38),str(amount)+( " · 灯印" if burst else ""),Color("f6a04d") if burst else Color("f5e9c7"))
+	if not is_instance_valid(arena.combat_hud_fx):
+		arena.popup(global_position+Vector2(0,-105 if group!="moth" else -38),str(amount)+( " · 灯印" if burst else ""),Color("f6a04d") if burst else Color("f5e9c7"))
 	if group!="boss":
 		velocity.x = direction*knock
 		stagger = 0.12
@@ -239,21 +250,50 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 		arena.enemy_defeated(self)
 
 func _draw() -> void:
+	var segmented := true
 	if dying:
-		draw_death_bar()
+		if segmented:
+			draw_segmented_bar(death_display_hp, death_display_hp, death_bar_alpha)
+		else:
+			draw_death_bar()
 		return
 	if dead:
 		return
 	var y = -250 if group=="boss" else (-130 if group=="melee" else -55)
 	var width = 120 if group=="boss" else 52
-	draw_style_box(bar_style(Color(0.05,0.16,0.13,0.8)),Rect2(-width/2,y,width,5))
-	draw_rect(Rect2(-width/2,y,width*float(display_hp)/max_hp,5),Color("e5b970"))
-	draw_rect(Rect2(-width/2,y,width*float(hp)/max_hp,5),Color("d96a55"))
+	if segmented:
+		draw_segmented_bar(float(hp), display_hp)
+	else:
+		draw_style_box(bar_style(Color(0.05,0.16,0.13,0.8)),Rect2(-width/2,y,width,5))
+		draw_rect(Rect2(-width/2,y,width*float(display_hp)/max_hp,5),Color("e5b970"))
+		draw_rect(Rect2(-width/2,y,width*float(hp)/max_hp,5),Color("d96a55"))
 	if group=="melee" and phase=="active":
 		var start := -1.15 if facing>0 else PI-1.15
 		var finish := 1.15 if facing>0 else PI+1.15
 		draw_arc(Vector2(24*facing,-52),62,start,finish,24,Color(1,0.86,0.52,0.75),5,true)
 		draw_arc(Vector2(24*facing,-52),52,start+0.12,finish-0.12,20,Color(1,0.95,0.78,0.45),2,true)
+
+func draw_segmented_bar(value: float, trail_value: float, opacity := 1.0) -> void:
+	if opacity <= 0.0:
+		return
+	var bar_size := Vector2(120, 10) if group == "boss" else Vector2(76, 7)
+	var height := -252.0 if group == "boss" else (-64.0 if group == "moth" else -139.0)
+	var rect := Rect2(Vector2(-bar_size.x * 0.5, height), bar_size)
+	var inner := rect.grow(-1.0)
+	var filled := roundf(inner.size.x * clampf(value / max_hp, 0.0, 1.0))
+	var trailing := roundf(inner.size.x * clampf(trail_value / max_hp, 0.0, 1.0))
+	draw_rect(rect, Color(Color("544161"), opacity))
+	draw_rect(inner, Color(Color("151221"), opacity))
+	if trailing > filled:
+		var lost_color := Color("fff4ed") if bar_hit_age < 0.07 else Color("ffc8ab")
+		draw_rect(Rect2(inner.position + Vector2(filled, 0), Vector2(trailing - filled, inner.size.y)), Color(lost_color, opacity))
+	if filled > 0:
+		draw_rect(Rect2(inner.position, Vector2(filled, inner.size.y)), Color(Color("e04351"), opacity))
+		draw_rect(Rect2(inner.position, Vector2(filled, 1)), Color(Color("ffadb4"), opacity))
+		draw_rect(Rect2(inner.position + Vector2(0, inner.size.y - 1), Vector2(filled, 1)), Color(Color("b52a38"), opacity))
+	for cell in range(1, 10):
+		var divider := roundf(inner.size.x * cell / 10.0)
+		draw_rect(Rect2(inner.position + Vector2(divider, 0), Vector2(1, inner.size.y)), Color(Color("170d19"), opacity))
 
 func draw_death_bar() -> void:
 	if death_bar_alpha<=0.0:

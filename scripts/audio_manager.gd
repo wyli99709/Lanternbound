@@ -33,7 +33,7 @@ const SOUNDS := {
 	&"dragon_wave_cast": preload("res://assets/audio/sfx2/13.wav"),
 	&"mob_hit": preload("res://assets/audio/sfx2/14.wav"),
 	&"sunfall": preload("res://assets/audio/sfx/voice_f.wav"),
-	&"golden_avatar": preload("res://assets/audio/sfx/voice_l.wav"),
+	&"golden_avatar": preload("res://assets/audio/sfx/voice_l_f.wav"),
 }
 const MUSIC := {
 	&"menu": preload("res://assets/audio/bgm/menu.mp3"),
