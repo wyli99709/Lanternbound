@@ -24,6 +24,7 @@ var display_hp: float = 0.0
 var bar_hit_age := 1.0
 var bar_trail_start := 0.0
 var guard_deck := Rect2()
+var jump_cooldown := 0.0
 
 func _ready() -> void:
 	config = DB.enemies[enemy_type]
@@ -50,6 +51,7 @@ func _physics_process(delta: float) -> void:
 	animate(delta)
 	mark_time = maxf(0, mark_time-delta)
 	stagger = maxf(0,stagger-delta)
+	jump_cooldown = maxf(0.0, jump_cooldown-delta)
 	if is_instance_valid(arena.combat_hud_fx):
 		bar_hit_age += delta
 		display_hp = lerpf(bar_trail_start, float(hp), smoothstep(0.42, 0.85, bar_hit_age))
@@ -75,6 +77,16 @@ func ground_ai(delta: float) -> void:
 		return
 	var dx = arena.player.position.x-position.x
 	var on_deck := on_guard_deck()
+	var dy := arena.player.position.y-position.y
+	if group == "melee" and jump_cooldown <= 0.0 and (absf(dx) > 42.0 or absf(dy) > 45.0):
+		var needs_jump := (on_deck and dy > 48.0) or (not is_on_floor() and dy < -70.0) or (is_on_floor() and dy < -70.0 and absf(dx) > 50.0)
+		if needs_jump:
+			facing = 1 if dx >= 0.0 else -1
+			velocity.y = -560.0
+			velocity.x = facing * minf(float(config.move_speed) * 1.35, 260.0)
+			jump_cooldown = 0.85
+			pose("jump")
+			return
 	if phase == "wait":
 		pose("idle")
 		if phase_time <= 0:
