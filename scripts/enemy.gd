@@ -77,9 +77,9 @@ func ground_ai(delta: float) -> void:
 		return
 	var dx = arena.player.position.x-position.x
 	var on_deck := on_guard_deck()
-	var dy := arena.player.position.y-position.y
+	var dy: float = arena.player.position.y-position.y
 	if group == "melee" and jump_cooldown <= 0.0 and (absf(dx) > 42.0 or absf(dy) > 45.0):
-		var needs_jump := (on_deck and dy > 48.0) or (not is_on_floor() and dy < -70.0) or (is_on_floor() and dy < -70.0 and absf(dx) > 50.0)
+		var needs_jump: bool = (on_deck and dy > 48.0) or (not is_on_floor() and dy < -70.0) or (is_on_floor() and dy < -70.0 and absf(dx) > 50.0)
 		if needs_jump:
 			facing = 1 if dx >= 0.0 else -1
 			velocity.y = -560.0
