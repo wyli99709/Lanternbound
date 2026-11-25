@@ -79,13 +79,16 @@ func ground_ai(delta: float) -> void:
 	var on_deck := on_guard_deck()
 	var dy: float = arena.player.position.y-position.y
 	if group == "melee" and jump_cooldown <= 0.0 and (absf(dx) > 42.0 or absf(dy) > 45.0):
-		var needs_jump: bool = (on_deck and dy > 48.0) or (not is_on_floor() and dy < -70.0) or (is_on_floor() and dy < -70.0 and absf(dx) > 50.0)
+		var player_grounded: bool = arena.player.is_on_floor()
+		var needs_jump: bool = player_grounded and ((on_deck and dy > 48.0) or (is_on_floor() and dy < -70.0 and absf(dx) > 50.0))
 		if needs_jump:
 			facing = 1 if dx >= 0.0 else -1
 			velocity.y = -560.0
 			velocity.x = facing * minf(float(config.move_speed) * 1.35, 260.0)
 			jump_cooldown = 0.85
-			pose("jump")
+			# Ground enemies share walk and attack frames. Keep the jump motion
+			# physical without requesting a missing enemy sprite frame.
+			pose("walk_a")
 			return
 	if phase == "wait":
 		pose("idle")

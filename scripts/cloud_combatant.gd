@@ -68,7 +68,8 @@ func take_damage(amount: int, direction: int = 1, knock: float = 0.0, burst: boo
 	hp = maxi(0, hp - damage)
 	flash = 0.12
 	var text_height := -261.0 if group == "boss" else -136.0
-	arena.popup(position + Vector2(-18, text_height), str(damage), Color("fff1a7"))
+	if not is_instance_valid(arena.combat_hud_fx):
+		arena.popup(position + Vector2(-18, text_height), str(damage), Color("fff1a7"))
 	if hp == 0:
 		dead = true
 		hurtbox.set_deferred("collision_layer", 0)
