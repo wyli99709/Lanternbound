@@ -1,7 +1,13 @@
 extends "res://scripts/actor.gd"
 
 const Hit = preload("res://scripts/hit.gd")
+const BossWisp = preload("res://scripts/boss_wisp.gd")
+const SoulDrain = preload("res://scripts/soul_drain.gd")
 const DECK_EDGE_INSET := 10.0
+const WISP_THRESHOLD_RATIO := 0.20
+const WISP_HEAL_RATIO := 0.05
+const WISP_TIMEOUT := 20.0
+const WISP_OFFSETS := [Vector2(-220, -48), Vector2(-145, -84), Vector2(145, -84), Vector2(220, -48)]
 var config: Dictionary
 @export var enemy_type = "wood_puppet"
 var max_hp = 44
@@ -25,6 +31,8 @@ var bar_hit_age := 1.0
 var bar_trail_start := 0.0
 var guard_deck := Rect2()
 var jump_cooldown := 0.0
+var wisp_waves: Array[Dictionary] = []
+var wisp_thresholds_triggered := 0
 
 func _ready() -> void:
 	config = DB.enemies[enemy_type]
@@ -48,6 +56,8 @@ func _physics_process(delta: float) -> void:
 		return
 	if dead or not is_instance_valid(arena.player) or arena.player.dead:
 		return
+	if group == "boss":
+		update_wisp_waves(delta)
 	animate(delta)
 	mark_time = maxf(0, mark_time-delta)
 	stagger = maxf(0,stagger-delta)
@@ -188,6 +198,105 @@ func begin_windup(a: Dictionary) -> void:
 	phase_time = a.windup
 	moves_seen[move_name] = int(moves_seen.get(move_name,0))+1
 
+func check_wisp_thresholds() -> void:
+	if group != "boss" or hp <= 0:
+		return
+	var threshold: float = float(max_hp) * WISP_THRESHOLD_RATIO
+	while wisp_thresholds_triggered < 5 and hp <= max_hp - threshold * (wisp_thresholds_triggered + 1):
+		wisp_thresholds_triggered += 1
+		summon_wisp_wave()
+
+func summon_wisp_wave() -> void:
+	var wave: Dictionary = {"wisps": [], "time_left": WISP_TIMEOUT, "state": "waiting", "effects": []}
+	for index in WISP_OFFSETS.size():
+		var wisp := BossWisp.new()
+		wisp.boss = self
+		wisp.arena = arena
+		wisp.seed = float(index) * 0.47 + float(wisp_thresholds_triggered) * 0.83
+		wisp.origin = global_position + WISP_OFFSETS[index]
+		arena.actors.add_child(wisp)
+		wave["wisps"].append(wisp)
+	wisp_waves.append(wave)
+	arena.message("竹甲守卫召出四盏魂火 · 20 秒内击破")
+
+func update_wisp_waves(delta: float) -> void:
+	for wave_index in range(wisp_waves.size() - 1, -1, -1):
+		var wave: Dictionary = wisp_waves[wave_index]
+		var survivors: Array = []
+		for wisp in wave["wisps"]:
+			if is_instance_valid(wisp) and not wisp.dead and not wisp.draining:
+				survivors.append(wisp)
+		wave["wisps"] = survivors
+		if wave["state"] == "waiting":
+			if survivors.is_empty():
+				wisp_waves.remove_at(wave_index)
+				continue
+			wave["time_left"] = float(wave["time_left"]) - delta
+			if wave["time_left"] <= 0.0:
+				begin_wisp_drain(wave)
+			wisp_waves[wave_index] = wave
+		elif wave["state"] in ["draining", "resolved"] and wave["effects"].is_empty():
+			wisp_waves.remove_at(wave_index)
+
+func on_boss_wisp_killed(wisp) -> void:
+	for wave in wisp_waves:
+		var survivors: Array = wave["wisps"]
+		survivors.erase(wisp)
+		wave["wisps"] = survivors
+
+func begin_wisp_drain(wave: Dictionary) -> void:
+	var sides := {-1: [], 1: []}
+	for wisp in wave["wisps"]:
+		if not is_instance_valid(wisp) or wisp.dead or wisp.draining:
+			continue
+		var drain_side := -1 if wisp.global_position.x < global_position.x else 1
+		sides[drain_side].append(wisp.global_position)
+		wisp.begin_drain()
+	wave["state"] = "draining"
+	wave["wisps"] = []
+	var effects: Array = []
+	for drain_side in [-1, 1]:
+		var positions: Array[Vector2] = []
+		for point in sides[drain_side]:
+			positions.append(point)
+		if positions.is_empty():
+			continue
+		var effect: SoulDrain = SoulDrain.new()
+		effect.setup(global_position, positions, drain_side)
+		effect.soul_landed.connect(_on_wisp_soul_landed)
+		effect.finished.connect(_on_wisp_drain_finished)
+		arena.add_child(effect)
+		effects.append(effect)
+	wave["effects"] = effects
+	if effects.is_empty():
+		wave["state"] = "resolved"
+
+func _on_wisp_soul_landed() -> void:
+	if dead:
+		return
+	var heal_amount := maxi(1, roundi(float(max_hp) * WISP_THRESHOLD_RATIO * WISP_HEAL_RATIO))
+	hp = mini(max_hp, hp + heal_amount)
+	display_hp = maxf(display_hp, float(hp))
+	bar_hit_age = 1.0
+	arena.popup(global_position + Vector2(0, -210), "+" + str(heal_amount), Color("72deb0"))
+	queue_redraw()
+
+func _on_wisp_drain_finished(effect) -> void:
+	for wave in wisp_waves:
+		var effects: Array = wave["effects"]
+		effects.erase(effect)
+		wave["effects"] = effects
+
+func clear_wisp_waves() -> void:
+	for wave in wisp_waves:
+		for wisp in wave["wisps"]:
+			if is_instance_valid(wisp):
+				wisp.queue_free()
+		for effect in wave["effects"]:
+			if is_instance_valid(effect):
+				effect.queue_free()
+	wisp_waves.clear()
+
 func moth_ai(delta: float) -> void:
 	var dx = arena.player.position.x-position.x
 	facing = 1 if dx>=0 else -1
@@ -221,6 +330,7 @@ func update_death(delta: float) -> void:
 ## 致命一击后不要立刻删节点：先把血条从最后一击前的血量扣到 0，
 ## 再让血条淡出，同时身体向受击方向倒地并淡出。
 func start_death(previous_hp: int, direction: int, knock: float) -> void:
+	clear_wisp_waves()
 	dead = true
 	dying = true
 	death_time = 0.0
@@ -249,6 +359,7 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 		display_hp = bar_trail_start
 		bar_hit_age = 0.0
 	flash = 0.09
+	check_wisp_thresholds()
 	if not is_instance_valid(arena.combat_hud_fx):
 		arena.popup(global_position+Vector2(0,-105 if group!="moth" else -38),str(amount)+( " · 灯印" if burst else ""),Color("f6a04d") if burst else Color("f5e9c7"))
 	if group!="boss":

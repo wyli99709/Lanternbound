@@ -122,6 +122,10 @@ func _ready() -> void:
 		add_child(test)
 	if "--rules" in OS.get_cmdline_user_args():
 		add_child(load("res://tests/rules.gd").new())
+	if "--boss-wisp-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/boss_wisp.gd").new()
+		test.game = self
+		add_child(test)
 	if "--feedback-test" in OS.get_cmdline_user_args():
 		var test = load("res://tests/feedback.gd").new()
 		test.game = self
@@ -161,7 +165,7 @@ func is_validation_launch() -> bool:
 	if "--audio-test" in OS.get_cmdline_user_args(): return true
 	if "--opening-boot-test" in OS.get_cmdline_user_args(): return false
 	for arg in OS.get_cmdline_user_args():
-		if arg in ["--performance-probe","--vfx-test","--sunfall-test","--awakening-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
+		if arg in ["--performance-probe","--vfx-test","--sunfall-test","--awakening-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--boss-wisp-test","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
 	return false
 
 func show_opening(allow_skip: bool) -> void:
