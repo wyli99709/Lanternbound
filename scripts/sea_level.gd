@@ -23,6 +23,7 @@ var navigation_gates = -1
 
 func _ready() -> void:
 	world_width = float(DB.level.world_size[0])
+	ensure_procedural_hit_vfx()
 	boss_left = float(DB.level.boss.bounds[0])
 	boss_right = float(DB.level.boss.bounds[1])
 	boss_camera_x = (boss_left+boss_right)*0.5

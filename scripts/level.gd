@@ -59,8 +59,7 @@ var water_notice_shown := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
-	procedural_hit_vfx = ProceduralHitVFX.new()
-	add_child(procedural_hit_vfx)
+	ensure_procedural_hit_vfx()
 	world_width = float(DB.level.world_size[0])
 	safe_shrine_x = float(DB.level.checkpoint.position[0])
 	restored_shrine_x = float(DB.level.restored_shrine.position[0])
@@ -116,6 +115,13 @@ func _ready() -> void:
 		cleared.clear()
 		player.position = Vector2(160,620)
 	message("A/D 移动，K 跳跃，空中再按 K 二段跳。J 普攻，U / I 灵技。")
+
+func ensure_procedural_hit_vfx() -> void:
+	if is_instance_valid(procedural_hit_vfx):
+		return
+	procedural_hit_vfx = ProceduralHitVFX.new()
+	procedural_hit_vfx.name = "ProceduralHitVFX"
+	add_child(procedural_hit_vfx)
 
 func wall(pos: Vector2, size: Vector2, parent: Node) -> StaticBody2D:
 	var body = StaticBody2D.new()

@@ -29,6 +29,7 @@ var jump_sole_offset := Vector2.ZERO
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	ensure_procedural_hit_vfx()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	victory_scroll_delay = EMBER_FLIGHT_TIME
 	popup_outline = Color("3e2b51")

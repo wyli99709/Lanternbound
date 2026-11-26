@@ -89,6 +89,7 @@ func _ready() -> void:
 	body.position.y = -shape.size.y/2
 	add_child(body)
 	var hurtbox = Area2D.new()
+	hurtbox.name = "HurtBox"
 	hurtbox.collision_layer = 16
 	hurtbox.collision_mask = 0
 	var hurt_shape = CollisionShape2D.new()
