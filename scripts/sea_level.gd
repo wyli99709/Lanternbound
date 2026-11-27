@@ -59,8 +59,8 @@ func _ready() -> void:
 		var index = mini(cleared.size(),8)
 		Session.checkpoint.spawn = stages[index].spawn.duplicate() if index<8 else [boss_left+40,620]
 		Session.checkpoint.sea_layout_version = int(DB.level.layout_version)
-	player = Player.new()
-	player.arena = self
+	if not create_active_player():
+		return
 	var start = Session.checkpoint.get("spawn",[160,620])
 	player.position = Vector2(start[0],start[1])
 	actors.add_child(player)
@@ -284,7 +284,8 @@ func enemy_defeated(enemy) -> void:
 		player.hp = mini(Session.stats().hp,player.hp+hp_gain)
 		popup(enemy.position+Vector2(0,-170),"灵砂 +%d" % enemy.config.sand,Color("e6d58a"))
 		if Session.profile.level>old:
-			message("升至%d级！四级可免费学习 O 回潮旋舞，V 打开技能修习。" % Session.profile.level)
+			var tip := "四级可免费学习 O 回潮旋舞，V 打开技能修习。" if Session.character_id() == "ashuo" else ""
+			message("升至%d级！%s" % [Session.profile.level, tip])
 	if living.is_empty(): finish_stage.call_deferred()
 
 func finish_stage() -> void:

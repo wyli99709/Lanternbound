@@ -5,6 +5,9 @@ var growth: Dictionary
 var equipment: Dictionary
 var level: Dictionary
 var registry: Dictionary
+var characters: Dictionary
+var ranged_combat: Dictionary
+var ranged_animation: Dictionary
 var art: Dictionary
 var enemies: Dictionary = {}
 var items: Dictionary = {}
@@ -16,6 +19,9 @@ func _ready() -> void:
 	equipment = read_json("equipment")
 	level = read_json("level_01")
 	registry = read_json("level_registry")
+	characters = read_json("character_registry").characters
+	ranged_combat = read_json("shuangzhi_combat")
+	ranged_animation = read_json("shuangzhi_animation")
 	art = JSON.parse_string(FileAccess.get_file_as_string("res://assets/asset_manifest.json"))
 	for e in read_json("enemies").enemies:
 		enemies[e.id] = e
@@ -48,6 +54,21 @@ func texture(path: String) -> Texture2D:
 
 func pose(group: String, frame: String) -> Texture2D:
 	return texture(art.actors[group].frames[frame].path)
+
+func character_def(character_id: String) -> Dictionary:
+	return characters.get(character_id, {})
+
+func create_player(character_id: String) -> CharacterBody2D:
+	var definition := character_def(character_id)
+	var script_path: String = definition.get("player_script", "")
+	if not art.actors.has(definition.get("art_group", "")) or not ResourceLoader.exists(script_path, "Script"):
+		push_error("角色资源不可用：" + character_id)
+		return null
+	var controller := load(script_path) as Script
+	if controller == null or not controller.can_instantiate() or controller.get_instance_base_type() != &"CharacterBody2D":
+		push_error("角色控制器不可用：" + character_id)
+		return null
+	return controller.new() as CharacterBody2D
 
 func level_entry(id: String) -> Dictionary:
 	for entry in registry.levels:

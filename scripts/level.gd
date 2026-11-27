@@ -1,6 +1,5 @@
 extends Node2D
 
-const Player = preload("res://scripts/player.gd")
 const Enemy = preload("res://scripts/enemy.gd")
 const MountainTerrain = preload("res://scripts/mountain_terrain.gd")
 const Projectile = preload("res://scripts/projectile.gd")
@@ -99,8 +98,8 @@ func _ready() -> void:
 	cleared = Session.checkpoint.get("cleared_encounter_ids",[]).duplicate()
 	boss_done = Session.checkpoint.get("boss_defeated",false)
 	victory_finished = boss_done
-	player = Player.new()
-	player.arena = self
+	if not create_active_player():
+		return
 	player.floor_snap_length = 5.0
 	var spawn = Session.checkpoint.get("spawn",[160,620])
 	player.position = Vector2(spawn[0],spawn[1])
@@ -112,7 +111,16 @@ func _ready() -> void:
 	if prototype:
 		cleared.clear()
 		player.position = Vector2(160,620)
-	message("A/D 移动，K 跳跃，空中再按 K 二段跳。J 普攻，U / I 灵技。")
+	message("A/D 移动，K 跳跃，空中再按 K 二段跳。J 点按或按住射箭。" if Session.character_id() == "shuangzhi"
+		else "A/D 移动，K 跳跃，空中再按 K 二段跳。J 普攻，U / I 灵技。")
+
+func create_active_player() -> bool:
+	player = DB.create_player(Session.character_id())
+	if not is_instance_valid(player):
+		set_physics_process(false)
+		return false
+	player.arena = self
+	return true
 
 func wall(pos: Vector2, size: Vector2, parent: Node) -> StaticBody2D:
 	var body = StaticBody2D.new()
@@ -185,7 +193,8 @@ func start_encounter(encounter: Dictionary) -> void:
 	lock_bounds(Vector2(encounter.bounds[0],encounter.bounds[1]))
 	spawn_wave()
 	if encounter.id=="tutorial":
-		message("J 衔接三段；K 二段跳；U 踏灯击，突进不提供无敌。")
+		message("J 点按或按住射箭，K 二段跳；跳起可打断拉弓。" if Session.character_id() == "shuangzhi"
+			else "J 衔接三段；K 二段跳；U 踏灯击，突进不提供无敌。")
 	else:
 		message(encounter.get("notice","竹影扰动 · 清理机关后前路开放"))
 
@@ -262,7 +271,10 @@ func enemy_defeated(enemy) -> void:
 	spawn_sand_pickup(enemy.global_position,sand_gain)
 	drop_effect(enemy.global_position)
 	if Session.profile.level>old_level:
-		message("升至 %d 级！%s" % [Session.profile.level,"第三击留下灯印，再用技能引爆。" if Session.profile.level==2 else "回灯轮已可学习，打开技能面板修习。"])
+		var tip := ""
+		if Session.character_id() == "ashuo":
+			tip = "第三击留下灯印，再用技能引爆。" if Session.profile.level == 2 else "回灯轮已可学习，打开技能面板修习。"
+		message("升至 %d 级！%s" % [Session.profile.level, tip])
 	if living.is_empty():
 		advance_wave.call_deferred()
 

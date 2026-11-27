@@ -4,7 +4,10 @@ extends Sprite2D
 func _ready() -> void:
 	centered = false
 	if texture == null:
-		texture = DB.pose("hero","idle")
+		var group: String = DB.character_def(Session.character_id()).get("art_group", "hero")
+		texture = DB.pose(group, "idle")
+	if not Session.supports_equipment():
+		return
 	var armor = preload("res://scripts/armor_visual.gd").new()
 	add_child(armor)
 	armor.setup(self)

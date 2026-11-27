@@ -35,12 +35,16 @@ var wheel_catch_remaining := 0.0
 const VFX = preload("res://scripts/vfx_art.gd")
 
 func _ready() -> void:
+	group = DB.character_def(Session.character_id()).get("art_group", "hero")
+	build_actor(Vector2(38,128),Vector2(0,-64),2,8)
+	visual.z_index = 2
+	setup_character_visuals()
+	hp = Session.stats().hp
+
+func setup_character_visuals() -> void:
 	for skill in DB.combat.skills:
 		cooldowns[skill] = 0.0
 	cooldowns.golden_avatar = 0.0
-	group = "hero"
-	build_actor(Vector2(38,128),Vector2(0,-64),2,8)
-	visual.z_index = 2
 	var armor = preload("res://scripts/armor_visual.gd").new()
 	sprite.add_child(armor)
 	armor.setup(sprite)
@@ -52,7 +56,6 @@ func _ready() -> void:
 	run_rig.visible = false
 	run_rig.footstep.connect(_on_footstep)
 	visual.add_child(run_rig)
-	hp = Session.stats().hp
 	combat_vfx = preload("res://scripts/player_vfx.gd").new()
 	combat_vfx.hero = self
 	add_child(combat_vfx)
@@ -85,23 +88,7 @@ func _physics_process(delta: float) -> void:
 		jump_count = 0
 	elif coyote<=0 and jump_count==0:
 		jump_count = 1
-	if Input.is_action_just_pressed("attack"):
-		if state == "attack" and combo < 2 and is_on_floor():
-			var window = action.get("queue_window")
-			if window != null and action_time >= window[0] - DB.combat.combo.input_buffer_seconds and action_time <= window[1]:
-				buffer_time = DB.combat.combo.input_buffer_seconds
-				queued = action_time >= window[0]
-		elif state == "idle" and hurt_lock <= 0:
-			if is_on_floor():
-				start_combo(0)
-			elif not air_used:
-				air_used = true
-				start_action("air", DB.combat.air_attack)
-	for skill in DB.combat.skills:
-		if Input.is_action_just_pressed(skill):
-			try_skill(skill)
-	if Input.is_action_just_pressed("golden_avatar"):
-		try_awakening()
+	read_combat_input(delta)
 	var direction := Input.get_axis("move_left", "move_right")
 	if state == "golden_avatar" and direction != 0.0:
 		facing = int(sign(direction))
@@ -109,7 +96,7 @@ func _physics_process(delta: float) -> void:
 		action_time += delta
 		update_action()
 	var current = arena.environment_current(self) if arena.has_method("environment_current") else Vector2.ZERO
-	if jump_buffer>0 and hurt_lock<=0 and state in ["idle","air","golden_avatar"]:
+	if jump_buffer>0 and hurt_lock<=0 and can_jump():
 		if coyote>0 and jump_count==0:
 			perform_jump(false)
 		elif not is_on_floor() and jump_count<int(DB.combat.player.max_jumps):
@@ -158,6 +145,28 @@ func _physics_process(delta: float) -> void:
 		var blink = 0.55 + 0.45 * absf(sin(clock * 24))
 		sprite.modulate.a *= blink
 		run_rig.modulate.a *= blink
+
+func read_combat_input(_delta: float) -> void:
+	if Input.is_action_just_pressed("attack"):
+		if state == "attack" and combo < 2 and is_on_floor():
+			var window = action.get("queue_window")
+			if window != null and action_time >= window[0] - DB.combat.combo.input_buffer_seconds and action_time <= window[1]:
+				buffer_time = DB.combat.combo.input_buffer_seconds
+				queued = action_time >= window[0]
+		elif state == "idle" and hurt_lock <= 0:
+			if is_on_floor():
+				start_combo(0)
+			elif not air_used:
+				air_used = true
+				start_action("air", DB.combat.air_attack)
+	for skill in DB.combat.skills:
+		if Input.is_action_just_pressed(skill):
+			try_skill(skill)
+	if Input.is_action_just_pressed("golden_avatar"):
+		try_awakening()
+
+func can_jump() -> bool:
+	return state in ["idle", "air", "golden_avatar"]
 
 func pose(frame: String) -> void:
 	if is_instance_valid(held_weapon) and not held_weapon.combat_frame.is_empty():

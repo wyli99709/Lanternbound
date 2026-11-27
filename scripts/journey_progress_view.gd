@@ -117,7 +117,7 @@ func tasks() -> void:
 	var claimed = Session.quest_claimed(selected)
 	label("第%d章 · %s" % [int(selected.trim_prefix("level_")),DB.level_entry(selected).title],Vector2(561,165),16,MUTED)
 	label(current.title,Vector2(561,202),31)
-	label(current.intro,Vector2(562,251),20,INK,550)
+	label(str(current.intro).replace("{hero}", Session.character_name()),Vector2(562,251),20,INK,550)
 	label("任务目标",Vector2(561,354),21)
 	label(current.objective + ("  1 / 1" if cleared else "  0 / 1"),Vector2(562,389),19,INK,550)
 	label("任务奖励",Vector2(561,448),21)
@@ -196,6 +196,7 @@ func achievements() -> void:
 			continue
 		var claimed = entry.id in Session.profile.journey_progress.achievement_claims
 		var ready = Session.achievement_ready(entry)
+		var unavailable: bool = not Session.achievement_available(entry)
 		var row = Panel.new()
 		row.custom_minimum_size = Vector2(697,98)
 		row.add_theme_stylebox_override("panel",Art.frame(Color("a7753ec9"),Color("805127")))
@@ -205,7 +206,8 @@ func achievements() -> void:
 		game.texture_icon(row,Art.medal(),Vector2(512,7),37)
 		label(str(int(entry.points)),Vector2(561,10),22,GOLD,0,row)
 		var id: String = entry.id
-		var claim = button("已领取" if claimed else ("领取" if ready else "未达成"),Vector2(520,55),Vector2(152,32),func():
+		var caption := "尚待开放" if unavailable else "未达成"
+		var claim = button("已领取" if claimed else ("领取" if ready else caption),Vector2(520,55),Vector2(152,32),func():
 			if Session.claim_achievement(id):
 				notice = "成就点已记入。"
 			else:

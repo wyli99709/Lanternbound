@@ -234,8 +234,11 @@ func chapter_flow(id: String, ordinal: int) -> void:
 	var view = game.overlay.get_child(0)
 	check(not view.artifacts[ordinal].lit and view.get_node_or_null("ClaimTask") != null,id+" task reward is available with unlit lamp")
 	await frames()
-	var intro = view.get_children().filter(func(node):return node is Label and node.text == Rules.chapter(id).intro)[0]
-	check(intro.size.x <= 550 and intro.get_line_count() > 1 and intro.position.y+intro.size.y <= 345,id+" task introduction wraps within its page")
+	var expected_intro := str(Rules.chapter(id).intro).replace("{hero}", Session.character_name())
+	var intros: Array = view.get_children().filter(func(node): return node is Label and node.text == expected_intro)
+	var intro: Label = intros.front() if not intros.is_empty() else null
+	check(intro != null and intro.size.x <= 550 and intro.get_line_count() > 1
+		and intro.position.y + intro.size.y <= 345, id+" task introduction wraps within its page")
 	await shot(id+"_task_ready")
 	view.get_node("ClaimTask").pressed.emit()
 	await frames(4)

@@ -84,8 +84,8 @@ func _ready() -> void:
 	add_child(actors)
 	add_child(shots)
 	add_child(gates)
-	player = Player.new()
-	player.arena = self
+	if not create_active_player():
+		return
 	# Keep the established jump arc when stepping off the wind-borne platform.
 	player.platform_on_leave = CharacterBody2D.PLATFORM_ON_LEAVE_DO_NOTHING
 	var spawn: Array = Session.checkpoint.spawn
@@ -182,7 +182,7 @@ func update_progress(floor_: CloudPlatform) -> void:
 	if floor_ == platforms.P01 and not rest_visited:
 		rest_visited = true
 		if not "level_03_rest" in Session.profile.get("shop_flags", []) and Session.unlock_spirit_at_rest():
-			message("已抵达云顶崖口 · 灯市开放灵品装备")
+			message("已抵达云顶崖口 · 灯市开放灵品装备" if Session.supports_equipment() else "已抵达云顶崖口 · 沿云台继续上行")
 
 	var standing_on_top := floor_ == summit
 	if standing_on_top and not summit_touching:

@@ -10,6 +10,7 @@ var held_movement: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	DirAccess.make_dir_recursive_absolute(out_dir)
 	call_deferred("run")
 
 func check(ok: bool, label: String) -> void:
@@ -168,7 +169,9 @@ func run() -> void:
 	key(KEY_D,false)
 	check(player.position.x>1920,"cleared room allows walking further right")
 	await get_tree().create_timer(0.2).timeout
-	check(game.hp_bar.modulate==Color.WHITE and is_instance_valid(game.skill_bar) and is_instance_valid(game.portrait_level),"portrait HP skill recovery and EXP HUD all present")
+	check(game.hp_bar.modulate == Color.WHITE and is_instance_valid(game.portrait_level)
+		and is_instance_valid(game.xp_bar) and game.field_hud.slots.has("dash"),
+		"portrait HP skill recovery and EXP HUD all present")
 	game.open_bag()
 	await snapshot("bag_in_run")
 	game.close_overlay()

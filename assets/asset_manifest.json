@@ -404,6 +404,208 @@
           ]
         }
       }
+    },
+    "shuangzhi": {
+      "canvas_px": [
+        512,
+        512
+      ],
+      "anchor_px": [
+        256,
+        456
+      ],
+      "world_scale": 0.5,
+      "frames": {
+        "idle_01": {
+          "path": "assets/characters/shuangzhi/idle_01.png"
+        },
+        "idle_02": {
+          "path": "assets/characters/shuangzhi/idle_02.png"
+        },
+        "idle_03": {
+          "path": "assets/characters/shuangzhi/idle_03.png"
+        },
+        "idle_04": {
+          "path": "assets/characters/shuangzhi/idle_04.png"
+        },
+        "idle_05": {
+          "path": "assets/characters/shuangzhi/idle_05.png"
+        },
+        "idle_06": {
+          "path": "assets/characters/shuangzhi/idle_06.png"
+        },
+        "run_01": {
+          "path": "assets/characters/shuangzhi/run_01.png"
+        },
+        "run_02": {
+          "path": "assets/characters/shuangzhi/run_02.png"
+        },
+        "run_03": {
+          "path": "assets/characters/shuangzhi/run_03.png"
+        },
+        "run_04": {
+          "path": "assets/characters/shuangzhi/run_04.png"
+        },
+        "run_05": {
+          "path": "assets/characters/shuangzhi/run_05.png"
+        },
+        "run_06": {
+          "path": "assets/characters/shuangzhi/run_06.png"
+        },
+        "jump_01": {
+          "path": "assets/characters/shuangzhi/jump_01.png"
+        },
+        "jump_02": {
+          "path": "assets/characters/shuangzhi/jump_02.png"
+        },
+        "jump_03": {
+          "path": "assets/characters/shuangzhi/jump_03.png"
+        },
+        "jump_04": {
+          "path": "assets/characters/shuangzhi/jump_04.png"
+        },
+        "jump_05": {
+          "path": "assets/characters/shuangzhi/jump_05.png"
+        },
+        "jump_06": {
+          "path": "assets/characters/shuangzhi/jump_06.png"
+        },
+        "shoot_01": {
+          "path": "assets/characters/shuangzhi/shoot_01.png"
+        },
+        "shoot_02": {
+          "path": "assets/characters/shuangzhi/shoot_02.png"
+        },
+        "shoot_03": {
+          "path": "assets/characters/shuangzhi/shoot_03.png"
+        },
+        "shoot_04": {
+          "path": "assets/characters/shuangzhi/shoot_04.png"
+        },
+        "shoot_05": {
+          "path": "assets/characters/shuangzhi/shoot_05.png"
+        },
+        "shoot_06": {
+          "path": "assets/characters/shuangzhi/shoot_06.png"
+        },
+        "hurt_light_01": {
+          "path": "assets/characters/shuangzhi/hurt_light_01.png"
+        },
+        "hurt_light_02": {
+          "path": "assets/characters/shuangzhi/hurt_light_02.png"
+        },
+        "hurt_light_03": {
+          "path": "assets/characters/shuangzhi/hurt_light_03.png"
+        },
+        "hurt_light_04": {
+          "path": "assets/characters/shuangzhi/hurt_light_04.png"
+        },
+        "hurt_light_05": {
+          "path": "assets/characters/shuangzhi/hurt_light_05.png"
+        },
+        "hurt_light_06": {
+          "path": "assets/characters/shuangzhi/hurt_light_06.png"
+        },
+        "hurt_heavy_01": {
+          "path": "assets/characters/shuangzhi/hurt_heavy_01.png"
+        },
+        "hurt_heavy_02": {
+          "path": "assets/characters/shuangzhi/hurt_heavy_02.png"
+        },
+        "hurt_heavy_03": {
+          "path": "assets/characters/shuangzhi/hurt_heavy_03.png"
+        },
+        "hurt_heavy_04": {
+          "path": "assets/characters/shuangzhi/hurt_heavy_04.png"
+        },
+        "hurt_heavy_05": {
+          "path": "assets/characters/shuangzhi/hurt_heavy_05.png"
+        },
+        "hurt_heavy_06": {
+          "path": "assets/characters/shuangzhi/hurt_heavy_06.png"
+        },
+        "hurt_air_01": {
+          "path": "assets/characters/shuangzhi/hurt_air_01.png"
+        },
+        "hurt_air_02": {
+          "path": "assets/characters/shuangzhi/hurt_air_02.png"
+        },
+        "hurt_air_03": {
+          "path": "assets/characters/shuangzhi/hurt_air_03.png"
+        },
+        "hurt_air_04": {
+          "path": "assets/characters/shuangzhi/hurt_air_04.png"
+        },
+        "hurt_air_05": {
+          "path": "assets/characters/shuangzhi/hurt_air_05.png"
+        },
+        "hurt_air_06": {
+          "path": "assets/characters/shuangzhi/hurt_air_06.png"
+        },
+        "shoot_air_up_01": {
+          "path": "assets/characters/shuangzhi/shoot_air_up_01.png"
+        },
+        "shoot_air_up_02": {
+          "path": "assets/characters/shuangzhi/shoot_air_up_02.png"
+        },
+        "shoot_air_up_03": {
+          "path": "assets/characters/shuangzhi/shoot_air_up_03.png"
+        },
+        "shoot_air_up_04": {
+          "path": "assets/characters/shuangzhi/shoot_air_up_04.png"
+        },
+        "shoot_air_up_05": {
+          "path": "assets/characters/shuangzhi/shoot_air_up_05.png"
+        },
+        "shoot_air_up_06": {
+          "path": "assets/characters/shuangzhi/shoot_air_up_06.png"
+        },
+        "shoot_air_down_01": {
+          "path": "assets/characters/shuangzhi/shoot_air_down_01.png"
+        },
+        "shoot_air_down_02": {
+          "path": "assets/characters/shuangzhi/shoot_air_down_02.png"
+        },
+        "shoot_air_down_03": {
+          "path": "assets/characters/shuangzhi/shoot_air_down_03.png"
+        },
+        "shoot_air_down_04": {
+          "path": "assets/characters/shuangzhi/shoot_air_down_04.png"
+        },
+        "shoot_air_down_05": {
+          "path": "assets/characters/shuangzhi/shoot_air_down_05.png"
+        },
+        "shoot_air_down_06": {
+          "path": "assets/characters/shuangzhi/shoot_air_down_06.png"
+        },
+        "idle": {
+          "path": "assets/characters/shuangzhi/idle_01.png"
+        },
+        "jump": {
+          "path": "assets/characters/shuangzhi/jump_03.png"
+        },
+        "hurt": {
+          "path": "assets/characters/shuangzhi/hurt_light_01.png"
+        },
+        "run_1": {
+          "path": "assets/characters/shuangzhi/run_01.png"
+        },
+        "run_2": {
+          "path": "assets/characters/shuangzhi/run_02.png"
+        },
+        "run_3": {
+          "path": "assets/characters/shuangzhi/run_03.png"
+        },
+        "run_4": {
+          "path": "assets/characters/shuangzhi/run_04.png"
+        },
+        "run_5": {
+          "path": "assets/characters/shuangzhi/run_05.png"
+        },
+        "run_6": {
+          "path": "assets/characters/shuangzhi/run_06.png"
+        }
+      }
     }
   },
   "icons": {

@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "characters": {
+    "ashuo": {
+      "display_name": "阿烁",
+      "player_script": "res://scripts/player.gd",
+      "art_group": "hero",
+      "supports_equipment": true,
+      "supports_awakening": true,
+      "supports_lamp_mark": true,
+      "skills": ["dash", "lantern_wheel", "tidal_spin", "sunfall"],
+      "initial_skills": ["dash"]
+    },
+    "shuangzhi": {
+      "display_name": "霜枝",
+      "player_script": "res://scripts/ranged_player.gd",
+      "art_group": "shuangzhi",
+      "base_hp": 100,
+      "base_attack": 12,
+      "supports_equipment": false,
+      "supports_awakening": false,
+      "supports_lamp_mark": false,
+      "skills": [],
+      "initial_skills": []
+    }
+  }
+}
