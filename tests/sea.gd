@@ -37,7 +37,7 @@ func wait_on_floor(enemy, height: float, limit: int=620) -> Dictionary:
 	var walk: Dictionary = {}
 	var crossings = 0
 	for i in limit:
-		if enemy.mob_pose.clip_name=="walk" and enemy.mob_pose.frame_index<6:
+		if enemy.mob_pose.clip_name=="walk":
 			walk[enemy.mob_pose.frame_index] = enemy.mob_pose.sprite.texture
 		if enemy.state=="traverse" and enemy.action_clock==0: crossings += 1
 		if enemy.is_on_floor() and absf(enemy.position.y-height)<4:
@@ -74,6 +74,13 @@ func mob_combat() -> void:
 	await wait_state(crab,"recover")
 	check(hero.hp==hp and crab.facing==-1,"a real jump clears the locked claw sweep")
 
+	crab = duel("crab",Vector2(14825,620),Vector2(14865,620))
+	hero = game.level.player
+	hp = hero.hp
+	await wait_state(crab,"windup")
+	await wait_state(crab,"recover")
+	check(crab.position.x>=hero.position.x+30 and hero.hp==hp-16,"point blank claw stops in front of the player and actually connects")
+
 	var shrimp = duel("shrimp", Vector2(14825,620), Vector2(14960,620))
 	hero = game.level.player
 	hp = hero.hp
@@ -90,9 +97,12 @@ func mob_combat() -> void:
 	check(hero.hp==hp-14,"spear hits a stationary hero once")
 
 	shrimp = duel("shrimp", Vector2(684,510), Vector2(730,510))
-	await wait_state(shrimp,"sidestep")
-	await frames(22)
-	check(shrimp.position.x<676 and shrimp.is_on_floor(),"cornered shrimp crosses the hero on the safe side")
+	hero = game.level.player
+	hp = hero.hp
+	for i in 70:
+		await frames(1)
+		if hero.hp<hp: break
+	check(shrimp.position.x>710 and shrimp.is_on_floor() and hero.hp==hp-14,"cornered shrimp lands a close thrust instead of crossing a stationary hero")
 	shrimp = duel("shrimp", Vector2(12010,500), Vector2(11945,500))
 	game.level.player.invulnerable = 100
 	await frames(240)
@@ -108,9 +118,8 @@ func mob_combat() -> void:
 	await frames(35)
 	Input.action_release("move_left")
 	check(is_instance_valid(column) and column.position==locked_floor and locked_floor.is_equal_approx(Vector2(14830,620)) and not column.activated,"water column stays on its marked platform")
-	await wait_state(caster,"sidestep")
-	await frames(21)
-	check(hero.hp==hp and absf(caster.position.x-15140)>50 and caster.max_hp==156,"caster repositions after a dodged column")
+	await frames(140)
+	check(hero.hp==hp and absf(caster.position.x-15140)<5 and caster.max_hp==156,"caster keeps a safe casting position after the hero moves away")
 
 	caster = duel("caster", Vector2(14830,620), Vector2(15140,620))
 	hero = game.level.player
@@ -131,14 +140,34 @@ func mob_combat() -> void:
 	caster = level.spawn_sea_enemy("caster",Vector2(14610,620))
 	var second_caster = level.spawn_sea_enemy("caster",Vector2(14390,620))
 	var max_committed = 0
+	var previous_start = -1000
+	var shortest_interval = 1000
 	var max_tides = 0
 	for i in 480:
 		await frames(1)
+		for attacker in [crab,shrimp]:
+			if attacker.state=="windup" and attacker.action_clock==0:
+				shortest_interval = mini(shortest_interval,i-previous_start)
+				previous_start = i
 		var committed = level.living.filter(func(e): return e.kind!="caster" and e.state in ["windup", "strike"]).size()
 		max_committed = maxi(max_committed,committed)
 		max_tides = maxi(max_tides,level.shots.get_children().filter(func(s): return "kind" in s and s.kind=="column").size())
-	check(max_committed==1 and not crab.moves_seen.is_empty() and not shrimp.moves_seen.is_empty(),"the crab and shrimp stagger their melee and ranged tells")
+	check(max_committed==2 and shortest_interval>=15 and crab.moves_seen.get("claw",0)>=2 and shrimp.moves_seen.get("spear",0)>=2,"crab and shrimp can both commit with readable staggered windups")
 	check(max_tides==1 and caster.moves_seen.has("column") and second_caster.moves_seen.has("column"),"two live casters alternate their tides")
+
+	crab = duel("crab",Vector2(14840,620),Vector2(14930,620))
+	level = game.level
+	level.player.invulnerable = 100
+	var rear_crab = level.spawn_sea_enemy("crab",Vector2(15130,620))
+	await frames(240)
+	check(rear_crab.moves_seen.has("claw") and crab.moves_seen.has("claw"),"both crabs on one flank can reach their target")
+
+	shrimp = duel("shrimp",Vector2(14830,620),Vector2(15180,620))
+	level = game.level
+	level.player.invulnerable = 100
+	var second_shrimp = level.spawn_sea_enemy("shrimp",Vector2(15185,620))
+	await frames(180)
+	check(absf(shrimp.position.x-second_shrimp.position.x)>68 and shrimp.moves_seen.has("spear") and second_shrimp.moves_seen.has("spear"),"two shrimp spread their firing positions while both remain active")
 
 func mob_routes() -> void:
 	var crab = duel("crab",Vector2(915,400),Vector2(340,620),0)
@@ -146,10 +175,20 @@ func mob_routes() -> void:
 	var result = await wait_on_floor(crab,400)
 	check(result.arrived and result.crossings>=2 and crab.position.x>780,"crab climbs both coral terraces under its own control")
 	check(result.frames.size()>=5 and result.frames.all(func(f): return f is AtlasTexture),"crab locomotion uses distinct atlas frames")
-	var shrimp = duel("shrimp",Vector2(920,400),Vector2(640,510),0)
+	var shrimp = duel("shrimp",Vector2(280,620),Vector2(640,510),0)
 	game.level.player.invulnerable = 100
-	result = await wait_on_floor(shrimp,400)
-	check(result.arrived and result.crossings>=1 and result.frames.size()>=3,"shrimp advances onto a higher terrace before aiming")
+	await frames(480)
+	check(shrimp.is_on_floor() and absf(shrimp.position.y-510)<4 and absf(shrimp.position.x-640)<5 and shrimp.moves_seen.get("spear",0)>=2,"shrimp fires from its terrace while the hero stands below")
+	shrimp = duel("shrimp",Vector2(915,400),Vector2(340,620),0)
+	game.level.player.invulnerable = 100
+	var jump_frames: Dictionary = {}
+	var closest = INF
+	for i in 500:
+		await frames(1)
+		if shrimp.mob_pose.clip_name=="jump": jump_frames[shrimp.mob_pose.frame_index] = true
+		closest = minf(closest,absf(shrimp.position.x-915))
+	check(shrimp.is_on_floor() and absf(shrimp.position.y-510)<4 and closest>=230 and shrimp.moves_seen.has("spear"),"shrimp climbs only to the intermediate firing platform")
+	check(jump_frames.keys().all(func(i): return i>=0 and i<8) and jump_frames.size()==8,"shrimp leap includes push-off, ascent, apex, descent and landing frames")
 
 	game.start_run("level_02")
 	var level = game.level
@@ -161,13 +200,92 @@ func mob_routes() -> void:
 	check(return_guards.size()==1 and level.living.size()==6,"boss approach starts six enemies with its caster on the broad floor")
 	if return_guards.size()==1:
 		var caster = return_guards[0]
-		result = await wait_on_floor(caster,380)
-		check(result.arrived and result.crossings>=2 and result.frames.size()>=5,"the real approach caster walks and jumps up two platforms")
-	else: check(false,"the real approach caster walks and jumps up two platforms")
-	var trapped = duel("caster",Vector2(13430,700),Vector2(13965,500),7)
+		var max_flights = 0
+		for i in 600:
+			await frames(1)
+			max_flights = maxi(max_flights,level.living.filter(func(e): return e.state in ["prepare_jump","traverse"]).size())
+		check(max_flights<=1,"nearby enemies stagger platform crossings instead of jumping together")
+		check(caster.is_on_floor() and absf(caster.position.y-620)<4 and caster.position.distance_to(Vector2(12755,620))<5 and caster.moves_seen.get("column",0)>=2,"approach caster stays at range and summons across floors")
+		var casts: int = caster.moves_seen.get("column",0)
+		for other in level.living.duplicate():
+			if other.kind!="caster": other.take_damage(10000)
+		await frames(360)
+		check(caster.position.distance_to(Vector2(12755,620))<5 and caster.moves_seen.get("column",0)>casts,"remaining casters keep their ranged role when allies die")
+	else:
+		check(false,"nearby enemies stagger platform crossings instead of jumping together")
+		check(false,"approach caster stays at range and summons across floors")
+		check(false,"remaining casters keep their ranged role when allies die")
+	var trapped = duel("caster",Vector2(13935,500),Vector2(13965,500),7)
 	game.level.player.invulnerable = 100
-	result = await wait_on_floor(trapped,700,730)
-	check(result.arrived and trapped.position.x<13560,"caster can drop through the former dead-end shelf and rejoin the route")
+	result = await wait_on_floor(trapped,820,730)
+	check(result.arrived and trapped.position.x>13550,"cornered caster drops to a safe lower gallery when threatened")
+
+func pressure_at_platform_edges() -> void:
+	# The player pushes the fish against the left edge of the top palace shelf.
+	var caster = duel("caster",Vector2(1660,180),Vector2(1557,180),1)
+	var hero = game.level.player
+	Input.action_press("move_left")
+	await frames(15)
+	Input.action_release("move_left")
+	check(caster.position.y>192,"cornered palace caster is descending within a quarter second")
+	await frames(55)
+	check(caster.is_on_floor() and absf(caster.position.y-700)<3 and absf(caster.position.x-1557)<8,"the 520px drop through the palace shelf lands on the floor below")
+	var before: int = hero.hp
+	await frames(120)
+	check(hero.hp<before and caster.moves_seen.has("column"),"escaped caster can hit the original platform with a tide")
+
+	# Enter the wreck shrimp's sightline first, then run at a live windup.
+	var shrimp = duel("shrimp",Vector2(3557,650),Vector2(3804,650),2)
+	await wait_state(shrimp,"windup")
+	Input.action_press("move_right")
+	await frames(30)
+	check(shrimp.position.x>3816,"shrimp changes position during a rush at its early spear tell")
+	await frames(18)
+	Input.action_release("move_right")
+	hero = game.level.player
+	before = hero.hp
+	await frames(240)
+	check(shrimp.is_on_floor() and absf(shrimp.position.y-790)<3 and hero.hp<before,"shrimp lands on the next deck and throws back at its pursuer")
+
+	# Run off the upper lip onto the solid tower as the fish raises its staff.
+	caster = duel("caster",Vector2(7920,330),Vector2(8154,440),4)
+	await wait_state(caster,"windup")
+	var original_warning = first_shot("column")
+	Input.action_press("move_right")
+	await frames(37)
+	check(caster.position.x>8166 and not is_instance_valid(original_warning),"caster releases its stale warning and steps away from the incoming player")
+	await frames(26)
+	Input.action_release("move_right")
+	await frames(110)
+	check(caster.is_on_floor() and absf(caster.position.y-560)<3 and caster.moves_seen.get("column",0)>=2,"tower caster takes the side deck then casts again")
+
+	# There is no safe exit beyond the last plank in the wreck encounter.
+	caster = duel("caster",Vector2(4072,790),Vector2(4132,790),2)
+	hero = game.level.player
+	before = hero.hp
+	await wait_state(caster,"windup")
+	await frames(13)
+	var sweep = first_shot("staff")
+	check(is_instance_valid(sweep) and not sweep.activated and hero.hp==before,"cornered fish shows the staff sweep before it can deal damage")
+	await wait_state(caster,"recover")
+	check(hero.hp==before-12,"a stationary player in reach takes one staff hit")
+
+	caster = duel("caster",Vector2(4072,790),Vector2(4132,790),2)
+	hero = game.level.player
+	before = hero.hp
+	await wait_state(caster,"windup")
+	await frames(6)
+	Input.action_press("jump")
+	await frames(1)
+	Input.action_release("jump")
+	await wait_state(caster,"recover")
+	check(hero.hp==before and caster.move_name=="staff","jumping the telegraphed staff sweep avoids the hit")
+	var fish_hp: int = caster.hp
+	Input.action_press("attack")
+	await frames(1)
+	Input.action_release("attack")
+	await frames(14)
+	check(caster.hp<fish_hp,"the player can punish the missed staff sweep with an attack")
 
 func distant_tides() -> void:
 	var caster = duel("caster",Vector2(12240,500),Vector2(13825,260),7)
@@ -182,8 +300,9 @@ func distant_tides() -> void:
 	tide = first_shot("column")
 	check(is_instance_valid(tide) and caster.moves_seen.get("column",0)>=2,"a living offscreen caster keeps summoning")
 	caster.take_damage(10000)
+	var after_kill: int = hero.hp
 	await frames(240)
-	check(not is_instance_valid(tide) and first_shot("column")==null and hero.hp==hp-18,"killing the caster clears the warning and future tides")
+	check(not is_instance_valid(tide) and first_shot("column")==null and hero.hp==after_kill,"killing the caster clears the warning and future tides")
 
 	caster = duel("caster",Vector2(10890,680),Vector2(12024,500),6)
 	hero = game.level.player
@@ -312,6 +431,7 @@ func _ready() -> void:
 	check(game.level.living.is_empty() and Session.profile.xp==xp_before and Session.profile.materials.spirit_sand==sand_before,"cleared stage retry cannot duplicate rewards")
 	await mob_combat()
 	await mob_routes()
+	await pressure_at_platform_edges()
 	await distant_tides()
 	await retry_mixed_stage()
 	game.level.claimed = []
@@ -325,9 +445,9 @@ func _ready() -> void:
 		var roster = game.level.stages[i].enemies.map(func(e): return e.kind)
 		check(game.level.living.map(func(e): return e.kind)==roster,"stage %d spawns its configured roster" % i)
 		await frames(1)
-	check(Session.has_lamp("level_01") and not Session.has_lamp("level_02"),"sea not complete prematurely")
+	check(Session.has_cleared("level_01") and not Session.has_cleared("level_02"),"sea not complete prematurely")
 	Session.checkpoint.level_id = "level_02"
-	check(Session.complete_level() and Session.has_lamp("level_02"),"sea grants second lamp only")
+	check(Session.complete_level() and Session.has_cleared("level_02") and not Session.has_lamp("level_02"),"sea completion records clear with task lamp still unclaimed")
 	Session.checkpoint.boss_defeated = false
 	check(Session.complete_level() and Session.profile.cleared_levels.count("level_02")==1,"completion idempotent")
 	game.show_menu()

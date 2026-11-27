@@ -103,7 +103,9 @@ func select_lamp(index: int) -> void:
 	detail_title.add_theme_color_override("font_color",entry[5] if lit else INK)
 	if lit:
 		detail_body.text = entry[4]
+	elif Session.has_cleared(entry[0]):
+		detail_body.text = entry[2]+"已通关，灯火尚未归藏。\n前往任务页领取主线奖励，将这盏灯带回长卷。"
 	elif index==0:
-		detail_body.text = "竹影深处，第一盏灯正在等你。\n通关青竹山径，便能把这束灯火带回长卷。"
+		detail_body.text = "竹影深处，第一盏灯正在等你。\n通关青竹山径并领取任务奖励后归藏。"
 	else:
-		detail_body.text = "灯影尚藏在"+("雾里。" if index==1 else "云间。")+"\n通关"+entry[2]+"后归藏。"
+		detail_body.text = "灯影尚藏在"+("雾里。" if index==1 else "云间。")+"\n通关"+entry[2]+"并领取任务奖励后归藏。"

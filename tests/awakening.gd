@@ -77,7 +77,7 @@ func prepare_profile() -> void:
 		for step in targets[id] - Session.skill_level(id):
 			Session.upgrade_skill(id)
 	expect(Session.load_game() and Session.awakening_points() == 9 and not Session.awakening_unlocked(),
-		"saved ranks reconstruct nine points and L stays locked")
+		"saved ranks reconstruct nine points and H stays locked")
 
 
 func check_journal() -> bool:
@@ -122,8 +122,8 @@ func run() -> void:
 	await ticks(9)
 	var field = game.level
 	var hero = field.player
-	await tap(KEY_L)
-	expect(hero.state == "idle" and hero.cooldowns.golden_avatar == 0.0, "physical L respects the nine point gate")
+	await tap(KEY_H)
+	expect(hero.state == "idle" and hero.cooldowns.golden_avatar == 0.0, "physical H respects the nine point gate")
 	if capture:
 		await ticks(370)
 	if not await check_journal():
@@ -131,10 +131,10 @@ func run() -> void:
 		return
 	await ticks(2)
 	expect(game.field_hud.slots.has_all(["sunfall", "golden_avatar"])
-		and game.status_frame.skill_states == [1, 1, 1, 1, 1], "P and L have separate ready slots")
-	await tap(KEY_P)
+		and game.status_frame.skill_states == [1, 1, 1, 1, 1], "L and H have separate ready slots")
+	await tap(KEY_L)
 	expect(hero.state == "sunfall" and hero.cooldowns.sunfall > 0.0 and hero.cooldowns.golden_avatar == 0.0,
-		"physical P activates Sunfall only")
+		"physical L activates Sunfall only")
 	await ticks(118)
 	field.set_physics_process(false)
 	hero.position = Vector2(575, 620)
@@ -172,13 +172,13 @@ func cast(hero, targets: Array) -> void:
 	var health: Array = [targets[0].hp, targets[1].hp, targets[2].hp]
 	var first_sound := sounds.size()
 	await screenshot("frames/000.png")
-	key(KEY_L, true)
+	key(KEY_H, true)
 	for frame in range(1, 221):
 		await ticks(1)
 		if frame == 2:
-			key(KEY_L, false)
+			key(KEY_H, false)
 			expect(hero.state == "golden_avatar" and hero.cooldowns.sunfall > 0.0
-				and hero.cooldowns.golden_avatar > 33.9, "physical L casts while P is on its independent cooldown")
+				and hero.cooldowns.golden_avatar > 33.9, "physical H casts while L is on its independent cooldown")
 		if movements.has(frame):
 			if holding != 0:
 				key(holding, false)
@@ -224,9 +224,9 @@ func cast(hero, targets: Array) -> void:
 	var sequence := sounds.slice(first_sound)
 	expect(sequence.count(&"avatar_summon") == 1 and sequence.count(&"avatar_punch") == 4
 		and sequence.count(&"avatar_finisher") == 1, "the summon and five releases emit their audio")
-	await tap(KEY_L)
+	await tap(KEY_H)
 	expect(hero.state == "idle" and hero.cooldowns.golden_avatar > 28.0,
-		"pressing L again respects the independent cooldown")
+		"pressing H again respects the independent cooldown")
 
 
 func check_ground(chapter: String) -> void:
@@ -234,7 +234,7 @@ func check_ground(chapter: String) -> void:
 	await ticks(12)
 	var hero = game.level.player
 	expect(hero.is_on_floor(), chapter + " begins on terrain")
-	await tap(KEY_L)
+	await tap(KEY_H)
 	key(KEY_D, true)
 	await ticks(36)
 	key(KEY_D, false)
@@ -280,7 +280,7 @@ func check_punch_front(chapter: String, hero) -> void:
 	var near_box := near_shape.shape as RectangleShape2D
 	var hurt_edge := near_shape.global_position.x - near_box.size.x * 0.5
 	var starting_hp: int = near_enemy.hp
-	await tap(KEY_L)
+	await tap(KEY_H)
 	var wave: Node2D
 	var saw_before := false
 	var aligned := false

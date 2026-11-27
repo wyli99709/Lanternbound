@@ -1,7 +1,7 @@
 extends Node2D
 
 const Attack = preload("res://scripts/sea_attack.gd")
-const WALK_STEP = {"crab": 14.0, "shrimp": 16.0, "caster": 15.0}
+const WALK_STEP = {"crab": 12.0, "shrimp": 13.0, "caster": 12.0}
 const RELEASE = {"crab": Attack.CLAW_CONTACT, "shrimp": Attack.SPEAR_CONTACT, "caster": Attack.MOB_COLUMN_CONTACT}
 
 static var manifest: Dictionary = {}
@@ -25,7 +25,7 @@ static func load_clips(kind: String) -> Dictionary:
 	if cached.has(kind): return cached[kind]
 	if manifest.is_empty(): manifest = DB.read_json("sea_mob_frames")
 	var clips_: Dictionary = {}
-	for name_ in ["walk","attack"]:
+	for name_ in ["walk","retreat","jump","attack"]:
 		var entry: Dictionary = manifest[kind][name_]
 		var sheet = DB.texture(entry.path)
 		var frames: Array[Dictionary] = []
@@ -68,26 +68,44 @@ func update_view(_delta: float, travelled: float) -> void:
 			show_frame("attack",3 if age<impact else (4 if age<impact+0.09 else 5))
 		"recover":
 			show_frame("attack",5 if age<0.09 else (6 if age<0.34 else 7))
-		"prepare_jump", "stagger":
-			show_frame("walk",6)
+		"prepare_jump":
+			show_frame("jump",0)
 		"traverse":
-			show_frame("walk",7)
+			show_jump_frame(age)
 		"land":
-			show_frame("walk",6 if age<0.075 else 3)
+			show_frame("jump",6 if age<0.09 else 7)
+		"stagger":
+			show_frame("attack",6)
 		"sidestep":
-			if age<0.055: show_frame("walk",6)
-			else: advance_walk(travelled,0.74)
+			advance_walk(travelled,0.78)
 		_:
-			if absf(travelled)>0.09: advance_walk(travelled,1.0)
+			if not subject.is_on_floor() and absf(subject.velocity.y)>15: show_jump_frame(age)
+			elif absf(travelled)>0.09: advance_walk(travelled,1.0)
 			else: show_frame("attack",0)
 	queue_redraw()
 
+func show_jump_frame(age: float) -> void:
+	var falling: float = subject.velocity.y
+	if age<0.055 and falling<0:
+		show_frame("jump",1)
+	elif falling< -310:
+		show_frame("jump",2)
+	elif falling< -75:
+		show_frame("jump",3)
+	elif falling<85:
+		show_frame("jump",4)
+	else:
+		show_frame("jump",5)
+
 func advance_walk(travelled: float, stride_scale: float) -> void:
+	var backwards: bool = travelled*subject.facing<0
+	var animation = "retreat" if backwards else "walk"
+	var count: int = clips[animation].size()
 	var step: float = WALK_STEP[subject.kind]*stride_scale
-	stride_pixels = fposmod(stride_pixels+absf(travelled),step*6)
-	var index = mini(5,int(stride_pixels/step))
-	if travelled*subject.facing<0: index = 5-index
-	show_frame("walk",index)
+	if backwards: step = 18.0*stride_scale
+	if clip_name!=animation: stride_pixels = 0.0
+	stride_pixels = fposmod(stride_pixels+absf(travelled),step*count)
+	show_frame(animation,mini(count-1,int(stride_pixels/step)))
 
 func spear_tip() -> Vector2:
 	var local: Vector2 = clips.attack[4].socket

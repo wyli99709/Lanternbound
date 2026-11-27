@@ -34,7 +34,8 @@ func _ready() -> void:
 		"fine": accent = Color("783898")
 		"spirit": accent = Color("986009")
 	line(item.name,Rect2(22,17,274,32),22,accent)
-	line("品质  "+preload("res://scripts/equipment_icon.gd").rarity_name(rarity)+"    类型  "+("武器" if item.slot=="weapon" else "护符"),Rect2(22,57,274,27),15,Color("53351e"))
+	var icons = preload("res://scripts/equipment_icon.gd")
+	line("品质  "+icons.rarity_name(rarity)+"    类型  "+icons.slot_name(item.slot),Rect2(22,57,274,27),15,Color("53351e"))
 	var rule = ColorRect.new()
 	rule.position = Vector2(22,90)
 	rule.size = Vector2(274,1)
@@ -45,7 +46,7 @@ func _ready() -> void:
 	line(("攻击力  +%d" if item.slot=="weapon" else "生命上限  +%d") % value,Rect2(22,102,274,30),20,Color("53351e"))
 	var equipped: Dictionary = DB.items[Session.profile.equipped[item.slot]]
 	var delta = value-int(equipped.attack if item.slot=="weapon" else equipped.max_hp)
-	line("相比已装备：%+d  ·  强化另计" % delta,Rect2(22,137,274,24),13,Color("8c6941"))
+	line("相比已装备：%+d" % delta,Rect2(22,137,274,24),13,Color("8c6941"))
 	var quote = line("“"+item.description+"”",Rect2(22,169,274,46),15,Color("654a2c"))
 	quote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var price = int(item.get("price",0))

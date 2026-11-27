@@ -5,7 +5,7 @@ $logDirectory = Join-Path $PSScriptRoot 'validation\dragon_charge_fix'
 New-Item -ItemType Directory -Path $logDirectory -Force | Out-Null
 $steps = @(
     @{Name='contracts'; Script='res://tests/dragon_skills.gd'; Flags=@('--sea-preview'); Result='DRAGON RESULT 56 checks; failures=\[\]'},
-    @{Name='sea_checks'; Flags=@('--sea-test'); Result='SEA RESULT 66 checks; failures=\[\]'},
+    @{Name='sea_checks'; Flags=@('--sea-test'); Result='SEA RESULT 84 checks; failures=\[\]'},
     @{Name='boss_input'; Flags=@('--sea-preview','--sea-boss'); Result='BOSS INPUT PASS'}
 )
 foreach ($step in $steps) {

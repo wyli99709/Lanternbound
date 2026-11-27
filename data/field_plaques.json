@@ -1,0 +1,10 @@
+{
+  "texture": "assets/menu/menu_plaques_v2.png",
+  "buttons": [
+    {"region": [0,145,512,330], "face_y": 325, "text_x": 355},
+    {"region": [512,170,512,330], "face_y": 330, "text_x": 375},
+    {"region": [1024,170,512,330], "face_y": 330, "text_x": 370},
+    {"region": [0,550,512,330], "face_y": 760, "text_x": 365},
+    {"region": [512,550,512,330], "face_y": 775, "text_x": 380}
+  ]
+}

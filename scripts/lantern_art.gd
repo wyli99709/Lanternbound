@@ -9,7 +9,7 @@ var glow_strength := 1.0
 var sprite: Sprite2D
 const COLORS = [Color("e8c46a"),Color("93d9dc"),Color("f6c96b")]
 const PATHS = [
-	"art/ending_v2/lamp_01_bamboo.png",
+	"art/ending_v2/lamp_01_bamboo_v2.png",
 	"assets/sea/lamp_02_sea.png",
 	"art/ending_v2/lamp_03_cloud.png",
 ]

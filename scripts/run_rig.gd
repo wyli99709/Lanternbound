@@ -23,6 +23,9 @@ func _ready() -> void:
 	frame_sprite.position = -TEX_ANCHOR
 	frame_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	add_child(frame_sprite)
+	var armor = preload("res://scripts/armor_visual.gd").new()
+	frame_sprite.add_child(armor)
+	armor.setup(frame_sprite)
 	held_weapon = preload("res://scripts/held_weapon.gd").new()
 	frame_sprite.add_child(held_weapon)
 	held_weapon.setup(frame_sprite)

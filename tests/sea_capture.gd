@@ -41,9 +41,20 @@ func _ready() -> void:
 	level.set_physics_process(false)
 	level.camera.position = Vector2(14900,360)
 	level.boss.take_damage(100000)
+	await get_tree().create_timer(3.1).timeout
+	await shot("gold_portal")
+	level.player.position = level.exit_portal.position+Vector2(-30,-2)
+	await get_tree().create_timer(0.2).timeout
+	var enter = InputEventKey.new()
+	enter.keycode = KEY_W
+	enter.physical_keycode = KEY_W
+	enter.pressed = true
+	Input.parse_input_event(enter)
 	await get_tree().process_frame
-	level.player.clear_action()
-	level.finish_victory_cutscene()
+	var released = enter.duplicate()
+	released.pressed = false
+	Input.parse_input_event(released)
+	await get_tree().create_timer(0.4).timeout
 	await shot("clear")
 	game.show_menu()
 	await shot("map")

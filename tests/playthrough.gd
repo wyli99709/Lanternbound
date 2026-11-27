@@ -101,6 +101,26 @@ func _physics_process(delta: float) -> void:
 		release_inputs()
 		final_checks.call_deferred()
 		return
+	if game.mode in ["finishing","portal_entering"]:
+		release_inputs()
+		return
+	if game.mode == "play" and is_instance_valid(game.level) and game.level.victory_finished:
+		release_inputs()
+		var portal = game.level.exit_portal
+		if is_instance_valid(portal):
+			var distance = portal.position.x-game.level.player.position.x
+			if absf(distance) > 55:
+				Input.action_press("move_right" if distance > 0 else "move_left")
+			elif portal.can_enter():
+				var enter = InputEventKey.new()
+				enter.keycode = KEY_W
+				enter.physical_keycode = KEY_W
+				enter.pressed = true
+				Input.parse_input_event(enter)
+				var released = enter.duplicate()
+				released.pressed = false
+				Input.parse_input_event(released)
+		return
 	if game.dialogue_open:
 		if not dialogue_seen:
 			dialogue_seen = true
@@ -276,7 +296,10 @@ func change_height(arena, player, enemy, gap: float) -> bool:
 
 func final_checks() -> void:
 	await snapshot("clear")
-	check(Session.has_lamp("level_01") and Session.lamp_count()==1,"Boss lights exactly one lamp")
+	check(Session.has_cleared("level_01"),"Boss records the first chapter clear")
+	if not Session.quest_claimed("level_01"):
+		check(Session.claim_quest("level_01"),"claim the first chapter task reward")
+	check(Session.has_lamp("level_01") and Session.lamp_count()==1,"task reward grants exactly one lamp")
 	check(not Session.profile.owned_equipment.has("bamboo_staff"),"Boss no longer grants equipment")
 	check(not Session.all_lamps_lit(),"three-lamp goal not complete after the first level")
 	var saved = Session.profile.duplicate(true)

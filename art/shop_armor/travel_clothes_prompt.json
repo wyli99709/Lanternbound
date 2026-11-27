@@ -1,0 +1,11 @@
+{
+  "mode": "built-in image_gen",
+  "key": "travel_clothes",
+  "installed": "art/shop_armor/00_travel_clothes.png",
+  "refs": [
+    "C:/Users/liwen/Desktop/Lanternbound/guidengji_game_v1/assets/characters/hero/idle.png",
+    "C:/Users/liwen/Desktop/Lanternbound/guidengji_game_v1/art/shop_armor/01_copper_armor.png"
+  ],
+  "prompt": "Use case: precise-object-edit. Asset type: clothing-only equipment inventory icon for 归灯记. Input image 1 is the AUTHORITATIVE reference of the protagonist A-Shuo's original clothes; extract and reconstruct his existing garment as an EMPTY garment, not a character. Input image 2 is a COMPOSITION and rendering-style reference: an isolated empty torso armor item. Make one clean front-view torso CLOTH OUTFIT icon corresponding to the first image: a teal/blue-green short Chinese wrap tunic with diagonal overlapping cream lapel and narrow ivory edging, plain gently worn woven fabric, short sleeves with turned-up off-white cuffs, a simple dark brown waist belt with a modest round brass buckle, short split teal tunic hems below the belt, and his characteristic burnt-orange scarf wrapped around the empty neck opening with a short loose tail draped naturally behind one shoulder. Preserve the original costume's simple tailor-made design and color proportions; no newly invented metal chest plate or ornate fantasy armor. The empty neck opening and empty sleeves must clearly show this is CLOTHING ONLY. Same refined 2D hand-painted Chinese cartoon item art as image 2, clean dark contour, soft cel shading, believable cloth folds, visually clear at 60 and 83 pixels. Match image 2's waist-length torso crop, scale and square composition. NO character, face, hair, skin, head, hands, arms, legs, trousers, boots, staff, lamp, pack, mannequin, hanger, armor plates, glowing jewelry, words or watermark. One contiguous outfit with scarf and belt attached, centered on a SQUARE 1:1 TRUE TRANSPARENT canvas. Clothing fills roughly 80% width and 85% height with safe transparent margins. No opaque background, no cast floor shadow and no outer glow.",
+  "source": "C:\\Users\\liwen\\.codex\\generated_images\\01a1e75a-88b0-7cd3-aba7-4bd791ca0ded\\exec-07040071-6949-4e6e-a88d-f74f6445f5ca.png"
+}

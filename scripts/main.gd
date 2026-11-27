@@ -33,7 +33,7 @@ var dialogue_speaker: Label
 var dialogue_body: Label
 var dialogue_progress: Label
 var dialogue_accent: ColorRect
-var victory_portal: Control
+var victory_portal: Node2D
 var equipment_tooltip: Control
 var ending_view
 var world_ceremony
@@ -85,6 +85,10 @@ func _ready() -> void:
 	else: show_menu()
 	if "--vfx-test" in OS.get_cmdline_user_args():
 		var test = load("res://tests/vfx.gd").new()
+		test.game = self
+		add_child(test)
+	if "--armor-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/armor.gd").new()
 		test.game = self
 		add_child(test)
 	if "--sunfall-test" in OS.get_cmdline_user_args():
@@ -140,6 +144,10 @@ func _ready() -> void:
 		var test = load("res://tests/ending.gd").new()
 		test.game = self
 		add_child(test)
+	if "--progress-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/journey_progress.gd").new()
+		test.game = self
+		add_child(test)
 	if "--weapon-test" in OS.get_cmdline_user_args():
 		var test = load("res://tests/weapons.gd").new()
 		test.game = self
@@ -157,11 +165,19 @@ func equipment_icon(parent: Node, id: String, pos: Vector2, side: float) -> void
 	image.position = pos
 	parent.add_child(image)
 
+func hero_portrait(parent: Node, pos: Vector2, side: float) -> Sprite2D:
+	var portrait = preload("res://scripts/equipped_hero_portrait.gd").new()
+	portrait.position = pos
+	portrait.scale = Vector2.ONE * side / 512.0
+	parent.add_child(portrait)
+	return portrait
+
 func is_validation_launch() -> bool:
+	if "--armor-test" in OS.get_cmdline_user_args(): return true
 	if "--audio-test" in OS.get_cmdline_user_args(): return true
 	if "--opening-boot-test" in OS.get_cmdline_user_args(): return false
 	for arg in OS.get_cmdline_user_args():
-		if arg in ["--performance-probe","--vfx-test","--sunfall-test","--awakening-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
+		if arg in ["--performance-probe","--vfx-test","--sunfall-test","--awakening-test","--armor-test","--progress-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
 	return false
 
 func show_opening(allow_skip: bool) -> void:
@@ -387,30 +403,34 @@ func show_menu() -> void:
 	ui.add_child(footer)
 	menu_buttons.clear()
 	var actions = [
-		["new","开始新旅程","重启归灯之路",confirm_new],
-		["camp","营地整备","C · 休整与修习",show_camp],
-		["shop","灯市","灯火中的交易" if Session.shop_unlocked() else "首灯归藏后开放",show_shop],
-		["codex","三灯图鉴","已归藏 %d / 3" % Session.lamp_count(),show_codex],
-		["quit","退出","暂别山海",GameAudio.quit_game],
+		["equipment","装备","人物与行装",open_character],
+		["skills","技能","灵技与心法",open_skills],
+		["camp","营地整备","休整与强化",show_camp],
+		["tasks","任务","三章主线",show_tasks],
+		["achievements","成就","记录与奖励",show_achievements],
+		["shop","灯市","灵砂交易" if Session.shop_unlocked() else "首关通关开放",show_shop],
+		["codex","三灯图鉴","归藏 %d / 3" % Session.lamp_count(),show_codex],
 	]
 	for index in actions.size():
 		var item = actions[index]
 		var b = preload("res://scripts/illustrated_menu_button.gd").new()
 		b.name = "Menu_"+item[0]
-		b.art_index = index
+		b.menu_id = item[0]
 		b.text = item[1]
 		b.subtitle = item[2]
-		b.position = Vector2(18+index*250,0)
-		b.size = Vector2(240,145)
-		b.add_theme_font_override("font", chapter_font)
+		b.position = Vector2(10+index*180,0)
+		b.size = Vector2(178,145)
+		b.add_theme_font_override("font",chapter_font)
 		b.pressed.connect(item[3])
 		footer.add_child(b)
 		menu_buttons[item[0]] = b
+	menu_buttons["new"] = action_button(ui,"开始新旅程",Vector2(672,48),Vector2(128,39),confirm_new,"secondary")
+	menu_buttons["quit"] = action_button(ui,"退出",Vector2(813,48),Vector2(126,39),GameAudio.quit_game,"secondary")
 	map_buttons.level_01.grab_focus()
 
 func show_shop() -> void:
 	if not Session.shop_unlocked():
-		open_overlay("灯市","击败青竹山径的竹甲守卫，点亮第一盏灯后，货架便会开放。")
+		open_overlay("灯市","击败竹甲守卫、通关青竹山径后，货架便会开放。")
 		action_button(overlay,"返回旅程地图",Vector2(360,410),Vector2(560,52),show_menu,"secondary")
 		return
 	discard_level()
@@ -432,6 +452,34 @@ func show_codex() -> void:
 	codex.game = self
 	overlay.add_child(codex)
 
+func show_tasks(selected: String = "level_01") -> void:
+	show_progress_page("tasks", selected)
+
+func show_achievements() -> void:
+	show_progress_page("achievements")
+
+func show_progress_page(page: String, selected: String = "level_01") -> void:
+	panel_open = true
+	create_overlay()
+	var view = preload("res://scripts/journey_progress_view.gd").new()
+	view.game = self
+	view.page = page
+	view.selected = selected
+	overlay.add_child(view)
+
+func show_lantern_reward(id: String) -> void:
+	discard_level()
+	clear_ui()
+	mode = "reward"
+	var view = preload("res://scripts/lantern_reward_view.gd").new()
+	view.game = self
+	view.level_id = id
+	view.completed.connect(func():
+		show_menu()
+		show_tasks(id))
+	ending_view = view
+	ui.add_child(view)
+
 func select_map(id: String) -> bool:
 	if not DB.level_enterable(id,Session.profile):
 		return false
@@ -451,6 +499,7 @@ func new_game() -> void:
 
 func discard_level() -> void:
 	get_tree().paused = false
+	victory_portal = null
 	GameAudio.stop_gameplay_sfx()
 	if is_instance_valid(level):
 		remove_child(level)
@@ -487,14 +536,17 @@ func load_level() -> void:
 	level = load(DB.level_entry(current_level_id).scene_path).instantiate()
 	level.notice.connect(show_notice)
 	level.died.connect(show_death)
-	level.finished.connect(show_clear)
 	level.dialogue_requested.connect(show_dialogue)
-	level.victory_started.connect(show_victory_ceremony)
-	level.victory_ready.connect(show_clear)
+	level.victory_started.connect(show_victory_result)
+	level.victory_ready.connect(show_victory_portal)
 	level.victory_save_failed.connect(show_victory_save_error)
 	level.shake_enabled = shake_enabled
 	add_child(level)
 	build_hud()
+	if level.boss_done:
+		if Session.run_result.is_empty():
+			Session.run_result = Session.chapter_record(current_level_id).get("last",{}).duplicate(true)
+		show_victory_portal()
 
 func chapter_index() -> int:
 	return int(DB.level_entry(current_level_id).chapter_number) - 1
@@ -568,6 +620,8 @@ func progress(parent: Node, rect: Rect2, color: Color=Color("72bca3")) -> Progre
 func _process(delta: float) -> void:
 	if mode!="play" or not is_instance_valid(level) or not is_instance_valid(hud):
 		return
+	if not get_tree().paused and not dialogue_open and not level.player.dead and not level.cutscene_active and not level.victory_finished:
+		Session.tick_run(delta)
 	var p = Session.profile
 	var st = Session.stats()
 	hud_text.text = "阿烁      灵砂 %d" % p.materials.spirit_sand
@@ -620,6 +674,8 @@ func _process(delta: float) -> void:
 		hint_panel.visible = false
 
 func current_objective() -> String:
+	if level.victory_finished:
+		return "Boss 已击败 · 靠近金色传送阵，按 W 结算"
 	if level.has_method("objective_text"):
 		return level.objective_text()
 	if level.boss_done:
@@ -696,6 +752,11 @@ func finish_dialogue() -> void:
 		level.begin_boss_fight()
 
 func _input(event: InputEvent) -> void:
+	if mode == "reward":
+		if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE,KEY_W]:
+			ending_view.finish()
+			get_viewport().set_input_as_handled()
+		return
 	if mode=="opening":
 		if event is InputEventKey:
 			opening_view.handle_key(event)
@@ -715,28 +776,20 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 	if is_instance_valid(level) and level.cutscene_active:
-		if event.is_action_pressed("victory_exit") and not event.is_echo():
-			level.skip_victory_cutscene()
-			if not level.pending_victory:
-				show_menu()
-			get_viewport().set_input_as_handled()
-		elif event is InputEventKey and event.pressed and not event.is_echo() and event.keycode==KEY_ENTER:
-			level.skip_victory_cutscene()
-			get_viewport().set_input_as_handled()
+		get_viewport().set_input_as_handled()
+		return
+	if mode in ["finishing","portal_entering"]:
+		get_viewport().set_input_as_handled()
 		return
 
 	if event.is_action_pressed("victory_exit") and not event.is_echo():
 		if mode=="play" and is_instance_valid(level) and level.victory_finished:
-			show_menu()
+			if not panel_open and not get_tree().paused:
+				enter_victory_portal()
 			get_viewport().set_input_as_handled()
 			return
 		if mode=="clear":
 			show_menu()
-			get_viewport().set_input_as_handled()
-			return
-	if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode==KEY_ENTER:
-		if mode=="play" and not panel_open and is_instance_valid(level) and level.victory_finished:
-			show_clear()
 			get_viewport().set_input_as_handled()
 			return
 	if event.is_action_pressed("bag") and not event.is_echo():
@@ -811,11 +864,16 @@ func close_overlay() -> void:
 		for child in ui.get_children():
 			if child.has_method("rebuild"):
 				child.rebuild()
+	elif mode=="menu":
+		show_menu()
 
 func show_pause() -> void:
 	show_field_interlude(false)
 
 func show_death() -> void:
+	if mode == "dead":
+		return
+	Session.note_death()
 	mode = "dead"
 	hud.hide()
 	show_field_interlude(true)
@@ -841,47 +899,67 @@ func show_field_interlude(defeated: bool) -> void:
 func retry() -> void:
 	load_level()
 
-func show_victory_ceremony() -> void:
-	mode = "ceremony"
+func show_victory_result() -> void:
+	mode = "finishing"
 	toast_time = 0.0
 	if is_instance_valid(hud):
-		hud.visible = false
+		boss_bar.hide()
+		boss_title.hide()
+		hint_panel.hide()
+		objective.text = "最后一击 · Boss 已击败"
 	hide_equipment_tooltip()
 	if is_instance_valid(overlay):
 		close_overlay()
-	world_ceremony = preload("res://scripts/victory_scroll.gd").new()
-	world_ceremony.game = self
-	world_ceremony.index = chapter_index()
-	world_ceremony.collection_finished.connect(begin_homecoming)
+	Session.freeze_run(level.player.hp,Session.stats().hp)
+	level.shake = 0
+	level.camera.offset = Vector2.ZERO
+	level.camera.force_update_scroll()
+	GameAudio.stop_gameplay_sfx()
+	world_ceremony = preload("res://scripts/boss_finish_sequence.gd").new()
+	world_ceremony.arena = level
+	world_ceremony.completed.connect(finish_boss_defeat)
 	ui.add_child(world_ceremony)
+	ui.move_child(world_ceremony,0)
+	level.process_mode = Node.PROCESS_MODE_DISABLED
+
+func finish_boss_defeat() -> void:
+	if is_instance_valid(level):
+		level.finish_victory_cutscene()
+
+func show_victory_portal() -> void:
+	remove_world_ceremony()
+	if is_instance_valid(ending_view):
+		ui.remove_child(ending_view)
+		ending_view.queue_free()
+	ending_view = null
+	mode = "play"
+	toast_time = 0
+	level.enable_victory_exploration()
+	victory_portal = level.exit_portal
+	if is_instance_valid(hud):
+		hud.show()
+	GameAudio.play_sfx(&"wheel_catch",0.85)
+
+func enter_victory_portal() -> void:
+	if not is_instance_valid(victory_portal) or not victory_portal.activate():
+		level.message("靠近金色传送阵后，按 W 进入结算")
+		return
+	mode = "portal_entering"
+	level.player.clear_action(true)
+	level.player.velocity = Vector2.ZERO
+	level.player.set_physics_process(false)
+	var entering_level = level
+	var tween = create_tween()
+	tween.tween_property(level.player.visual,"modulate:a",0.0,0.18)
+	await get_tree().create_timer(0.24,true).timeout
+	if is_instance_valid(entering_level) and level == entering_level and mode == "portal_entering":
+		show_clear()
 
 func remove_world_ceremony() -> void:
 	if is_instance_valid(world_ceremony):
 		ui.remove_child(world_ceremony)
 		world_ceremony.queue_free()
 	world_ceremony = null
-
-func begin_homecoming() -> void:
-	if not is_instance_valid(level) or not level.cutscene_active:
-		return
-	if is_instance_valid(world_ceremony):
-		var fade = world_ceremony.create_tween()
-		fade.tween_property(world_ceremony,"modulate:a",0.0,0.25)
-		fade.tween_callback(start_homecoming_scene)
-	else:
-		start_homecoming_scene()
-
-func start_homecoming_scene() -> void:
-	if not is_instance_valid(level) or not level.cutscene_active:
-		return
-	remove_world_ceremony()
-	ending_view = preload("res://scripts/ending_view.gd").new()
-	ending_view.game = self
-	ending_view.index = chapter_index()
-	ending_view.ceremony_finished.connect(func():
-		if is_instance_valid(level) and level.cutscene_active:
-			level.finish_victory_cutscene())
-	ui.add_child(ending_view)
 
 func show_clear() -> void:
 	if mode=="clear":
@@ -902,7 +980,7 @@ func show_clear() -> void:
 
 func show_victory_save_error() -> void:
 	remove_world_ceremony()
-	mode = "ceremony"
+	mode = "save_error"
 	if not is_instance_valid(ending_view):
 		ending_view = preload("res://scripts/ending_view.gd").new()
 		ending_view.game = self
@@ -921,11 +999,7 @@ func revisit_cleared_path() -> void:
 	ending_view = null
 	mode = "play"
 	level.player.set_physics_process(true)
-	world_ceremony = preload("res://scripts/victory_scroll.gd").new()
-	world_ceremony.game = self
-	world_ceremony.index = chapter_index()
-	world_ceremony.final_state = true
-	ui.add_child(world_ceremony)
+	hud.show()
 
 func show_error(value: String) -> void:
 	open_overlay("灯火暂未记下",value)

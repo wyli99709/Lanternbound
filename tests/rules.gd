@@ -54,10 +54,11 @@ func run() -> void:
 	var before_clear_xp = Session.profile.xp
 	check(Session.complete_level(),"clear commits once")
 	check(Session.profile.level==before_clear_level and Session.profile.xp==before_clear_xp,"Boss grants no XP")
-	check(Session.has_lamp("level_01") and Session.lamp_count()==1 and Session.shop_unlocked(),"Boss lights first lamp and opens shop")
+	check(Session.has_cleared("level_01") and not Session.has_lamp("level_01") and Session.shop_unlocked(),"Boss records clear and opens shop before task lamp is claimed")
 	check(not Session.profile.owned_equipment.has("bamboo_staff"),"Boss no longer drops equipment")
 	var clear = Session.profile.duplicate(true)
 	check(Session.complete_level() and Session.profile==clear,"clear idempotent")
+	check(Session.claim_quest("level_01") and Session.has_lamp("level_01"),"task claim grants lamp separately from clear")
 	Session.begin_run()
 	Session.reward(budget.xp,budget.sand)
 	Session.collect_bamboo_charm()

@@ -231,13 +231,26 @@ func clear_and_save() -> void:
 		await physics_frame
 	check(boss.phase == 2 and boss.moves_seen.size() == 4, "all four new attacks occur across two phases")
 	boss.take_damage(10000)
-	await frames(117)
-	check(level.lantern.lit and game.world_ceremony.index == 2, "ember reaches the pavilion and the scroll targets the third slot")
-	await frames(165)
-	await capture("05_scroll")
-	await frames(500)
-	check(game.mode == "clear" and game.ending_view.index == 2 and session.all_lamps_lit(), "third chapter gets its own conclusion and completes all lamps")
-	await capture("06_homecoming")
+	await frames(35)
+	check(game.mode == "finishing", "boss final blow plays before the portal")
+	await capture("05_final_blow")
+	await frames(145)
+	check(level.lantern.lit and not is_instance_valid(game.world_ceremony) and is_instance_valid(level.exit_portal), "boss result restores the summit and a gold portal without lamp collection")
+	await capture("06_portal")
+	hero.position = level.exit_portal.position+Vector2(-30,-2)
+	await frames(36)
+	var enter_portal := InputEventKey.new()
+	enter_portal.physical_keycode = KEY_W
+	enter_portal.keycode = KEY_W
+	enter_portal.pressed = true
+	Input.parse_input_event(enter_portal)
+	await frames(1)
+	var portal_release = enter_portal.duplicate()
+	portal_release.pressed = false
+	Input.parse_input_event(portal_release)
+	await frames(24)
+	check(game.mode == "clear" and game.ending_view.index == 2 and session.has_cleared("level_03") and not session.has_lamp("level_03"), "third chapter enters grading through nearby W, with lamp waiting in Tasks")
+	await capture("07_result")
 	var save := JSON.parse_string(FileAccess.get_file_as_string(session.save_path)) as Dictionary
 	check("level_03" in save.profile.cleared_levels and save.checkpoint.boss_defeated, "clear writes to disk")
 	var exit := InputEventKey.new()

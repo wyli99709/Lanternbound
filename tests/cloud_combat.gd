@@ -250,8 +250,25 @@ func beat_stag() -> bool:
 	print("CLOUD INPUT boss frames=", ticks, " hero_level=", session.profile.level, " hero_hp=", hero.hp,
 		" boss_hp=", boss.hp, " moves=", moves_before, " damage=", damage_taken)
 	if boss.dead:
-		await frames(690)
-		check(session.has_lamp("level_03") and game.mode == "clear", "input-only boss clear completes the story flow")
+		await frames(180)
+		check(session.has_cleared("level_03") and is_instance_valid(level.exit_portal), "input-only boss clear saves completion and opens a portal")
+		for step in 240:
+			press_move(level.exit_portal.position.x,20.0)
+			if level.exit_portal.can_enter():
+				break
+			await physics_frame
+		release()
+		var enter_portal := InputEventKey.new()
+		enter_portal.physical_keycode = KEY_W
+		enter_portal.keycode = KEY_W
+		enter_portal.pressed = true
+		Input.parse_input_event(enter_portal)
+		await frames(1)
+		var portal_release = enter_portal.duplicate()
+		portal_release.pressed = false
+		Input.parse_input_event(portal_release)
+		await frames(24)
+		check(game.mode == "clear", "walking to portal and W opens grading after the input-only boss clear")
 	return beaten
 
 func run() -> void:

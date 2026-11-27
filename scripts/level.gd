@@ -43,6 +43,7 @@ var total_kills = 0
 var boss_moves: Dictionary = {}
 var prototype = false
 var pending_victory = false
+var exit_portal: Node2D
 
 var world_width := 5120.0
 var safe_shrine_x := 3280.0
@@ -97,6 +98,7 @@ func _ready() -> void:
 	add_child(gates)
 	cleared = Session.checkpoint.get("cleared_encounter_ids",[]).duplicate()
 	boss_done = Session.checkpoint.get("boss_defeated",false)
+	victory_finished = boss_done
 	player = Player.new()
 	player.arena = self
 	player.floor_snap_length = 5.0
@@ -127,6 +129,9 @@ func wall(pos: Vector2, size: Vector2, parent: Node) -> StaticBody2D:
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
+	if victory_finished:
+		update_victory_aftermath(delta)
+		return
 	if player.dead:
 		return
 	if not water_notice_shown and player.is_on_floor() and ground_walk_scale(player.global_position)<1.0:
@@ -145,8 +150,6 @@ func _physics_process(delta: float) -> void:
 	if not lamp_notice_shown and "encounter_c" in cleared and player.position.x>safe_shrine_x-260.0:
 		lamp_notice_shown = true
 		message("灯台已亮 · 前方竹甲守卫即将出现。")
-	if boss_done and player.position.x>=exit_x:
-		finished.emit()
 	update_camera(delta)
 	shake = maxf(0,shake-delta*15)
 	camera.offset = Vector2(sin(elapsed*84),cos(elapsed*72))*shake if shake_enabled else Vector2.ZERO
@@ -295,13 +298,17 @@ func begin_victory_cutscene() -> void:
 	cutscene_active = true
 	pending_victory = false
 	clear_shots()
+	player.clear_action(true)
+	player.run_rig.hide()
+	player.sprite.show()
+	player.visual.show()
 	player.set_physics_process(false)
 	player.velocity = Vector2.ZERO
 	victory_started.emit()
 
 func skip_victory_cutscene() -> void:
-	if cutscene_active:
-		finish_victory_cutscene()
+	# W belongs exclusively to the nearby portal after the final-blow sequence.
+	pass
 
 func finish_victory_cutscene() -> void:
 	if victory_finished:
@@ -319,9 +326,66 @@ func finish_victory_cutscene() -> void:
 	active = {}
 	clear_gates()
 	get_node("RestoredShrine").modulate = Color.WHITE
-	# Full-screen homecoming and results own input until returning to the map.
 	victory_finished = true
 	victory_ready.emit()
+
+func victory_exit_position() -> Vector2:
+	return Vector2(boss_right-190.0,float(DB.level.floor_y))
+
+func victory_walk_bounds() -> Vector2:
+	return Vector2(boss_left+35,boss_right-35)
+
+func enable_victory_exploration() -> void:
+	process_mode = Node.PROCESS_MODE_PAUSABLE
+	set_physics_process(true)
+	actors.process_mode = Node.PROCESS_MODE_INHERIT
+	clear_shots()
+	for actor in actors.get_children():
+		if actor != player:
+			actor.queue_free()
+	for child in get_children():
+		if child is Label:
+			child.queue_free()
+	living.clear()
+	boss = null
+	active = {}
+	bounds = victory_walk_bounds()
+	if not is_instance_valid(exit_portal):
+		exit_portal = preload("res://scripts/victory_portal.gd").new()
+		exit_portal.player = player
+		exit_portal.position = victory_exit_position()
+		add_child(exit_portal)
+	player.clear_action(true)
+	player.run_rig.hide()
+	player.sprite.show()
+	player.visual.show()
+	player.dead = false
+	player.hp = maxi(1,player.hp)
+	player.invulnerable = 3600.0
+	player.hurt_lock = 0.0
+	player.velocity = Vector2.ZERO
+	player.position.x = clampf(player.position.x,bounds.x+30,bounds.y-30)
+	if absf(player.position.y-exit_portal.position.y) > 320:
+		player.position.y = exit_portal.position.y-3
+	player.set_physics_process(true)
+	message("Boss 已击败 · 靠近金色传送阵，按 W 进入结算")
+
+func restore_victory_footing() -> void:
+	if is_instance_valid(exit_portal):
+		player.position = exit_portal.position+Vector2(-115,-3)
+		player.velocity = Vector2.ZERO
+
+func update_victory_aftermath(delta: float) -> void:
+	if not is_instance_valid(exit_portal):
+		return
+	player.invulnerable = maxf(player.invulnerable,2.0)
+	if player.position.y > exit_portal.position.y+100:
+		restore_victory_footing()
+	# Leave the ground prompt above the illustrated bottom controls.
+	var target = Vector2((bounds.x+bounds.y)*0.5,exit_portal.position.y-180)
+	camera.position = camera.position.lerp(target,1.0-exp(-delta*5.0))
+	camera.zoom = camera.zoom.lerp(Vector2.ONE,1.0-exp(-delta*4.0))
+	camera.offset = Vector2.ZERO
 
 
 

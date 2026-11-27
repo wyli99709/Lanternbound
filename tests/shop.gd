@@ -60,7 +60,7 @@ func key(code: int) -> void:
 func run() -> void:
 	check(Session.save_path.ends_with("shop_verification.json"),"isolated shop save")
 	Session.new_game()
-	check(DB.equipment.shop_items.size()==6,"six shop items")
+	check(DB.equipment.shop_items.size()==9,"nine shop items")
 	var initial = Session.profile.duplicate(true)
 	check(not Session.purchase_equipment("bamboo_staff") and Session.profile==initial,"shop locked before first clear")
 	check(not Session.purchase_equipment("invalid"),"invalid item rejected")
@@ -75,7 +75,7 @@ func run() -> void:
 	for child in view.content.get_children():
 		if child is Button and str(child.name).begins_with("ShopCard_"):
 			cards.append(child)
-	check(cards.size()==6,"all six cards visible")
+	check(cards.size()==9,"all nine equipment cards visible")
 	var disjoint := true
 	for i in cards.size():
 		for j in range(i+1,cards.size()):
@@ -119,7 +119,7 @@ func run() -> void:
 	Session.checkpoint.level_id = "level_03"
 	check(Session.unlock_spirit_at_rest(),"future third-level rest hook opens spirit tier")
 	check(Session.purchase_equipment("returning_light_staff") and Session.purchase_equipment("everbright_heart_charm"),"spirit items purchasable only after rest flag")
-	check(Session.load_game() and Session.shop_item_unlocked("everbright_heart_charm") and Session.profile.owned_equipment.size()==8,"purchases and unlock persist across reload")
+	check(Session.load_game() and Session.shop_item_unlocked("everbright_heart_charm") and Session.profile.owned_equipment.size()==9,"purchases and unlock persist across reload")
 	var before_failed_save = Session.profile.duplicate(true)
 	# A fresh fixture allows a real transaction to reach the write-failure branch.
 	Session.profile.owned_equipment.erase("bamboo_staff")
@@ -144,7 +144,7 @@ func run() -> void:
 	await settle()
 	var scroll: ScrollContainer = game.overlay.find_child("EquipmentScroll",true,false)
 	check(scroll!=null and scroll.clip_contents,"full inventory is clipped in scroll container")
-	check(scroll.get_child(0).custom_minimum_size.y>scroll.size.y,"eight items use scrollable content")
+	check(scroll.get_child(0).custom_minimum_size.y>scroll.size.y,"owned items use scrollable content")
 	await snapshot("shop_inventory_top")
 	scroll.scroll_vertical = 300
 	await snapshot("shop_inventory_bottom")

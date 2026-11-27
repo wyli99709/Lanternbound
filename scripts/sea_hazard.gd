@@ -1,5 +1,6 @@
 extends Node2D
 ## Two local, escapable hazards. Damage goes through the ordinary hurt path.
+const Art = preload("res://scripts/sea_effect_art.gd")
 var arena
 var config: Dictionary
 var kind = "vortex"
@@ -25,6 +26,7 @@ func current_for(hero) -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(arena.player) or arena.player.dead or arena.cutscene_active: return
+	var previous_state = state
 	var hero = arena.player
 	if kind=="vortex":
 		clock+=delta
@@ -69,6 +71,8 @@ func _physics_process(delta: float) -> void:
 				var body = Rect2(hero.position+Vector2(-19,-128),Vector2(38,128))
 				var hitbox = Rect2(position+Vector2(-47,anchor_y-35),Vector2(94,85))
 				if hitbox.intersects(body) and hero.take_damage(int(config.damage),1 if hero.position.x>=position.x else -1): cycle_hit = true
+	if state=="impact" and previous_state!="impact":
+		Art.burst(arena.shots,position+Vector2(0,-8),"details",4,4,Vector2(146,96),Vector2(-73,-63))
 	queue_redraw()
 
 func _draw() -> void:
@@ -94,19 +98,24 @@ func _draw() -> void:
 				var angle = clock*3+i*1.9
 				draw_circle(Vector2(cos(angle)*90*(1-t),-8-t*56),2+i%2,Color(0.7,0.97,1,0.5*(1-t)))
 		return
-	# Carved sea anchor and its chain, with a physical shadow rather than a target box.
+	# Painted metal and linked chain share the visual language of the sluice.
 	draw_set_transform(Vector2(0,-2),0,Vector2(1,0.18))
-	draw_circle(Vector2.ZERO,58,Color(0.03,0.12,0.14,0.18 if state!="impact" else 0.4))
+	draw_circle(Vector2.ZERO,58,Color(0.03,0.12,0.14,0.18 if state!="impact" else 0.40))
 	draw_set_transform(Vector2.ZERO)
-	for y in range(-340,int(anchor_y)-24,18): draw_arc(Vector2(sin(clock*35)*2 if state=="windup" else 0,y),7,0,TAU,12,Color("7a9593"),3,true)
-	draw_set_transform(Vector2(0,anchor_y))
-	var silhouette = PackedVector2Array([Vector2(-8,-31),Vector2(8,-31),Vector2(10,20),Vector2(33,6),Vector2(30,-8),Vector2(53,7),Vector2(35,33),Vector2(0,47),Vector2(-35,33),Vector2(-53,7),Vector2(-30,-8),Vector2(-33,6),Vector2(-10,20)])
-	draw_colored_polygon(silhouette,Color("204853"))
-	var outline = silhouette.duplicate()
-	outline.append(silhouette[0])
-	draw_polyline(outline,Color("7eafa8"),3,true)
-	draw_line(Vector2(-3,-26),Vector2(-3,30),Color("b7ccaa"),4,true)
-	draw_arc(Vector2(0,-41),11,0,TAU,20,Color("b99755"),5,true)
-	draw_circle(Vector2(0,5),10,Color("476c75"))
-	draw_arc(Vector2(0,5),11,0,TAU,16,Color("c8b66e"),2,true)
-	draw_set_transform(Vector2.ZERO)
+	if state in ["windup","fall","impact"]:
+		var opacity = 0.55 if state=="windup" else 0.9
+		draw_texture_rect(Art.frame("details",int(clock*12)%4),Rect2(-58,-31,116,35),false,Color(1,1,1,opacity))
+	var chain_end = anchor_y-66.0
+	var y = -334.0
+	var sway = sin(clock*35)*1.5 if state=="windup" else 0.0
+	while y<chain_end:
+		var height = minf(54,chain_end-y)
+		var chain = Art.frame("gate",4)
+		var source = Rect2(0,0,chain.get_width(),height/54.0*chain.get_height())
+		draw_texture_rect_region(chain,Rect2(-6+sway,y,12,height),source)
+		y += 52.0
+	draw_texture_rect(Art.frame("gate",5),Rect2(-34,-376,68,62),false)
+	draw_texture_rect(Art.frame("anchor"),Rect2(-56,anchor_y-78,112,124),false)
+	if state=="windup":
+		var glow = 0.25+0.25*sin(clock*24)
+		draw_arc(Vector2(0,anchor_y+20),11,0,TAU,24,Color(1,0.77,0.36,glow),2,true)

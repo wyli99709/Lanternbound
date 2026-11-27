@@ -9,7 +9,6 @@ const CloudShot = preload("res://scripts/cloud_shot.gd")
 const CloudStrike = preload("res://scripts/cloud_strike.gd")
 const SummitBase = preload("res://scripts/cloud_summit_base.gd")
 const LanternArt = preload("res://scripts/lantern_art.gd")
-const EMBER_FLIGHT_TIME := 1.65
 
 var settings: Dictionary
 var platforms: Dictionary = {}
@@ -19,9 +18,6 @@ var summit: CloudPlatform
 var lantern: LanternArt
 var summit_touching := false
 var rest_visited := false
-var ember: Sprite2D
-var ember_source := Vector2.ZERO
-var flight_time := 0.0
 var summit_ground: SummitBase
 var summit_view := false
 var dropping_platforms: Dictionary = {}
@@ -30,7 +26,6 @@ var jump_sole_offset := Vector2.ZERO
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
-	victory_scroll_delay = EMBER_FLIGHT_TIME
 	popup_outline = Color("3e2b51")
 	settings = DB.read_json("level_03")
 	# The tucked jump drawing ends above its shared anchor. Align its visible sole
@@ -156,6 +151,9 @@ func camera_position() -> Vector2:
 
 func _physics_process(delta: float) -> void:
 	elapsed += delta
+	if victory_finished:
+		update_victory_aftermath(delta)
+		return
 	update_drop_through()
 	if player.dead:
 		return
@@ -170,8 +168,6 @@ func _physics_process(delta: float) -> void:
 		return
 	if not boss_started and not boss_done:
 		update_progress(floor_)
-	if cutscene_active:
-		update_ember(delta)
 	camera.position = camera.position.lerp(camera_position(), 1.0 - exp(-delta * 7.8))
 	camera.zoom = camera.zoom.lerp(Vector2.ONE * (0.95 if boss_started else 0.92), 1.0 - exp(-delta * 5.0))
 	scenery.update_height(player.position, elapsed)
@@ -311,8 +307,7 @@ func enemy_defeated(enemy) -> void:
 	total_kills += 1
 	if enemy == boss:
 		boss_moves = enemy.moves_seen.duplicate()
-		ember_source = enemy.ember_position()
-		victory_boss_position = lantern.position
+		victory_boss_position = enemy.global_position
 		begin_victory_cutscene.call_deferred()
 		return
 	if not enemy.reward_id in claimed:
@@ -333,39 +328,11 @@ func begin_victory_cutscene() -> void:
 		return
 	super.begin_victory_cutscene()
 	player.clear_action()
-	player.pose("cast")
-	if player.position.y < summit.position.y:
-		create_tween().tween_property(player, "position:y", summit.position.y, 0.23)
-	ember = Sprite2D.new()
-	ember.texture = CloudArt.cut("ember")
-	ember.scale = Vector2.ONE * 0.27
-	ember.position = ember_source
-	ember.z_index = 4
-	add_child(ember)
-
-func update_ember(delta: float) -> void:
-	if not is_instance_valid(ember):
-		return
-	flight_time += delta
-	var p := smoothstep(0.0, EMBER_FLIGHT_TIME, flight_time)
-	ember.position = ember_point(p)
-	ember.rotation = sin(p * TAU) * 0.32
-	ember.scale = Vector2.ONE * lerpf(0.29, 0.16, p)
-	if p >= 1.0:
-		light_summit()
-		ember.queue_free()
-	queue_redraw()
-
-func ember_point(p: float) -> Vector2:
-	var target := lantern.position
-	return ember_source.bezier_interpolate(ember_source + Vector2(120, -230), target + Vector2(-130, -206), target, p)
 
 func finish_victory_cutscene() -> void:
 	if victory_finished:
 		return
 	cutscene_active = false
-	if is_instance_valid(ember):
-		ember.queue_free()
 	light_summit()
 	queue_redraw()
 	if not Session.complete_level():
@@ -384,11 +351,17 @@ func light_summit() -> void:
 		lantern.set_lit(true)
 		scenery.light_pavilion()
 
+func victory_exit_position() -> Vector2:
+	return Vector2(970,summit.position.y)
+
+func victory_walk_bounds() -> Vector2:
+	return Vector2(95,1220)
+
 func objective_text() -> String:
 	if boss_done:
-		return "云顶灯已归藏"
+		return "云顶灯已归藏" if Session.has_lamp("level_03") else "云鹿已退 · 主线奖励待领取"
 	if cutscene_active:
-		return "灯焰归亭"
+		return "正在记录通关成绩"
 	if is_instance_valid(boss):
 		return boss.objective_text()
 	if summit_touching:
@@ -409,11 +382,5 @@ func retry_point_text() -> String:
 	return "崖口入口"
 
 func _draw() -> void:
-	if not cutscene_active or not is_instance_valid(ember) or flight_time >= EMBER_FLIGHT_TIME:
-		return
-	var p := smoothstep(0.0, EMBER_FLIGHT_TIME, flight_time)
-	for i in range(1, 19):
-		var t := maxf(0, p - i * 0.013)
-		var alpha := 1.0 - i / 19.0
-		var point := ember_point(t)
-		draw_circle(point, 1.0 + alpha * 4.0, Color(1.0, 0.68, 0.25, alpha * 0.84), true, -1, true)
+	# Cloud terrain is drawn by scenery nodes, not the mountain Level's drawing.
+	pass

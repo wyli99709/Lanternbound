@@ -2,15 +2,18 @@
   "schema_version": 1,
   "slots": [
     "weapon",
-    "charm"
+    "charm",
+    "armor"
   ],
   "initial_owned": [
     "repair_staff",
-    "old_lamp_charm"
+    "old_lamp_charm",
+    "travel_clothes"
   ],
   "initial_equipped": {
     "weapon": "repair_staff",
-    "charm": "old_lamp_charm"
+    "charm": "old_lamp_charm",
+    "armor": "travel_clothes"
   },
   "items": [
     {
@@ -98,6 +101,49 @@
       "price": 80,
       "icon": "art/shop_equipment_v2/06_everbright_heart_charm_spirit.png",
       "description": "祖传保命符，祖师建议别硬接。"
+    },
+    {
+      "id": "travel_clothes",
+      "name": "修灯布衣",
+      "slot": "armor",
+      "attack": 0,
+      "max_hp": 0,
+      "price": 0,
+      "icon": "art/shop_armor/00_travel_clothes.png",
+      "description": "穿惯的旧衣，针脚里藏着师傅的叮嘱。"
+    },
+    {
+      "id": "copper_armor",
+      "name": "铜纹护甲",
+      "slot": "armor",
+      "attack": 0,
+      "max_hp": 24,
+      "rarity": "common",
+      "price": 28,
+      "icon": "art/shop_armor/01_copper_armor.png",
+      "description": "竹叶映山纹，铜甲护归人。"
+    },
+    {
+      "id": "silver_armor",
+      "name": "流云银甲",
+      "slot": "armor",
+      "attack": 0,
+      "max_hp": 40,
+      "rarity": "fine",
+      "price": 56,
+      "icon": "art/shop_armor/02_silver_armor.png",
+      "description": "潮纹叠银鳞，海渊寒意隔在甲外。"
+    },
+    {
+      "id": "gold_armor",
+      "name": "归明金甲",
+      "slot": "armor",
+      "attack": 0,
+      "max_hp": 60,
+      "rarity": "spirit",
+      "price": 108,
+      "icon": "art/shop_armor/03_gold_armor.png",
+      "description": "羽翎承云，披甲归明。"
     }
   ],
   "shop_items": [
@@ -106,7 +152,10 @@
     "returning_light_staff",
     "bamboo_charm",
     "mist_peace_knot",
-    "everbright_heart_charm"
+    "everbright_heart_charm",
+    "copper_armor",
+    "silver_armor",
+    "gold_armor"
   ],
   "rewards": {}
 }

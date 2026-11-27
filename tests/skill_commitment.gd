@@ -3,7 +3,7 @@ extends "res://tests/cloud_combat.gd"
 var enemy_script: GDScript
 var boss_script: GDScript
 var strike_script: GDScript
-const SKILL_KEYS := {"dash": KEY_U, "lantern_wheel": KEY_I, "tidal_spin": KEY_O, "sunfall": KEY_P, "golden_avatar": KEY_L}
+const SKILL_KEYS := {"dash": KEY_U, "lantern_wheel": KEY_I, "tidal_spin": KEY_O, "sunfall": KEY_L, "golden_avatar": KEY_H}
 const OUTPUT := "res://validation/cloud_combat_feedback/"
 
 func fresh_field() -> void:

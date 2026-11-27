@@ -1,5 +1,7 @@
 extends Node
 
+const Journey = preload("res://scripts/journey_rules.gd")
+
 signal changed
 var profile: Dictionary = {}
 var checkpoint: Dictionary = {}
@@ -9,6 +11,8 @@ var save_path = "user://journey.json"
 var recovered_backup = false
 var presentation_path = "user://presentation.json"
 var presentation: Dictionary = {"opening_seen":false}
+var run_stats: Dictionary = {}
+var run_result: Dictionary = {}
 
 func _ready() -> void:
 	if "--opening-boot-test" in OS.get_cmdline_user_args():
@@ -28,6 +32,8 @@ func _ready() -> void:
 		save_path = "res://validation/sunfall/save.json"
 	elif "--awakening-test" in OS.get_cmdline_user_args():
 		save_path = "user://awakening_verification.json"
+	elif "--armor-test" in OS.get_cmdline_user_args():
+		save_path = "user://armor_verification.json"
 	elif "--sea-test" in OS.get_cmdline_user_args() or "--sea-preview" in OS.get_cmdline_user_args():
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/sea"))
 		save_path = "res://validation/sea/verification.json"
@@ -35,7 +41,7 @@ func _ready() -> void:
 		save_path = "user://journal_verification.json"
 	elif "--weapon-test" in OS.get_cmdline_user_args():
 		save_path = "user://weapon_verification.json"
-	elif "--ending-test" in OS.get_cmdline_user_args():
+	elif "--ending-test" in OS.get_cmdline_user_args() or "--progress-test" in OS.get_cmdline_user_args():
 		save_path = "user://ending_verification.json"
 	elif "--feedback-test" in OS.get_cmdline_user_args():
 		save_path = "user://feedback_verification.json"
@@ -131,8 +137,11 @@ func new_game() -> bool:
 	var old_checkpoint = checkpoint.duplicate(true)
 	profile = initial_profile()
 	ensure_skill_levels()
+	ensure_journey_progress()
 	checkpoint = {}
 	if commit():
+		run_stats = {}
+		run_result = {}
 		return true
 	profile = old_profile
 	checkpoint = old_checkpoint
@@ -142,6 +151,9 @@ func begin_run(id: String = "level_01") -> bool:
 	# 每次重新进关从入口开始；海渊和云顶仅在本次运行中保留安全落脚点。
 	# 经验/灵砂/装备/技能在获得时已经即时提交，死亡或主动退出都不会丢失。
 	checkpoint = {"level_id":id, "checkpoint_id":"run_start", "spawn":[160,620], "cleared_encounter_ids":[], "encounter_reward_claims":[], "boss_defeated":false}
+	ensure_journey_progress()
+	run_stats = {"level_id":id,"seconds":0.0,"deaths":0,"max_combo":0,"chain":0,"chain_idle":0.0,"frozen":false}
+	run_result = {}
 	changed.emit()
 	return true
 
@@ -170,10 +182,21 @@ func complete_level() -> bool:
 		return true
 	var backup_p = profile.duplicate(true)
 	var backup_c = checkpoint.duplicate(true)
-	# Boss 现在只点亮图鉴中的一盏灯，不再给经验、灵砂或装备。
+	# Clear unlocks the next chapter; its lamp and sand are claimed in Tasks.
 	var id = checkpoint.get("level_id","level_01")
+	ensure_journey_progress()
 	if not id in profile.cleared_levels:
 		profile.cleared_levels.append(id)
+	if not run_result.is_empty() and run_result.level_id == id:
+		var records: Dictionary = profile.journey_progress.results
+		var entry: Dictionary = records.get(id, {"clears":0,"best":{},"no_death":false})
+		var best: Dictionary = entry.get("best", {})
+		if best.is_empty() or run_result.rank > best.rank or (run_result.rank == best.rank and run_result.seconds < best.seconds):
+			entry.best = run_result.duplicate(true)
+		entry.last = run_result.duplicate(true)
+		entry.clears = int(entry.get("clears",0)) + 1
+		entry.no_death = entry.get("no_death",false) or run_result.deaths == 0
+		records[id] = entry
 	checkpoint.boss_defeated = true
 	checkpoint.spawn = DB.read_json(id).restored_shrine.position.duplicate()
 	if commit():
@@ -182,13 +205,17 @@ func complete_level() -> bool:
 	checkpoint = backup_c
 	return false
 
-func has_lamp(level_id: String) -> bool:
+func has_cleared(level_id: String) -> bool:
 	return level_id in profile.cleared_levels
+
+func has_lamp(level_id: String) -> bool:
+	ensure_journey_progress()
+	return level_id in profile.journey_progress.lamps
 
 func lamp_count() -> int:
 	var count := 0
 	for level_id in ["level_01","level_02","level_03"]:
-		if level_id in profile.cleared_levels:
+		if has_lamp(level_id):
 			count += 1
 	return count
 
@@ -196,7 +223,7 @@ func all_lamps_lit() -> bool:
 	return lamp_count()>=3
 
 func shop_unlocked() -> bool:
-	return has_lamp("level_01")
+	return has_cleared("level_01")
 
 func shop_item_unlocked(id: String) -> bool:
 	if not shop_unlocked() or not id in DB.equipment.shop_items:
@@ -205,7 +232,7 @@ func shop_item_unlocked(id: String) -> bool:
 
 ## 由云顶崖口休整点调用。
 func unlock_spirit_at_rest() -> bool:
-	if checkpoint.get("level_id","") != "level_03" or not has_lamp("level_02"):
+	if checkpoint.get("level_id","") != "level_03" or not has_cleared("level_02"):
 		return false
 	if "level_03_rest" in profile.get("shop_flags",[]):
 		return true
@@ -317,9 +344,17 @@ func valid_save(value: Variant) -> bool:
 			return false
 		if p.enhancement_levels.get(slot,-1) < 0 or p.enhancement_levels[slot] > DB.growth.enhancement.max_level:
 			return false
+	if p.equipped.has("armor"):
+		var armor_id = p.equipped.armor
+		if not armor_id is String or not DB.items.has(armor_id):
+			return false
+		if DB.items[armor_id].slot != "armor" or not armor_id in p.owned_equipment:
+			return false
 	return true
 
 func load_game() -> bool:
+	run_stats = {}
+	run_result = {}
 	for path in [save_path, save_path + ".bak"]:
 		if FileAccess.file_exists(path):
 			var parser = JSON.new()
@@ -331,9 +366,15 @@ func load_game() -> bool:
 				profile.level = int(profile.level)
 				profile.xp = int(profile.xp)
 				profile.materials.spirit_sand = int(profile.materials.spirit_sand)
+				# Older saves acquire the original clothing slot without changing their gear.
+				if not profile.equipped.has("armor"):
+					profile.equipped.armor = DB.equipment.initial_equipped.armor
+				if not "travel_clothes" in profile.owned_equipment:
+					profile.owned_equipment.append("travel_clothes")
 				for slot in profile.enhancement_levels:
 					profile.enhancement_levels[slot] = int(profile.enhancement_levels[slot])
 				ensure_skill_levels()
+				ensure_journey_progress()
 				# 不从存档恢复关内位置；每次重新进关从该关入口开始。
 				checkpoint = {}
 				committed = {"schema_version":1,"profile":profile.duplicate(true),"checkpoint":{}}
@@ -341,6 +382,7 @@ func load_game() -> bool:
 				return true
 	profile = initial_profile()
 	ensure_skill_levels()
+	ensure_journey_progress()
 	checkpoint = {}
 	committed = {"schema_version":1, "profile":profile.duplicate(true), "checkpoint":{}}
 	return false
@@ -349,6 +391,137 @@ func rollback() -> void:
 	profile = committed.profile.duplicate(true)
 	checkpoint = committed.checkpoint.duplicate(true)
 	changed.emit()
+
+func ensure_journey_progress() -> void:
+	# Old saves already played their lamp ceremonies. Preserve those lamps;
+	# new task sand may still be collected once, without replaying the ceremony.
+	if not profile.get("journey_progress") is Dictionary:
+		profile.journey_progress = {"lamps":profile.cleared_levels.duplicate(),"quest_claims":[],"achievement_claims":[],"milestone_claims":[],"results":{}}
+	var progress: Dictionary = profile.journey_progress
+	for key in ["lamps","quest_claims","achievement_claims","milestone_claims"]:
+		if not progress.get(key) is Array:
+			progress[key] = []
+	if not progress.get("results") is Dictionary:
+		progress.results = {}
+	# JSON numbers reload as floats. Stable string keys prevent a saved numeric
+	# threshold from becoming claimable again after reloading the profile.
+	var milestone_keys: Array = []
+	for value in progress.milestone_claims:
+		var key = str(int(value))
+		if not key in milestone_keys:
+			milestone_keys.append(key)
+	progress.milestone_claims = milestone_keys
+
+func tick_run(delta: float) -> void:
+	if run_stats.is_empty() or run_stats.frozen:
+		return
+	run_stats.seconds += maxf(0,delta)
+	run_stats.chain_idle += maxf(0,delta)
+	if run_stats.chain_idle > 2.5:
+		run_stats.chain = 0
+
+func note_hit() -> void:
+	if run_stats.is_empty() or run_stats.frozen:
+		return
+	run_stats.chain += 1
+	run_stats.chain_idle = 0.0
+	run_stats.max_combo = maxi(run_stats.max_combo,run_stats.chain)
+
+func break_chain() -> void:
+	if not run_stats.is_empty():
+		run_stats.chain = 0
+
+func note_death() -> void:
+	if not run_stats.is_empty() and not run_stats.frozen:
+		run_stats.deaths += 1
+		break_chain()
+
+func freeze_run(hp: int, max_hp: int) -> void:
+	if run_stats.is_empty() or run_stats.frozen:
+		return
+	run_stats.frozen = true
+	run_result = Journey.evaluate(run_stats.level_id,run_stats.seconds,hp,max_hp,run_stats.deaths,run_stats.max_combo)
+
+func chapter_record(id: String) -> Dictionary:
+	ensure_journey_progress()
+	return profile.journey_progress.results.get(id,{})
+
+func quest_claimed(id: String) -> bool:
+	ensure_journey_progress()
+	return id in profile.journey_progress.quest_claims
+
+func claim_quest(id: String) -> bool:
+	ensure_journey_progress()
+	var entry = Journey.chapter(id)
+	if entry.is_empty() or not has_cleared(id) or quest_claimed(id):
+		return false
+	var backup = profile.duplicate(true)
+	profile.journey_progress.quest_claims.append(id)
+	if not has_lamp(id):
+		profile.journey_progress.lamps.append(id)
+	profile.materials.spirit_sand += int(entry.reward_sand)
+	if commit():
+		return true
+	profile = backup
+	return false
+
+func achievement_ready(entry: Dictionary) -> bool:
+	ensure_journey_progress()
+	match entry.condition:
+		"clear": return has_cleared(entry.level)
+		"lamps": return all_lamps_lit()
+		"grade": return int(chapter_record(entry.level).get("best",{}).get("rank",-1)) >= 2
+		"supreme", "no_death":
+			for record in profile.journey_progress.results.values():
+				if entry.condition == "supreme" and int(record.get("best",{}).get("rank",-1)) == 3:
+					return true
+				if entry.condition == "no_death" and record.get("no_death",false):
+					return true
+		"skills":
+			for skill in DB.combat.skills:
+				if not skill in profile.learned_skills:
+					return false
+			return true
+		"awakening": return awakening_unlocked()
+		"armors": return ["copper_armor","silver_armor","gold_armor"].all(func(id):return id in profile.owned_equipment)
+	return false
+
+func achievement_points() -> int:
+	ensure_journey_progress()
+	var points = 0
+	for entry in Journey.data().achievements:
+		if entry.id in profile.journey_progress.achievement_claims:
+			points += int(entry.points)
+	return points
+
+func claim_achievement(id: String) -> bool:
+	ensure_journey_progress()
+	for entry in Journey.data().achievements:
+		if entry.id != id:
+			continue
+		if not achievement_ready(entry) or id in profile.journey_progress.achievement_claims:
+			return false
+		var backup = profile.duplicate(true)
+		profile.journey_progress.achievement_claims.append(id)
+		if commit():
+			return true
+		profile = backup
+	return false
+
+func claim_milestone(points: int) -> bool:
+	ensure_journey_progress()
+	for entry in Journey.data().milestones:
+		if int(entry.points) != points:
+			continue
+		if achievement_points() < points or str(points) in profile.journey_progress.milestone_claims:
+			return false
+		var backup = profile.duplicate(true)
+		profile.journey_progress.milestone_claims.append(str(points))
+		profile.materials.spirit_sand += int(entry.sand)
+		if commit():
+			return true
+		profile = backup
+	return false
 
 func commit() -> bool:
 	var value = {"schema_version":1, "profile":profile.duplicate(true), "checkpoint":checkpoint.duplicate(true)}

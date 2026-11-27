@@ -41,6 +41,9 @@ func _ready() -> void:
 	group = "hero"
 	build_actor(Vector2(38,128),Vector2(0,-64),2,8)
 	visual.z_index = 2
+	var armor = preload("res://scripts/armor_visual.gd").new()
+	sprite.add_child(armor)
+	armor.setup(sprite)
 	held_weapon = preload("res://scripts/held_weapon.gd").new()
 	sprite.add_child(held_weapon)
 	held_weapon.setup(sprite)
@@ -324,6 +327,7 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 	target.take_damage(amount,direction,knock,burst)
 	var landed = target.hp<before_hp
 	if landed:
+		Session.note_hit()
 		if state == "attack" and not skill:
 			GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
 		if burst or not has_own_impact:
@@ -365,6 +369,9 @@ func clear_action(interrupted := false) -> void:
 
 func fall_into_abyss() -> void:
 	if dead: return
+	if is_instance_valid(arena) and arena.has_method("restore_victory_footing") and arena.victory_finished:
+		arena.restore_victory_footing()
+		return
 	hp = 0
 	dead = true
 	clear_action(true)
@@ -387,6 +394,7 @@ func take_damage(amount: int, direction: int = 1, _knock: float = 0, _burst: boo
 	jump_spring = 0
 	landing = 0
 	hp = maxi(0,hp-amount)
+	Session.break_chain()
 	flash = 0.1
 	invulnerable = DB.combat.player.hurt_invulnerability
 	if not keeps_action:

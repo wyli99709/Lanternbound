@@ -25,7 +25,7 @@ foreach ($step in $steps) {
     $errors = Select-String -LiteralPath $logPath -Pattern 'SCRIPT ERROR:|^ERROR:|^SEA FAIL|^LAYOUT FAIL|^PLAYTEST FAIL|^ROUTE FAIL|^ROUTE died|BOSS INPUT death'
     if ($errors) { throw ($step.Name + ' produced errors; see ' + $logPath) }
     $resultPattern = switch ($step.Name) {
-        'checks' {'SEA RESULT 66 checks; failures=\[\]'}
+        'checks' {'SEA RESULT 84 checks; failures=\[\]'}
         'layout' {'LAYOUT RESULT 59 checks; failures=\[\]'}
         'route' {'ROUTE PASS eight distinct sections'}
         'lower_route' {'ROUTE PASS lower wreck detour'}

@@ -105,8 +105,8 @@ func run() -> void:
 	session.commit()
 	game.show_menu()
 	await process_frame
-	check(game.menu_buttons.size()==5,"five illustrated menu actions")
-	check(game.menu_buttons.values().all(func(b): return b.atlas!=null and b.atlas.region.size.x>0),"all five painted plaques loaded")
+	check(game.menu_buttons.size()==9,"seven main feature actions plus new journey and exit")
+	check(["equipment","skills","camp","tasks","achievements","shop","codex"].all(func(id): return game.menu_buttons[id].atlas!=null),"all seven painted feature plaques loaded")
 	var saved_profile = session.profile.duplicate(true)
 	await click_button(game.menu_buttons["new"])
 	check(is_instance_valid(game.overlay) and session.profile==saved_profile,"new journey opens confirmation without replacing profile")
@@ -131,7 +131,7 @@ func run() -> void:
 	check(game.mode=="menu" and is_instance_valid(game.overlay),"fresh journey market retains first-lamp lock")
 	game.show_menu()
 	await process_frame
-	check(game.menu_buttons.quit.pressed.get_connections().size()==1,"illustrated exit connected")
+	check(game.menu_buttons.quit.pressed.is_connected(Callable(root.get_node("GameAudio"),"quit_game")),"illustrated exit connected")
 	print("PLAYTEST RESULT ",checks," UI and camera checks; failures=",failures)
 	if failures.is_empty():
 		print("PLAYTEST quitting through illustrated exit button")

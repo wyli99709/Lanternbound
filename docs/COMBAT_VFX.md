@@ -13,11 +13,11 @@
 
 ## 技能施放期间受击
 
-2026-11-22：U、I、O、P、L 从成功起手开始，直到该次动作完成，都具有抗打断。非致命受击按原规则扣血并触发受击无敌间隔，技能状态和时间继续推进，不施加击退或硬直，不重复扣冷却，也不退还已使用的冷却。I 的投轮动作会完成并放出灯轮，P 的起手、五段斩击和落地衔接不会被吃掉，L 的召唤阶段也受到保护。
+2026-11-22：U、I、O、L、H 从成功起手开始，直到该次动作完成，都具有抗打断。非致命受击按原规则扣血并触发受击无敌间隔，技能状态和时间继续推进，不施加击退或硬直，不重复扣冷却，也不退还已使用的冷却。I 的投轮动作会完成并放出灯轮，L 的起手、五段斩击和落地衔接不会被吃掉，H 的召唤阶段也受到保护。
 
-P 原有的腾空化斩无敌仍然生效。普通攻击保持原来的受击中断规则，已有硬直时未能发动的技能不会消耗冷却；致命伤害、坠渊和离开关卡会正常终止动作、恢复人物显示并清理金身和残影。
+L 原有的腾空化斩无敌仍然生效。普通攻击保持原来的受击中断规则，已有硬直时未能发动的技能不会消耗冷却；致命伤害、坠渊和离开关卡会正常终止动作、恢复人物显示并清理金身和残影。
 
-`tests/skill_commitment.gd` 使用实际技能按键与三种第三关敌人的命中路径检查保护、扣血、冷却及最终伤害，另检查死亡清理和延迟落雷。P、L 和 U/I/O 的原有专项也按当前规则完成回归验证。第三关攻击范围预警的删除与图形像素对照见 [云顶关卡实装](CLOUD_LEVEL_IMPLEMENTATION.md)。
+`tests/skill_commitment.gd` 使用实际技能按键与三种第三关敌人的命中路径检查保护、扣血、冷却及最终伤害，另检查死亡清理和延迟落雷。L、H 和 U/I/O 的原有专项也按当前规则完成回归验证。第三关攻击范围预警的删除与图形像素对照见 [云顶关卡实装](CLOUD_LEVEL_IMPLEMENTATION.md)。
 
 ## 普攻时序与灯火表现
 
@@ -104,9 +104,9 @@ dash_plumes.png
 > Use case: stylized-concept. Make two highly ornate very THICK flame silhouettes for the fast dash in a hand-painted 2D Chinese fantasy game. Production horizontal ribbon atlas with exactly TWO equal-height horizontal rows, one full-width fire stroke in each row, both following a nearly straight horizontal central axis to be bent dynamically by a game engine. Landscape canvas approximately 3 to 1 overall. Actual transparent RGBA throughout, sharp distinct painted silhouette, no ground, labels, smoke backdrop or faint matte. Top row: massive long hot furnace plume with four distinct overlapping roaring cloud forms, broad central bulk with layers of gold, ivory, red copper, dark burnt-red edges and tiny jade highlights. The warm painted veins and long whiskers are detailed like gilded cloud embroidery, large scalloped tongues break off in several directions. Gradually trails off to the LEFT, thick through the centre, a strong swept forward point at the RIGHT. Bottom row: bold outlined front wave of fire pressure, tightly packed white-hot blade-like swirls over darker deep vermilion, then two bright gold filigree edges peeled apart, hard pointed head to the right and small separated cinders. Keep both artwork widths nearly full within their cells, thick and voluminous well within each row and large transparent gutter between rows. No people or silhouette of a figure, no animal or face, no text or lighting background. Match lush painterly chibi wuxia game rendering of reference with powerful contrast.
 
 
-## 坠日斩（P）
+## 坠日斩（L）
 
-角色升到 6 级后，按 V 打开灵技图谱免费学习。站在地面按 P 起招，基础冷却 22 秒。阿烁聚火上挑，从离地起化作斩光。空中连斩与向下俯冲期间无敌。真正触地的一帧恢复落地姿势，并打出威力最大的终结一击。起手和着地后的 0.38 秒收势期间可受伤。
+角色升到 6 级后，按 V 打开灵技图谱免费学习。站在地面按 L 起招，基础冷却 22 秒。阿烁聚火上挑，从离地起化作斩光。空中连斩与向下俯冲期间无敌。真正触地的一帧恢复落地姿势，并打出威力最大的终结一击。起手和着地后的 0.38 秒收势期间可受伤。
 
 - assets/characters/hero/combat/ultimate.png 提供八张专用动作帧，由 data/player_combat_frames.json 记录脚底与握点。
 - assets/vfx/sunfall_strokes.png 的赤焰、白金刀光、熔火三行被实时拉伸和弯曲。assets/vfx/sunfall_burst.png 按八帧推进落地火柱。assets/vfx/sunfall_details.png 提供图标、分叉火羽、地裂和单片火羽。
@@ -147,17 +147,17 @@ sunfall_elements.png 使用内置 ImageGen，引用 sunfall_details.png 作为�
 >
 > Lower right: One very WIDE, LOW dust pressure front, the side-on footprint of a horizontal ground shock wave. Two smoky silver-gray and warm bone-ivory rolling cloud curls with a narrow cold pale leading ridge toward the RIGHT and long airy parallel streaks, wispy ink outlines and broken low near-ground dust. About four times as wide as tall, spread almost all width of its cell. Wispy transparent tips, distinct beautiful big watercolor ridges at the front and subtly tan underneath, ash rather than water or fire. No circle and no large background haze. The engine will mirror it, stretch and move it outward close to the ground.
 
-## 归灯金身（L）
+## 归灯金身（H）
 
 在 V 打开的灵技图谱上方可看到觉醒点，右侧的「心法」按钮打开金身页。四项基础招式每成功升一阶积 1 点，累计 10 点自动解锁。点数从现有存档的各招阶位计算，旧档中已升过的阶会计入。调整 data/combat.json 的 awakening.unlock_points 可更改门槛。
 
-按 L 从地面召出金身，使用 A/D 或左右方向键横移和回身。五拳依次为沉肩直拳、横摆、上挑、斜下重砸和双拳重轰。出手时读取朝向，白金拳锋和伤害前沿按同一条轨迹推进，同一拳对每个目标最多命中一次。金身成形后受到非致命攻击会扣血，动作继续。持续约 3.26 秒，基础冷却 34 秒。
+按 H 从地面召出金身，使用 A/D 或左右方向键横移和回身。五拳依次为沉肩直拳、横摆、上挑、斜下重砸和双拳重轰。出手时读取朝向，白金拳锋和伤害前沿按同一条轨迹推进，同一拳对每个目标最多命中一次。金身成形后受到非致命攻击会扣血，动作继续。持续约 3.26 秒，基础冷却 34 秒。
 
 - assets/characters/hero/combat/golden_avatar.png 是八帧阿烁金身。三关使用同一个腰部锚点和画幅，每次蓄拳和伸拳各有压身、抬肩或转胯的位移与倾斜。
 - assets/vfx/golden_ornaments.png 提供图标、带提灯纹样的铜环、原版白金拳风和青玉碎片。终拳叠加 assets/vfx/golden_pressure.png 的原版八帧气浪。
 - assets/audio/sfx/avatar_*.wav 提供聚形、出拳和终击音效。
 
-从项目目录启动 Godot 并附加 `-- --awakening-test` 可验证觉醒计点、P / L 输入、反向命中、挡在拳锋前的目标开始扣血的时机和三关运行。图形模式将实机帧保存到 `validation/awakening/original_wind/`。
+从项目目录启动 Godot 并附加 `-- --awakening-test` 可验证觉醒计点、L / H 输入、反向命中、挡在拳锋前的目标开始扣血的时机和三关运行。图形模式将实机帧保存到 `validation/awakening/original_wind/`。
 
 ### 归灯金身 ImageGen 提示词
 
