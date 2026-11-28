@@ -45,6 +45,12 @@ func run() -> void:
 
 	boss.take_damage(180)
 	check(boss.wisp_thresholds_triggered == 1, "first 20 percent loss triggers one wave")
+	check(boss.phase == "wisp_cast" and wisps(level).is_empty(), "threshold starts a stationary cast before the wisp wave")
+	var cast_hp: int = boss.hp
+	boss.take_damage(99)
+	check(boss.hp == cast_hp, "boss ignores damage during the wisp cast")
+	boss.set_physics_process(true)
+	await frames(270)
 	check(wisps(level).size() == 4, "a wave summons four wisps")
 	var first_wave_wisps := wisps(level)
 	check(first_wave_wisps[0].global_position.x < boss.global_position.x and first_wave_wisps[2].global_position.x > boss.global_position.x,
@@ -53,7 +59,7 @@ func run() -> void:
 	# Leave one wisp alive on each side so both mirrored drain effects are required.
 	first_wave_wisps[0].take_damage(1)
 	first_wave_wisps[2].take_damage(1)
-	boss.update_wisp_waves(20.1)
+	boss.update_wisp_waves(10.1)
 	var drains := get_tree().get_nodes_in_group("soul_drains")
 	check(drains.size() == 2, "survivors create one drain effect per occupied side")
 	var has_left := false
@@ -65,23 +71,24 @@ func run() -> void:
 			has_right = true
 	check(has_left and has_right, "left drain is flipped and right drain keeps source orientation")
 	var hp_before_drain: int = boss.hp
-	await frames(30)
-	check(boss.hp == hp_before_drain + 18, "each surviving wisp restores nine HP when it lands")
+	await frames(150)
+	check(boss.hp == hp_before_drain + 65, "each surviving wisp restores 20 percent of missing HP when it lands")
 	if DisplayServer.get_name() != "headless":
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/boss_wisp"))
 		await RenderingServer.frame_post_draw
 		get_viewport().get_texture().get_image().save_png("res://validation/boss_wisp/soul_drain.png")
-	await frames(85)
+	await frames(130)
 	check(get_tree().get_nodes_in_group("soul_drains").is_empty(), "drain effects clean themselves up")
 
 	# Cross the next threshold and destroy every wisp before the timeout.
-	boss.take_damage(198)
+	boss.take_damage(245)
 	check(boss.wisp_thresholds_triggered == 2, "the next 20 percent loss triggers the next wave")
+	await frames(270)
 	var second_wave_wisps := wisps(level)
 	check(second_wave_wisps.size() == 4, "each threshold creates a fresh four-wisp wave")
 	for wisp in second_wave_wisps:
 		wisp.take_damage(1)
-	boss.update_wisp_waves(20.1)
+	boss.update_wisp_waves(10.1)
 	check(get_tree().get_nodes_in_group("soul_drains").is_empty(), "no drain starts when every wisp is defeated")
 
 	print("BOSS WISP RESULT: ", checks, " checks, ", failures, " failures")

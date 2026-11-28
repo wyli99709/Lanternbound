@@ -36,9 +36,9 @@ func check_music_loops() -> void:
 		check(GameAudio.music_player.playing and GameAudio.music_player.get_playback_position() < 2.0, "music wraps to the beginning after the end " + id)
 
 func run() -> void:
-	check(GameAudio.SOUNDS.size() == 31 and
+	check(GameAudio.SOUNDS.size() == 35 and
 		GameAudio.SOUNDS.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0),
-		"all 31 active sound mappings load with nonzero duration")
+		"all 35 active sound mappings load with nonzero duration")
 	check(GameAudio.SOUNDS[&"tidal_spin"].resource_path == "res://assets/audio/sfx2/08.wav", "new sound 08 replaces O skill release")
 	check(GameAudio.SOUNDS[&"dragon_wave_cast"].resource_path == "res://assets/audio/sfx2/13.wav", "sound 13 is enabled for wave release as requested")
 	check(GameAudio.MUSIC.size() == 4 and GameAudio.MUSIC.values().all(func(s: AudioStream) -> bool: return s.get_length() > 0), "all four delivered music tracks load")

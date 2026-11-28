@@ -14,6 +14,7 @@ var field_hud: Control
 var hp_bar: ProgressBar
 var xp_bar: ProgressBar
 var boss_bar: ProgressBar
+var boss_bar_thresholds: Control
 var boss_title: Label
 var status_frame: Control
 var hp_text: Label
@@ -124,6 +125,10 @@ func _ready() -> void:
 		add_child(load("res://tests/rules.gd").new())
 	if "--boss-wisp-test" in OS.get_cmdline_user_args():
 		var test = load("res://tests/boss_wisp.gd").new()
+		test.game = self
+		add_child(test)
+	if "--boss-skills-test" in OS.get_cmdline_user_args():
+		var test = load("res://tests/boss_skills.gd").new()
 		test.game = self
 		add_child(test)
 	if "--feedback-test" in OS.get_cmdline_user_args():
@@ -557,6 +562,11 @@ func build_hud() -> void:
 	boss_title.size.x = 440
 	boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	boss_bar = progress(hud,Rect2(420,153,440,14),Color("d96a55"))
+	boss_bar_thresholds = preload("res://scripts/boss_bar_thresholds.gd").new()
+	boss_bar_thresholds.position = Vector2(420, 153)
+	boss_bar_thresholds.size = Vector2(440, 14)
+	boss_bar_thresholds.visible = false
+	hud.add_child(boss_bar_thresholds)
 
 
 func progress(parent: Node, rect: Rect2, color: Color=Color("72bca3")) -> ProgressBar:
@@ -614,9 +624,17 @@ func _process(delta: float) -> void:
 	field_hud.update_cooldowns(level.player.cooldowns, awakening_points, avatar_remaining)
 	boss_title.visible = is_instance_valid(level.boss) and not level.boss.dead
 	boss_bar.visible = boss_title.visible
+	if is_instance_valid(boss_bar_thresholds):
+		boss_bar_thresholds.visible = boss_bar.visible
 	if boss_bar.visible:
 		boss_bar.max_value = level.boss.max_hp
 		boss_bar.value = level.boss.hp
+		if is_instance_valid(boss_bar_thresholds):
+			var ratios: Array[float] = []
+			if level.boss.has_method("wisp_threshold_ratios"):
+				ratios = level.boss.wisp_threshold_ratios()
+			var triggered := int(level.boss.wisp_thresholds_triggered) if "wisp_thresholds_triggered" in level.boss else 0
+			boss_bar_thresholds.update_markers(ratios, triggered)
 	if not get_tree().paused:
 		toast_time = maxf(0,toast_time-delta)
 	if level.pending_victory:

@@ -272,6 +272,30 @@
             1305,
             951
           ]
+        },
+        "wisp_windup": {
+          "path": "assets/characters/boss/wisp_windup.png"
+        },
+        "wisp_summon": {
+          "path": "assets/characters/boss/wisp_summon.png"
+        },
+        "cannon_windup": {
+          "path": "assets/characters/boss/cannon_windup.png"
+        },
+        "cannon_aim": {
+          "path": "assets/characters/boss/cannon_aim.png"
+        },
+        "cannon_fire": {
+          "path": "assets/characters/boss/cannon_fire.png"
+        },
+        "cannon_recoil": {
+          "path": "assets/characters/boss/cannon_recoil.png"
+        },
+        "slam_windup": {
+          "path": "assets/characters/boss/slam_windup.png"
+        },
+        "slam_impact": {
+          "path": "assets/characters/boss/slam_impact.png"
         }
       }
     },
