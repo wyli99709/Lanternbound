@@ -111,8 +111,7 @@ func _ready() -> void:
 	if prototype:
 		cleared.clear()
 		player.position = Vector2(160,620)
-	message("A/D 移动，K 跳跃，空中再按 K 二段跳。J 点按或按住射箭。" if Session.character_id() == "shuangzhi"
-		else "A/D 移动，K 跳跃，空中再按 K 二段跳。J 普攻，U / I 灵技。")
+	message(DB.character_def(Session.character_id()).get("field_hint", "A/D 移动，K 二段跳，J 普攻。"))
 
 func create_active_player() -> bool:
 	player = DB.create_player(Session.character_id())
@@ -193,8 +192,7 @@ func start_encounter(encounter: Dictionary) -> void:
 	lock_bounds(Vector2(encounter.bounds[0],encounter.bounds[1]))
 	spawn_wave()
 	if encounter.id=="tutorial":
-		message("J 点按或按住射箭，K 二段跳；跳起可打断拉弓。" if Session.character_id() == "shuangzhi"
-			else "J 衔接三段；K 二段跳；U 踏灯击，突进不提供无敌。")
+		message(DB.character_def(Session.character_id()).get("combat_hint", "J 普攻，K 二段跳。"))
 	else:
 		message(encounter.get("notice","竹影扰动 · 清理机关后前路开放"))
 

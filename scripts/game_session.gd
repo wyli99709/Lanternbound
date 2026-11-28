@@ -24,66 +24,9 @@ var slots_enabled := true
 var slots := SaveSlots.new()
 
 func _ready() -> void:
-	var args := OS.get_cmdline_user_args()
-	if "--save-slots-test" in args or "--save-slots-restart" in args:
-		configure_slots("res://validation/ranged/save_slots")
-		# The test configures its run directory before invoking migration.
-		return
-	if "--ranged-test" in args or "--ranged-visible" in args:
-		var group := "visible" if "--ranged-visible" in args else "interactions"
-		var run := "%d_%d" % [int(Time.get_unix_time_from_system() * 1000), OS.get_process_id()]
-		configure_slots("res://validation/ranged".path_join(group).path_join(run))
-		return
-	if "--opening-boot-test" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/maze_opening"))
-		save_path = "res://validation/maze_opening/opening_save.json"
-	elif "--maze-routes" in OS.get_cmdline_user_args() or "--maze-test" in OS.get_cmdline_user_args() or "--update-preview" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/maze_opening"))
-		save_path = "res://validation/maze_opening/maze_save.json"
-	elif "--performance-probe" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/performance"))
-		save_path = "res://validation/performance/save.json"
-	elif "--vfx-test" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/vfx"))
-		save_path = "res://validation/vfx/save.json"
-	elif "--sunfall-test" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/sunfall"))
-		save_path = "res://validation/sunfall/save.json"
-	elif "--awakening-test" in OS.get_cmdline_user_args():
-		save_path = "user://awakening_verification.json"
-	elif "--armor-test" in OS.get_cmdline_user_args():
-		save_path = "user://armor_verification.json"
-	elif "--sea-test" in OS.get_cmdline_user_args() or "--sea-preview" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/sea"))
-		save_path = "res://validation/sea/verification.json"
-	elif "--journal-test" in OS.get_cmdline_user_args():
-		save_path = "user://journal_verification.json"
-	elif "--weapon-test" in OS.get_cmdline_user_args():
-		save_path = "user://weapon_verification.json"
-	elif "--ending-test" in OS.get_cmdline_user_args() or "--progress-test" in OS.get_cmdline_user_args():
-		save_path = "user://ending_verification.json"
-	elif "--feedback-test" in OS.get_cmdline_user_args():
-		save_path = "user://feedback_verification.json"
-	elif "--shop-test" in OS.get_cmdline_user_args():
-		save_path = "user://shop_verification.json"
-	elif "--test-drive" in OS.get_cmdline_user_args() or "--rules" in OS.get_cmdline_user_args() or "--ui-smoke" in OS.get_cmdline_user_args() or "--anim-preview" in OS.get_cmdline_user_args():
-		save_path = "user://verification.json"
-	if "--audio-test" in OS.get_cmdline_user_args():
-		save_path = "res://validation/audio/save.json"
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/audio"))
-	if save_path.is_empty():
-		slots.configure(slot_root, valid_save)
-		load_presentation()
-		import_legacy_if_needed()
-		return
-	slots_enabled = false
-	if save_path.begins_with("user://"):
-		var validation_root := "res://validation/ranged/legacy_sessions"
-		DirAccess.make_dir_recursive_absolute(validation_root)
-		save_path = validation_root.path_join(save_path.get_file())
-	presentation_path = save_path.get_basename() + "_presentation.json"
-	load_game()
+	slots.configure(slot_root, valid_save)
 	load_presentation()
+	import_legacy_if_needed()
 
 func configure_slots(root: String) -> void:
 	slots_enabled = true
@@ -771,7 +714,7 @@ func finish_import_marker(path: String, stamp: Dictionary, write_primary: bool) 
 	return true
 
 func create_slot(slot_id: String, id: String) -> bool:
-	if not uses_slots() or slots.path_for(slot_id).is_empty() or DB.character_def(id).is_empty():
+	if not uses_slots() or slots.path_for(slot_id).is_empty() or not id in DB.selectable_character_ids():
 		return set_save_error("无法创建存档，请检查槽位和角色。")
 	if SaveSlots.document_exists(slots.path_for(slot_id)):
 		return set_save_error("该存档槽已有文件。")

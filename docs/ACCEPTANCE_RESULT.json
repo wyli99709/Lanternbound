@@ -1,0 +1,59 @@
+{
+  "verified_at": "2026-11-28T21:29:08+08:00",
+  "engine": "Godot 4.7.2",
+  "project_version": "0.2.1-dev.20261128",
+  "status": "passed",
+  "suites": {
+    "jianghe": {
+      "checks": 124,
+      "failures": 0,
+      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\jianghe.log",
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\runs\\1795872200_12844\\evidence\\report.json"
+    },
+    "visible": {
+      "checks": 143,
+      "failures": 0,
+      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\visible.log",
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\runs\\1795872331_21620\\evidence\\report.json"
+    },
+    "slots": {
+      "checks": 40,
+      "failures": 0,
+      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\slots.log",
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\slots\\179587138407400396\\report.json"
+    },
+    "restart": {
+      "checks": 4,
+      "failures": 0,
+      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\restart.log",
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\slots\\179587138407400396\\restart_report.json"
+    }
+  },
+  "cold_import": {
+    "passed": true,
+    "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\final_cold_import.log"
+  },
+  "resource_and_save_audit": {
+    "missing_literal_resources": [],
+    "unreachable_scripts": [],
+    "original_save_files": 23,
+    "changed_original_saves": [],
+    "jianghe_frames_verified": 134
+  },
+  "cleanup": {
+    "initial_deleted_files": 10737,
+    "initial_deleted_bytes": 5558933701,
+    "additional_obsolete_files": 26,
+    "additional_obsolete_mib": 9.46,
+    "project_bytes_excluding_git_cache_and_this_report": 273876161,
+    "tests_and_previews_in_project": false
+  },
+  "rollback": {
+    "git_tag": "backup/pre-jianghe-cleanup-20261128",
+    "git_commit": "d5935a0",
+    "archive": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\character_candidates_and_saves.zip",
+    "archive_sha256": "3618cc49445722d0dbc5ccc854052e7e70d013f23523edfaeb2d9ee463333f45"
+  },
+  "scope": "Three-chapter movement, actual collision damage, hurt, mechanisms, retry, boss-finisher/results and independent saves. Staged fixtures and 1-HP boss finishing checks; not a natural basic-attack-only difficulty clear.",
+  "manual_entry": "Start the game, choose empty slot_03, then Jianghe. Existing production slot_01 Ashuo and slot_02 Shuangzhi were not changed."
+}

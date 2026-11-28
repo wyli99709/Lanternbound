@@ -10,35 +10,6 @@
     456
   ],
   "world_scale": 0.5,
-  "sources": {
-    "base": {
-      "path": "art/characters/shuangzhi/source_atlas_v2.png",
-      "size_px": [
-        1536,
-        1024
-      ],
-      "sha256": "2eb629fab41776a207bea6ba524bbe4665e6173a010a68da9d8546752edbc8d1",
-      "scale": 1.39
-    },
-    "hurt": {
-      "path": "art/characters/shuangzhi/hurt_atlas.png",
-      "size_px": [
-        1536,
-        1024
-      ],
-      "sha256": "f6732c5c5559e094ce4ced41f6076958858c3c2c94f5efda1ae1931edf1d8c36",
-      "scale": 1.23
-    },
-    "air_shoot": {
-      "path": "art/characters/shuangzhi/air_shoot_atlas.png",
-      "size_px": [
-        1536,
-        1024
-      ],
-      "sha256": "09955933e5178b5dba2fd683174b9ec3ea2e9d830d93ab0d12c80a6856a13a5d",
-      "scale": 1.27
-    }
-  },
   "clips": {
     "idle": {
       "frames": [

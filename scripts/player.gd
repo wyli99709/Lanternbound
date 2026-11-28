@@ -390,8 +390,6 @@ func fall_into_abyss() -> void:
 func take_damage(amount: int, direction: int = 1, _knock: float = 0, _burst: bool = false) -> bool:
 	if dead or invulnerable > 0 or (state == "sunfall" and sunfall.launched and sunfall.landed_at < 0.0):
 		return false
-	if "--test-drive" in OS.get_cmdline_user_args():
-		print("HIT player amount=",amount," y=",position.y," state=",state)
 	# Once a skill starts, damage must not consume its cooldown while cancelling
 	# the cast. It still costs HP; lethal damage always clears the action below.
 	var keeps_action: bool = state in STAGGER_PROTECTED_ACTIONS and hp > amount

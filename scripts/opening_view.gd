@@ -104,9 +104,8 @@ func refresh() -> void:
 		painting.texture = DB.texture(page.art)
 		var title_text: String = page.title
 		var body_text: String = page.body
-		if Session.character_id() == "shuangzhi":
-			title_text = page.get("shuangzhi_title", title_text)
-			body_text = page.get("shuangzhi_body", body_text)
+		title_text = page.get(Session.character_id() + "_title", title_text)
+		body_text = page.get(Session.character_id() + "_body", body_text)
 		heading.text = ["一","二","三","四"][index]+"  /  "+title_text
 		body.text = body_text.replace("{hero}", Session.character_name())
 	var progress = clampf(local_time/float(page.seconds),0,1)

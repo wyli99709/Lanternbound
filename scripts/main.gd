@@ -81,90 +81,9 @@ func _ready() -> void:
 	theme.set_stylebox("fill","ProgressBar",style(C_MINT,C_MINT))
 	ui.theme = theme
 	layer.add_child(ui)
-	var args := OS.get_cmdline_user_args()
 	if Session.uses_slots(): show_save_slots()
-	elif not is_validation_launch() and not Session.opening_seen(): show_opening(false)
+	elif not Session.opening_seen(): show_opening(false)
 	else: show_menu()
-	if "--save-slots-test" in args or "--save-slots-restart" in args:
-		add_child(load("res://tests/save_slots.gd").new())
-	if "--ranged-test" in args or "--ranged-visible" in args:
-		var test = load("res://tests/ranged_hero.gd").new()
-		test.game = self
-		add_child(test)
-	if "--vfx-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/vfx.gd").new()
-		test.game = self
-		add_child(test)
-	if "--armor-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/armor.gd").new()
-		test.game = self
-		add_child(test)
-	if "--sunfall-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/sunfall.gd").new()
-		test.game = self
-		add_child(test)
-	if "--awakening-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/awakening.gd").new()
-		test.game = self
-		add_child(test)
-	if "--sea-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/sea.gd").new()
-		test.game = self
-		add_child(test)
-	if "--sea-preview" in OS.get_cmdline_user_args():
-		Session.new_game()
-		Session.profile.level = 4
-		Session.profile.cleared_levels = ["level_01"]
-		Session.profile.materials.spirit_sand = 50
-		Session.learn_skill("lantern_wheel")
-		Session.learn_skill("tidal_spin")
-		start_run("level_02")
-		for flag in ["--sea-capture","--sea-route","--sea-boss","--sea-theme","--sea-layout"]:
-			if flag in OS.get_cmdline_user_args():
-				var test = load("res://tests/"+flag.trim_prefix("--").replace("-","_")+".gd").new()
-				test.game = self
-				add_child(test)
-	if "--journal-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/journal.gd").new()
-		test.game = self
-		add_child(test)
-	if "--test-drive" in OS.get_cmdline_user_args():
-		var test = load("res://tests/playthrough.gd").new()
-		test.game = self
-		add_child(test)
-	if "--rules" in OS.get_cmdline_user_args():
-		add_child(load("res://tests/rules.gd").new())
-	if "--feedback-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/feedback.gd").new()
-		test.game = self
-		add_child(test)
-	if "--anim-preview" in OS.get_cmdline_user_args():
-		var preview = load("res://tests/animation_preview.gd").new()
-		preview.game = self
-		add_child(preview)
-
-	if "--shop-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/shop.gd").new()
-		test.game = self
-		add_child(test)
-
-	if "--ending-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/ending.gd").new()
-		test.game = self
-		add_child(test)
-	if "--progress-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/journey_progress.gd").new()
-		test.game = self
-		add_child(test)
-	if "--weapon-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/weapons.gd").new()
-		test.game = self
-		add_child(test)
-
-	if "--audio-test" in OS.get_cmdline_user_args():
-		var test = load("res://tests/audio.gd").new()
-		test.game = self
-		add_child(test)
 
 func equipment_icon(parent: Node, id: String, pos: Vector2, side: float) -> void:
 	var image = preload("res://scripts/equipment_icon.gd").new()
@@ -179,14 +98,6 @@ func hero_portrait(parent: Node, pos: Vector2, side: float) -> Sprite2D:
 	portrait.scale = Vector2.ONE * side / 512.0
 	parent.add_child(portrait)
 	return portrait
-
-func is_validation_launch() -> bool:
-	if "--armor-test" in OS.get_cmdline_user_args(): return true
-	if "--audio-test" in OS.get_cmdline_user_args(): return true
-	if "--opening-boot-test" in OS.get_cmdline_user_args(): return false
-	for arg in OS.get_cmdline_user_args():
-		if arg in ["--performance-probe","--vfx-test","--sunfall-test","--awakening-test","--armor-test","--progress-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
-	return false
 
 func show_opening(allow_skip: bool) -> void:
 	discard_level()
@@ -448,7 +359,7 @@ func show_menu() -> void:
 
 func show_shop() -> void:
 	if not Session.supports_equipment():
-		show_ranged_page("shop")
+		show_basic_page("shop")
 		return
 	if not Session.shop_unlocked():
 		open_overlay("灯市","击败竹甲守卫、通关青竹山径后，货架便会开放。")
@@ -618,7 +529,7 @@ func show_camp() -> void:
 	mode = "camp"
 	clear_ui()
 	if not Session.supports_equipment():
-		open_ranged_panel("camp")
+		open_basic_panel("camp")
 		return
 	var view = preload("res://scripts/travel_journal.gd").new()
 	view.game = self
@@ -763,7 +674,7 @@ func _process(delta: float) -> void:
 	learned += int(avatar_unlocked)
 	ready += int(avatar_ready)
 	status_frame.update_skills(skill_states if Session.supports_equipment() else [])
-	readiness_text.text = "技能就绪  %d / %d" % [ready,learned] if Session.supports_equipment() else "J 普攻射箭   K 二段跳"
+	readiness_text.text = "技能就绪  %d / %d" % [ready,learned] if Session.supports_equipment() else DB.character_def(Session.character_id()).get("hud_hint", "J 普攻   K 二段跳")
 	readiness_text.tooltip_text = "已学技能中，冷却完成并可使用的数量" if Session.supports_equipment() else ""
 	objective.text = current_objective()
 	var avatar_remaining := 0.0
@@ -841,7 +752,7 @@ func render_dialogue() -> void:
 	var line: Dictionary = dialogue_lines[dialogue_index]
 	var speaker = str(line.get("speaker",""))
 	var is_hero: bool = speaker in ["{hero}", "阿烁"]
-	var hero_color := Color("a9e6ff") if Session.character_id() == "shuangzhi" else Color("f6a04d")
+	var hero_color := Color(DB.character_def(Session.character_id()).get("accent", "f6a04d"))
 	dialogue_speaker.text = Session.character_name() if is_hero else speaker
 	dialogue_speaker.add_theme_color_override("font_color",hero_color if is_hero else Color("9fd4a8"))
 	dialogue_accent.color = hero_color if is_hero else Color("5f9f74")
@@ -877,8 +788,6 @@ func _input(event: InputEvent) -> void:
 			opening_view.handle_key(event)
 			get_viewport().set_input_as_handled()
 		return
-	if "--ui-smoke" in OS.get_cmdline_user_args() and event is InputEventKey and event.pressed:
-		print("DESKTOP_KEY ",event.as_text()," physical=",event.physical_keycode," logical=",event.keycode," C=",event.is_action_pressed("character_panel")," Esc=",event.is_action_pressed("pause"))
 	if dialogue_open:
 		var advance = false
 		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
@@ -1132,31 +1041,31 @@ func open_journal(page: String) -> void:
 
 func open_bag() -> void:
 	if Session.supports_equipment(): open_journal("bag")
-	else: open_ranged_panel("character")
+	else: open_basic_panel("character")
 
 func open_skills() -> void:
 	if Session.supports_equipment(): open_journal("skills")
-	else: open_ranged_panel("skills")
+	else: open_basic_panel("skills")
 
 func open_awakening() -> void:
 	if Session.supports_equipment(): open_journal("awakening")
-	else: open_ranged_panel("skills")
+	else: open_basic_panel("skills")
 
 func open_character() -> void:
 	open_bag()
 
-func show_ranged_page(page: String) -> void:
+func show_basic_page(page: String) -> void:
 	discard_level()
 	clear_ui()
 	mode = page
-	open_ranged_panel(page)
+	open_basic_panel(page)
 
-func open_ranged_panel(page: String) -> void:
+func open_basic_panel(page: String) -> void:
 	if mode == "camp" or mode == "shop":
 		if ui.get_child_count() == 0:
 			slot_backdrop()
 		if page == "camp" or page == "shop":
-			var page_view = preload("res://scripts/ranged_character_view.gd").new()
+			var page_view = preload("res://scripts/basic_character_view.gd").new()
 			page_view.game = self
 			page_view.page = page
 			page_view.back = show_menu
@@ -1164,7 +1073,7 @@ func open_ranged_panel(page: String) -> void:
 			return
 	create_overlay()
 	panel_open = true
-	var view = preload("res://scripts/ranged_character_view.gd").new()
+	var view = preload("res://scripts/basic_character_view.gd").new()
 	view.game = self
 	view.page = page
 	view.back = close_overlay

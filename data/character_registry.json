@@ -8,8 +8,22 @@
       "supports_equipment": true,
       "supports_awakening": true,
       "supports_lamp_mark": true,
-      "skills": ["dash", "lantern_wheel", "tidal_spin", "sunfall"],
-      "initial_skills": ["dash"]
+      "skills": [
+        "dash",
+        "lantern_wheel",
+        "tidal_spin",
+        "sunfall"
+      ],
+      "initial_skills": [
+        "dash"
+      ],
+      "selectable": true,
+      "selection_order": 0,
+      "selection_label": "近战 · 长棍",
+      "accent": "e9b85f",
+      "controls": "J 三段普攻\nK 跳跃，再按二段跳\n成长中解锁灵技与装备",
+      "field_hint": "A/D 移动，K 跳跃，空中再按 K 二段跳。J 普攻，U / I 灵技。",
+      "combat_hint": "J 衔接三段；K 二段跳；U 踏灯击，突进不提供无敌。"
     },
     "shuangzhi": {
       "display_name": "霜枝",
@@ -21,7 +35,37 @@
       "supports_awakening": false,
       "supports_lamp_mark": false,
       "skills": [],
-      "initial_skills": []
+      "initial_skills": [],
+      "selectable": false,
+      "selection_order": 2,
+      "selection_label": "远程 · 弓箭",
+      "accent": "71b9d2",
+      "controls": "J 面向射箭，按住可连射\nK 跳跃，再按一次可二段跳\n地面拉弓时停步，起跳可取消射击。\n腾空时可移动并射箭。",
+      "profile_note": "霜枝使用固定弓与服装。技能和装备将在后续开放。",
+      "hud_hint": "J 射箭   K 二段跳",
+      "field_hint": "A/D 移动，K 跳跃，空中再按 K 二段跳。J 点按或按住射箭。",
+      "combat_hint": "J 点按或按住射箭，K 二段跳；跳起可打断拉弓。"
+    },
+    "jianghe": {
+      "display_name": "绛禾",
+      "player_script": "res://scripts/sword_player.gd",
+      "art_group": "jianghe",
+      "selectable": true,
+      "selection_order": 1,
+      "selection_label": "近战 · 剑",
+      "accent": "df947e",
+      "base_hp": 100,
+      "base_attack": 12,
+      "supports_equipment": false,
+      "supports_awakening": false,
+      "supports_lamp_mark": false,
+      "skills": [],
+      "initial_skills": [],
+      "controls": "J 点按衔接三段剑击\nK 跳跃，再按一次可二段跳\n空中 J 挥剑，每次腾空一次\n起跳可打断出招，静止时自动收剑。",
+      "profile_note": "绛禾使用固定长剑与服装。技能和装备将在后续开放。",
+      "hud_hint": "J 三段剑击   K 二段跳",
+      "field_hint": "A/D 移动，K 起跳与二段跳。J 衔接三段剑击，空中 J 挥剑。",
+      "combat_hint": "J 点按衔接三段剑击；空中 J 挥剑；K 可打断出招并二段跳。"
     }
   }
 }

@@ -8,6 +8,8 @@ var registry: Dictionary
 var characters: Dictionary
 var ranged_combat: Dictionary
 var ranged_animation: Dictionary
+var sword_combat: Dictionary
+var sword_animation: Dictionary
 var art: Dictionary
 var enemies: Dictionary = {}
 var items: Dictionary = {}
@@ -22,6 +24,8 @@ func _ready() -> void:
 	characters = read_json("character_registry").characters
 	ranged_combat = read_json("shuangzhi_combat")
 	ranged_animation = read_json("shuangzhi_animation")
+	sword_combat = read_json("jianghe_combat")
+	sword_animation = read_json("jianghe_animation")
 	art = JSON.parse_string(FileAccess.get_file_as_string("res://assets/asset_manifest.json"))
 	for e in read_json("enemies").enemies:
 		enemies[e.id] = e
@@ -57,6 +61,15 @@ func pose(group: String, frame: String) -> Texture2D:
 
 func character_def(character_id: String) -> Dictionary:
 	return characters.get(character_id, {})
+
+func selectable_character_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for id in characters:
+		if characters[id].get("selectable", true):
+			ids.append(id)
+	ids.sort_custom(func(a: String, b: String):
+		return int(characters[a].get("selection_order", 0)) < int(characters[b].get("selection_order", 0)))
+	return ids
 
 func create_player(character_id: String) -> CharacterBody2D:
 	var definition := character_def(character_id)

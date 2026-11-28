@@ -1,0 +1,498 @@
+{
+  "schema_version": 1,
+  "character_id": "jianghe",
+  "frame_count": 134,
+  "run_cycle_distance_world": 180.0,
+  "portrait_region_px": [
+    223,
+    135,
+    90,
+    100
+  ],
+  "clips": {
+    "attack_1": {
+      "frames": [
+        "attack_1_01",
+        "attack_1_02",
+        "attack_1_03",
+        "attack_1_04",
+        "attack_1_05",
+        "attack_1_06",
+        "attack_1_07",
+        "attack_1_08"
+      ],
+      "frame_seconds": [
+        0.02,
+        0.04,
+        0.03,
+        0.02,
+        0.04,
+        0.04,
+        0.05,
+        0.08
+      ],
+      "pivot_px": [
+        384,
+        570
+      ],
+      "world_scale": 0.51,
+      "source_revision": "motion_v2"
+    },
+    "idle_armed": {
+      "frames": [
+        "idle_armed_01",
+        "idle_armed_02",
+        "idle_armed_03",
+        "idle_armed_04",
+        "idle_armed_05",
+        "idle_armed_06"
+      ],
+      "frame_seconds": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "attack_3": {
+      "frames": [
+        "attack_3_01",
+        "attack_3_02",
+        "attack_3_03",
+        "attack_3_04",
+        "attack_3_05",
+        "attack_3_06",
+        "attack_3_07",
+        "attack_3_08"
+      ],
+      "frame_seconds": [
+        0.03,
+        0.05,
+        0.04,
+        0.03,
+        0.05,
+        0.05,
+        0.07,
+        0.1
+      ],
+      "pivot_px": [
+        384,
+        570
+      ],
+      "world_scale": 0.51,
+      "source_revision": "motion_v2"
+    },
+    "jump_second_armed": {
+      "frames": [
+        "jump_second_armed_01",
+        "jump_second_armed_02",
+        "jump_second_armed_03",
+        "jump_second_armed_04",
+        "jump_second_armed_05",
+        "jump_second_armed_06",
+        "jump_second_armed_07",
+        "jump_second_armed_08"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "sheathe": {
+      "frames": [
+        "sheathe_01",
+        "sheathe_02",
+        "sheathe_03",
+        "sheathe_04",
+        "sheathe_05",
+        "sheathe_06"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "attack_2": {
+      "frames": [
+        "attack_2_01",
+        "attack_2_02",
+        "attack_2_03",
+        "attack_2_04",
+        "attack_2_05",
+        "attack_2_06",
+        "attack_2_07",
+        "attack_2_08"
+      ],
+      "frame_seconds": [
+        0.02,
+        0.04,
+        0.04,
+        0.02,
+        0.04,
+        0.04,
+        0.06,
+        0.08
+      ],
+      "pivot_px": [
+        384,
+        570
+      ],
+      "world_scale": 0.51,
+      "source_revision": "motion_v2"
+    },
+    "jump_first_armed": {
+      "frames": [
+        "jump_first_armed_01",
+        "jump_first_armed_02",
+        "jump_first_armed_03",
+        "jump_first_armed_04",
+        "jump_first_armed_05",
+        "jump_first_armed_06",
+        "jump_first_armed_07",
+        "jump_first_armed_08"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "jump_second_back": {
+      "frames": [
+        "jump_second_back_01",
+        "jump_second_back_02",
+        "jump_second_back_03",
+        "jump_second_back_04",
+        "jump_second_back_05",
+        "jump_second_back_06",
+        "jump_second_back_07",
+        "jump_second_back_08"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "run_back": {
+      "frames": [
+        "run_back_01",
+        "run_back_02",
+        "run_back_03",
+        "run_back_04",
+        "run_back_05",
+        "run_back_06",
+        "run_back_07",
+        "run_back_08",
+        "run_back_09",
+        "run_back_10",
+        "run_back_11",
+        "run_back_12"
+      ],
+      "frame_seconds": [
+        0.08,
+        0.04,
+        0.06,
+        0.04,
+        0.04,
+        0.04,
+        0.08,
+        0.02,
+        0.06,
+        0.04,
+        0.06,
+        0.04
+      ],
+      "pivot_px": [
+        384,
+        570
+      ],
+      "world_scale": 0.51,
+      "source_revision": "motion_v2"
+    },
+    "run_armed": {
+      "frames": [
+        "run_armed_01",
+        "run_armed_02",
+        "run_armed_03",
+        "run_armed_04",
+        "run_armed_05",
+        "run_armed_06",
+        "run_armed_07",
+        "run_armed_08"
+      ],
+      "frame_seconds": [
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08,
+        0.08
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "hurt_air_back": {
+      "frames": [
+        "hurt_air_back_01",
+        "hurt_air_back_02",
+        "hurt_air_back_03",
+        "hurt_air_back_04",
+        "hurt_air_back_05",
+        "hurt_air_back_06"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "hurt_ground_armed": {
+      "frames": [
+        "hurt_ground_armed_01",
+        "hurt_ground_armed_02",
+        "hurt_ground_armed_03",
+        "hurt_ground_armed_04",
+        "hurt_ground_armed_05",
+        "hurt_ground_armed_06"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "hurt_air_armed": {
+      "frames": [
+        "hurt_air_armed_01",
+        "hurt_air_armed_02",
+        "hurt_air_armed_03",
+        "hurt_air_armed_04",
+        "hurt_air_armed_05",
+        "hurt_air_armed_06"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "attack_air": {
+      "frames": [
+        "attack_air_01",
+        "attack_air_02",
+        "attack_air_03",
+        "attack_air_04",
+        "attack_air_05",
+        "attack_air_06",
+        "attack_air_07",
+        "attack_air_08"
+      ],
+      "frame_seconds": [
+        0.03,
+        0.04,
+        0.04,
+        0.03,
+        0.04,
+        0.04,
+        0.05,
+        0.05
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "draw": {
+      "frames": [
+        "draw_01",
+        "draw_02",
+        "draw_03",
+        "draw_04",
+        "draw_05",
+        "draw_06"
+      ],
+      "frame_seconds": [
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02,
+        0.02
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "jump_first_back": {
+      "frames": [
+        "jump_first_back_01",
+        "jump_first_back_02",
+        "jump_first_back_03",
+        "jump_first_back_04",
+        "jump_first_back_05",
+        "jump_first_back_06",
+        "jump_first_back_07",
+        "jump_first_back_08"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "idle_back": {
+      "frames": [
+        "idle_back_01",
+        "idle_back_02",
+        "idle_back_03",
+        "idle_back_04",
+        "idle_back_05",
+        "idle_back_06",
+        "idle_back_07",
+        "idle_back_08"
+      ],
+      "frame_seconds": [
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16,
+        0.16
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    },
+    "hurt_ground_back": {
+      "frames": [
+        "hurt_ground_back_01",
+        "hurt_ground_back_02",
+        "hurt_ground_back_03",
+        "hurt_ground_back_04",
+        "hurt_ground_back_05",
+        "hurt_ground_back_06"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04,
+        0.04
+      ],
+      "pivot_px": [
+        256,
+        450
+      ],
+      "world_scale": 0.55,
+      "source_revision": "complete_v1"
+    }
+  }
+}

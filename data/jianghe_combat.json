@@ -1,0 +1,88 @@
+{
+  "schema_version": 1,
+  "input_buffer_seconds": 0.14,
+  "sheathe_after_seconds": 1.0,
+  "hurt_seconds": 0.24,
+  "attacks": [
+    {
+      "clip": "attack_1",
+      "damage_multiplier": 1.0,
+      "hitbox_size": [
+        120,
+        152
+      ],
+      "hitbox_offset": [
+        58,
+        -91
+      ],
+      "active_frames": [
+        3,
+        5
+      ],
+      "queue_window": [
+        0.14,
+        0.32
+      ],
+      "normal_enemy_knockback": 24
+    },
+    {
+      "clip": "attack_2",
+      "damage_multiplier": 1.15,
+      "hitbox_size": [
+        124,
+        188
+      ],
+      "hitbox_offset": [
+        55,
+        -109
+      ],
+      "active_frames": [
+        3,
+        5
+      ],
+      "queue_window": [
+        0.14,
+        0.34
+      ],
+      "normal_enemy_knockback": 24
+    },
+    {
+      "clip": "attack_3",
+      "damage_multiplier": 1.4,
+      "hitbox_size": [
+        142,
+        180
+      ],
+      "hitbox_offset": [
+        62,
+        -98
+      ],
+      "active_frames": [
+        3,
+        5
+      ],
+      "queue_window": [
+        0.14,
+        0.42000000000000004
+      ],
+      "normal_enemy_knockback": 48
+    }
+  ],
+  "air_attack": {
+    "clip": "attack_air",
+    "damage_multiplier": 1.1,
+    "hitbox_size": [
+      128,
+      164
+    ],
+    "hitbox_offset": [
+      55,
+      -103
+    ],
+    "active_frames": [
+      3,
+      4
+    ],
+    "normal_enemy_knockback": 30
+  }
+}
