@@ -19,8 +19,8 @@ func _draw() -> void:
 		var region: Array = DB.ranged_animation.portrait.region_px
 		sample = Vector2(region[0] + region[2] * 0.5, region[1] + region[3] * 0.5)
 		radius = minf(region[2], region[3]) * 0.5
-	elif group == "jianghe":
-		var region: Array = DB.sword_animation.portrait_region_px
+	elif group == "xuanyan":
+		var region: Array = DB.xuanyan_animation.portrait_region_px
 		sample = Vector2(region[0] + region[2] * 0.5, region[1] + region[3] * 0.5)
 		radius = minf(region[2], region[3]) * 0.5
 	for i in 48:

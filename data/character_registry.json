@@ -46,14 +46,14 @@
       "field_hint": "A/D 移动，K 跳跃，空中再按 K 二段跳。J 点按或按住射箭。",
       "combat_hint": "J 点按或按住射箭，K 二段跳；跳起可打断拉弓。"
     },
-    "jianghe": {
-      "display_name": "绛禾",
-      "player_script": "res://scripts/sword_player.gd",
-      "art_group": "jianghe",
+    "xuanyan": {
+      "display_name": "玄砚",
+      "player_script": "res://scripts/xuanyan_player.gd",
+      "art_group": "xuanyan",
       "selectable": true,
       "selection_order": 1,
-      "selection_label": "近战 · 剑",
-      "accent": "df947e",
+      "selection_label": "近战 · 长刀",
+      "accent": "7f95a8",
       "base_hp": 100,
       "base_attack": 12,
       "supports_equipment": false,
@@ -61,11 +61,11 @@
       "supports_lamp_mark": false,
       "skills": [],
       "initial_skills": [],
-      "controls": "J 点按衔接三段剑击\nK 跳跃，再按一次可二段跳\n空中 J 挥剑，每次腾空一次\n起跳可打断出招，静止时自动收剑。",
-      "profile_note": "绛禾使用固定长剑与服装。技能和装备将在后续开放。",
-      "hud_hint": "J 三段剑击   K 二段跳",
-      "field_hint": "A/D 移动，K 起跳与二段跳。J 衔接三段剑击，空中 J 挥剑。",
-      "combat_hint": "J 点按衔接三段剑击；空中 J 挥剑；K 可打断出招并二段跳。"
+      "controls": "J 点按衔接三段刀击\nK 跳跃，再按一次可二段跳\n空中 J 挥刀，每次腾空一次\n起跳可打断出招。",
+      "profile_note": "玄砚使用固定长刀与服装。专属武器、防具与灵技将在后续开放。",
+      "hud_hint": "J 三段刀击   K 二段跳",
+      "field_hint": "A/D 移动，K 起跳与二段跳。J 衔接三段刀击，空中 J 挥刀。",
+      "combat_hint": "J 点按衔接三段刀击；空中 J 挥刀；K 可打断出招并二段跳。"
     }
   }
 }

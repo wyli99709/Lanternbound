@@ -1,59 +1,62 @@
 {
-  "verified_at": "2026-11-28T21:29:08+08:00",
+  "verified_at": "2026-11-30T12:29:10+08:00",
   "engine": "Godot 4.7.2",
-  "project_version": "0.2.1-dev.20261128",
+  "project_version": "0.2.2-dev.20261130",
   "status": "passed",
   "suites": {
-    "jianghe": {
-      "checks": 124,
+    "xuanyan": {
+      "checks": 129,
       "failures": 0,
-      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\jianghe.log",
-      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\runs\\1795872200_12844\\evidence\\report.json"
-    },
-    "visible": {
-      "checks": 143,
-      "failures": 0,
-      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\visible.log",
-      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\runs\\1795872331_21620\\evidence\\report.json"
-    },
-    "slots": {
-      "checks": 40,
-      "failures": 0,
-      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\slots.log",
-      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\slots\\179587138407400396\\report.json"
+      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\xuanyan.log",
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796012756_27852\\evidence\\report.json"
     },
     "restart": {
-      "checks": 4,
+      "checks": 8,
       "failures": 0,
-      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\restart.log",
-      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\qa\\slots\\179587138407400396\\restart_report.json"
+      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\restart.log",
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796012756_27852\\evidence\\report.json"
+    },
+    "visible": {
+      "checks": 147,
+      "failures": 0,
+      "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\visible.log",
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796012782_16520\\evidence\\report.json"
     }
   },
   "cold_import": {
     "passed": true,
-    "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\final_cold_import.log"
+    "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\final_cold_import.log"
   },
   "resource_and_save_audit": {
     "missing_literal_resources": [],
     "unreachable_scripts": [],
-    "original_save_files": 23,
+    "original_save_files": 2,
     "changed_original_saves": [],
-    "jianghe_frames_verified": 134
+    "xuanyan_frames_verified": 116,
+    "real_save_sha256": {
+      "slot_01.json": "7e6746e8388a351ea348962ebd4e717298df1a7c8ec7c0577d7f3e79315df0ce",
+      "slot_02.json": "fac78b07ab65a7b9cc75c62e8822c0ab2a1ca60ee61e7f1590b81db681808605"
+    },
+    "real_save_sha256_before_equals_after": true,
+    "qa_appdata_sandbox": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\appdata"
   },
   "cleanup": {
-    "initial_deleted_files": 10737,
-    "initial_deleted_bytes": 5558933701,
-    "additional_obsolete_files": 26,
-    "additional_obsolete_mib": 9.46,
-    "project_bytes_excluding_git_cache_and_this_report": 273876161,
-    "tests_and_previews_in_project": false
+    "jianghe_files_removed": [
+      "data/jianghe_animation.json",
+      "data/jianghe_combat.json",
+      "assets/characters/jianghe/ (134 frames + import caches)",
+      "scripts/sword_player.gd",
+      "scripts/sword_character_motion.gd",
+      "docs/JIANGHE_DEVELOPMENT.md"
+    ],
+    "jianghe_references_remaining_in_runtime_files": 0,
+    "unused_asset_candidates_kept_outside_project": "../角色素材候选/ (刀客_20261128、玄砚_动作重制_20261128 未采用，原样保留)"
   },
   "rollback": {
-    "git_tag": "backup/pre-jianghe-cleanup-20261128",
-    "git_commit": "d5935a0",
-    "archive": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\pre-jianghe-cleanup-20261128\\character_candidates_and_saves.zip",
-    "archive_sha256": "3618cc49445722d0dbc5ccc854052e7e70d013f23523edfaeb2d9ee463333f45"
+    "git_tag": "backup/pre-xuanyan-20261130",
+    "git_commit": "088402b",
+    "note": "该标签包含绛禾最后完整状态；旧 QA 与回退包在 .backups/pre-jianghe-cleanup-20261128/ 未改动"
   },
-  "scope": "Three-chapter movement, actual collision damage, hurt, mechanisms, retry, boss-finisher/results and independent saves. Staged fixtures and 1-HP boss finishing checks; not a natural basic-attack-only difficulty clear.",
-  "manual_entry": "Start the game, choose empty slot_03, then Jianghe. Existing production slot_01 Ashuo and slot_02 Shuangzhi were not changed."
+  "scope": "Character select limited to Ashuo/Xuanyan, Xuanyan opening branch, shared character/bag/skills/camp/tasks/achievements/shop/codex pages with placeholder content, three-chapter movement with start/stop run bridges, actual collision damage, ground/air hurt, mechanisms, retry, boss-finisher/results, independent per-slot saves and cross-process persistence. Staged fixtures and 1-HP boss finishing checks; not a natural basic-attack-only difficulty clear.",
+  "manual_entry": "Start the game with F5: slot 1 remains 阿烁-等级10; empty slots offer 选择阿烁/选择玄砚. Existing production slot_01 Ashuo and slot_02 saves were not changed (SHA256 verified)."
 }

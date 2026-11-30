@@ -43,7 +43,7 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 	add_child(tile)
 	var icon: Control
 	if entry.id == "jump" or (entry.id == "attack" and not Session.supports_equipment()):
-		var glyph := "➶" if Session.character_id() == "shuangzhi" else "剑"
+		var glyph := "➶" if Session.character_id() == "shuangzhi" else ("刀" if Session.character_id() == "xuanyan" else "剑")
 		var arrow: Label = game.text(tile, "↑" if entry.id == "jump" else glyph, Vector2(10, 9), 28, PARCHMENT)
 		arrow.size = Vector2(29, 36)
 		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

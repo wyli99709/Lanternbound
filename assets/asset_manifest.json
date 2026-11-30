@@ -557,1116 +557,969 @@
         }
       }
     },
-    "jianghe": {
-      "anchor_px": [
-        256,
-        450
-      ],
-      "world_scale": 0.55,
+    "xuanyan": {
+      "anchor_px": [384, 576],
+      "world_scale": 0.5,
       "frames": {
         "attack_1_01": {
-          "path": "assets/characters/jianghe/attack_1_01.png",
+          "path": "assets/characters/xuanyan/attack_1_01.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "85dc3da75f2cae0846a0f4421ea0f5ad845f78b2f4eb03f76e225d102c0ff807"
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
         },
         "attack_1_02": {
-          "path": "assets/characters/jianghe/attack_1_02.png",
+          "path": "assets/characters/xuanyan/attack_1_02.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "f5492799c759a0ed292cc62c219561c62d7ac4dbb42b26de3135a7b7609330f0"
+          "sha256": "0422944bb1d7a4023624a28bc6048ce45a9bfa60d4318fd723e9d35d8dcdcc6f"
         },
         "attack_1_03": {
-          "path": "assets/characters/jianghe/attack_1_03.png",
+          "path": "assets/characters/xuanyan/attack_1_03.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "f5b1736e5b7c7f85d089083f223d699c25ad34b363d0bc6ec1241537f38a0368"
+          "sha256": "bb675657aee6aa8d2381213eeb4072424b9a32b8d0dc0f42000e8a0c54b6db79"
         },
         "attack_1_04": {
-          "path": "assets/characters/jianghe/attack_1_04.png",
+          "path": "assets/characters/xuanyan/attack_1_04.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "7490d5fae15cba276d8fd1fdaa7a2919096ff4c92dede4fd81145b8011381687"
+          "sha256": "6d301b8d19ee4f0275c2621ee2ef7e40749b17ace2a7045178ae359c154b1bf1"
         },
         "attack_1_05": {
-          "path": "assets/characters/jianghe/attack_1_05.png",
+          "path": "assets/characters/xuanyan/attack_1_05.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "407b0b9d74e8913eb0b7672586e839b9e95863784a9f32f1ccc3f312bce43cf9"
+          "sha256": "581476da5f25bf0d3470ddfe8231b12852f54324a94b233a8c23483f0b261a2b"
         },
         "attack_1_06": {
-          "path": "assets/characters/jianghe/attack_1_06.png",
+          "path": "assets/characters/xuanyan/attack_1_06.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "4732fb9972c7a6082e08e04119a0ba67a61972b97b98352da943e77f9a460184"
+          "sha256": "dd4d39794939d3fe440affed610c21d0e86f849fd56606373aeeae706dbc032f"
         },
         "attack_1_07": {
-          "path": "assets/characters/jianghe/attack_1_07.png",
+          "path": "assets/characters/xuanyan/attack_1_07.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "0267050eca2ef8d8f8be709448b2d0becb7c992ae1c1af29c52125e4f06de40d"
+          "sha256": "e287b361b63476c896978434573da67af3906499f6f93ce0f6703be54367e8bd"
         },
         "attack_1_08": {
-          "path": "assets/characters/jianghe/attack_1_08.png",
+          "path": "assets/characters/xuanyan/attack_1_08.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "80f6995fc44a882f9887be30b48598aa8eb42a35c95f85bc7d849a5b6a290bfc"
+          "sha256": "04bda84792159d56aa2a93f448c6989606c04feef1726ee539c279e99bd0ebee"
         },
-        "idle_armed_01": {
-          "path": "assets/characters/jianghe/idle_armed_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "5b0273ade1375a4d227623f8c393d80fcefbe1eceb5d21f0136e92960fafca8c"
-        },
-        "idle_armed_02": {
-          "path": "assets/characters/jianghe/idle_armed_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "60da773838573b1999b16d8971b2de6f7f911f92ee3c6d6ce13d3b2baa93e387"
-        },
-        "idle_armed_03": {
-          "path": "assets/characters/jianghe/idle_armed_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "571baa489e543e27c2869c2eb53e8ad80912c9f0b99b68fad4ece10f1f7d680f"
-        },
-        "idle_armed_04": {
-          "path": "assets/characters/jianghe/idle_armed_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "78fc964ff4fcb22b49366e0eaa7f2b6749dd5f217213cae5800f2c6d0553f32e"
-        },
-        "idle_armed_05": {
-          "path": "assets/characters/jianghe/idle_armed_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "ad5bf4e350380fd3b305c1aaab987fd242b37ab4b2429ca378cb00057fcfcce3"
-        },
-        "idle_armed_06": {
-          "path": "assets/characters/jianghe/idle_armed_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "92758cc3e03fbaeeb44e13993f8e341867c5273f16dd00bb12c8e89b59749a9a"
-        },
-        "attack_3_01": {
-          "path": "assets/characters/jianghe/attack_3_01.png",
+        "attack_1_09": {
+          "path": "assets/characters/xuanyan/attack_1_09.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "4d8aaa97113d419a9a94821b09089aee72883710505dd07e3a9c94e784527cd2"
+          "sha256": "084e331cdbe757cfb209bdd12691392950a908bc796bc70a5b1746597ceec734"
         },
-        "attack_3_02": {
-          "path": "assets/characters/jianghe/attack_3_02.png",
+        "attack_1_10": {
+          "path": "assets/characters/xuanyan/attack_1_10.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "6a76792b08157e91c4c9d1e031be9df14ac9f9c778a8bd67e10f8f70be4fb82b"
+          "sha256": "d0700e33f3fea3051e0f36a9195c6380c31dfc88c8e4c2a99d1303d677a0b9cf"
         },
-        "attack_3_03": {
-          "path": "assets/characters/jianghe/attack_3_03.png",
+        "attack_1_11": {
+          "path": "assets/characters/xuanyan/attack_1_11.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "f8d41b04e89d756d909d8c59dfd617ac6d317e4b85ef9b24796a3e5dcc31ff61"
+          "sha256": "9c72dfee85c50269221cd8c843802ac74477c4500a8e71a38b20880feeface9b"
         },
-        "attack_3_04": {
-          "path": "assets/characters/jianghe/attack_3_04.png",
+        "attack_1_12": {
+          "path": "assets/characters/xuanyan/attack_1_12.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "ba581f15994925f999b97ed1568419607a0e40f1ffbbd2c615540216936ad3a7"
-        },
-        "attack_3_05": {
-          "path": "assets/characters/jianghe/attack_3_05.png",
-          "size_px": [
-            768,
-            640
-          ],
-          "sha256": "4e9bdd5ccea374a931e67f083e6bfb41260a0ec6a48852b6c0709dbf58534e8a"
-        },
-        "attack_3_06": {
-          "path": "assets/characters/jianghe/attack_3_06.png",
-          "size_px": [
-            768,
-            640
-          ],
-          "sha256": "bd084edd466de358b2e92ec1853c91b4a3d8a01813ebbdaf8fe2736a782f0e41"
-        },
-        "attack_3_07": {
-          "path": "assets/characters/jianghe/attack_3_07.png",
-          "size_px": [
-            768,
-            640
-          ],
-          "sha256": "1ab9f090280282ff17fd36be38f617fa2cdb67ff6372126d74c2259b648c6138"
-        },
-        "attack_3_08": {
-          "path": "assets/characters/jianghe/attack_3_08.png",
-          "size_px": [
-            768,
-            640
-          ],
-          "sha256": "85dc3da75f2cae0846a0f4421ea0f5ad845f78b2f4eb03f76e225d102c0ff807"
-        },
-        "jump_second_armed_01": {
-          "path": "assets/characters/jianghe/jump_second_armed_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "1e9c09167d851c5cd5de656f0484c8de9228ad9b980c745ac9363aef27b729e9"
-        },
-        "jump_second_armed_02": {
-          "path": "assets/characters/jianghe/jump_second_armed_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "661781f294a27ed9fc32f8daf7299e941ce62d8ea07c4b07da8b47ad8b75e10e"
-        },
-        "jump_second_armed_03": {
-          "path": "assets/characters/jianghe/jump_second_armed_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "14c82e7ad642fbcd39d01e5907188ddc287d34657bd2e14c1ead87ac8acf585d"
-        },
-        "jump_second_armed_04": {
-          "path": "assets/characters/jianghe/jump_second_armed_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "79c99a4a76c1840a69c8a0d54f03b7bf93d6f96585d1e28027ada837caed701c"
-        },
-        "jump_second_armed_05": {
-          "path": "assets/characters/jianghe/jump_second_armed_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "052cce5b72bea7879b5d793e0258be9cec7529520be3a14e0c013f666d08145c"
-        },
-        "jump_second_armed_06": {
-          "path": "assets/characters/jianghe/jump_second_armed_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "562aea9ea301a1c8d11dc808bf2ac61aadc1490bce87ce8f38f93a12f7c43b61"
-        },
-        "jump_second_armed_07": {
-          "path": "assets/characters/jianghe/jump_second_armed_07.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "fc2e1b739e3f362cd648b821635a7fd568e409f227a2f7495ff8a3e0e326b2c9"
-        },
-        "jump_second_armed_08": {
-          "path": "assets/characters/jianghe/jump_second_armed_08.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "aaed2e7ee9bd8b3add06b3b8c0c482885477e05e89fd206d46fa75950a2a0a0b"
-        },
-        "sheathe_01": {
-          "path": "assets/characters/jianghe/sheathe_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "0d991479b5ad79b32e0cc89253c0dcc5a4fe61c3bc0b85d6f0aee55c84b8bb67"
-        },
-        "sheathe_02": {
-          "path": "assets/characters/jianghe/sheathe_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "b91d3d3689ca21997ee498d85fd97142849e179b79815d8b39c06689251bc2a7"
-        },
-        "sheathe_03": {
-          "path": "assets/characters/jianghe/sheathe_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "9e21d67eb41db0fb4ecaef7070151ba9f0a3181f0b9627521d49f48db8688e54"
-        },
-        "sheathe_04": {
-          "path": "assets/characters/jianghe/sheathe_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "03e258f22eaf587f7ef9355d4030df156b987a89440229ec5d6622584c33a9cc"
-        },
-        "sheathe_05": {
-          "path": "assets/characters/jianghe/sheathe_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "d1dc0442231d19fe40845e8de93a030cee491bea23436d479e1a3516c5865456"
-        },
-        "sheathe_06": {
-          "path": "assets/characters/jianghe/sheathe_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "991e7e95fe9486be04710102e2a4695c48326b12b64f32c36c13f8b4a2ea0505"
+          "sha256": "18d9271a92e6994f2bd16da7a7f77438d4014b7c9530a6f557d2e80f1c8f751a"
         },
         "attack_2_01": {
-          "path": "assets/characters/jianghe/attack_2_01.png",
+          "path": "assets/characters/xuanyan/attack_2_01.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "80f6995fc44a882f9887be30b48598aa8eb42a35c95f85bc7d849a5b6a290bfc"
+          "sha256": "18d9271a92e6994f2bd16da7a7f77438d4014b7c9530a6f557d2e80f1c8f751a"
         },
         "attack_2_02": {
-          "path": "assets/characters/jianghe/attack_2_02.png",
+          "path": "assets/characters/xuanyan/attack_2_02.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "4edd7fe5e7afde017539ae0538172120c35f855b4f9a9ab7067360983788bd17"
+          "sha256": "3e2a0f263fa8e5c0e75f601d47e1b9deb3e50c0f8ee754fd7cb8af313c3eb863"
         },
         "attack_2_03": {
-          "path": "assets/characters/jianghe/attack_2_03.png",
+          "path": "assets/characters/xuanyan/attack_2_03.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "e41915d5318d939ad27cb084956f05698c485d528b5806843ef99afb807e26fb"
+          "sha256": "7ac9888bd5dc30cd0c9dd8f4a07fd2b0c20a960b6adb67a42a14f39050b7610d"
         },
         "attack_2_04": {
-          "path": "assets/characters/jianghe/attack_2_04.png",
+          "path": "assets/characters/xuanyan/attack_2_04.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "adecdfe2117525710565d88fdb7e81c3bef407593566b2a5c5f897531f0eed57"
+          "sha256": "8b75320831b4daeec40dc422cb066f1cce257cbacdae7806d5f60219abe761b7"
         },
         "attack_2_05": {
-          "path": "assets/characters/jianghe/attack_2_05.png",
+          "path": "assets/characters/xuanyan/attack_2_05.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "b84cb3e696d99808ffc82cde471d988349c30a4be43f7b67f0716cc9af2c2eb5"
+          "sha256": "705e561f372b3e75336c3d21c4c61ad1391747deefcfbe767c7390c34fde167e"
         },
         "attack_2_06": {
-          "path": "assets/characters/jianghe/attack_2_06.png",
+          "path": "assets/characters/xuanyan/attack_2_06.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "474ac012ac5f670c7c8aac05a11c299919c459385f295610844275022c5d29ae"
+          "sha256": "b834ba4e9f04bf8bbf6b971fb4a888f84d15e8312ab6f83d52b5f5653bc17904"
         },
         "attack_2_07": {
-          "path": "assets/characters/jianghe/attack_2_07.png",
+          "path": "assets/characters/xuanyan/attack_2_07.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "46f87bdd62394b96bb5eebca8c05d3d535300105879b3f51710d0445d2ddce46"
+          "sha256": "40caada0e15a74acdc9dd490860480eed5508366592bcdc23cd7a1357e2cfbf4"
         },
         "attack_2_08": {
-          "path": "assets/characters/jianghe/attack_2_08.png",
+          "path": "assets/characters/xuanyan/attack_2_08.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "4d8aaa97113d419a9a94821b09089aee72883710505dd07e3a9c94e784527cd2"
+          "sha256": "2357959471152239f049f5c7e072964c9e57699ef5327a6d1c75e4fa009fb515"
         },
-        "jump_first_armed_01": {
-          "path": "assets/characters/jianghe/jump_first_armed_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "796b80770fd7244a5fa9c193fe39cf4625d0db1a7c6f9fee34e75ad73de56b29"
-        },
-        "jump_first_armed_02": {
-          "path": "assets/characters/jianghe/jump_first_armed_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "f301a8dfd66c3cde14b60096ecd4fbb68fac15b9dda221aabd228d6093f0e488"
-        },
-        "jump_first_armed_03": {
-          "path": "assets/characters/jianghe/jump_first_armed_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "18ee945d7b9e9df85546fdfa9820803f48c86b2dce851085a5c943aea5793736"
-        },
-        "jump_first_armed_04": {
-          "path": "assets/characters/jianghe/jump_first_armed_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "da3b13ab8ec27611c896ad928040a559b8d49aaed83cfa2b48187344aecae52d"
-        },
-        "jump_first_armed_05": {
-          "path": "assets/characters/jianghe/jump_first_armed_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "81e62e8f27b221893e1ec788557e635410b43c37bcb4912d763d3f1691ca37a9"
-        },
-        "jump_first_armed_06": {
-          "path": "assets/characters/jianghe/jump_first_armed_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "11dafe4c38a760a6b5992042a5b693eadf25f20b3b8fb563aa265529ca44771f"
-        },
-        "jump_first_armed_07": {
-          "path": "assets/characters/jianghe/jump_first_armed_07.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "fc2e1b739e3f362cd648b821635a7fd568e409f227a2f7495ff8a3e0e326b2c9"
-        },
-        "jump_first_armed_08": {
-          "path": "assets/characters/jianghe/jump_first_armed_08.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "aaed2e7ee9bd8b3add06b3b8c0c482885477e05e89fd206d46fa75950a2a0a0b"
-        },
-        "jump_second_back_01": {
-          "path": "assets/characters/jianghe/jump_second_back_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "af25095ba14bcfb222a19c9e2ce38a3af14e42a4758361f06d764881d98c9163"
-        },
-        "jump_second_back_02": {
-          "path": "assets/characters/jianghe/jump_second_back_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "4c1bd13c0c17e16d562147552a86b2fe0446ff130cb48be105b922f88fa1656f"
-        },
-        "jump_second_back_03": {
-          "path": "assets/characters/jianghe/jump_second_back_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "6818db5dec908984a114dfd420129089869f98a041acf951f0d7dbf75c959921"
-        },
-        "jump_second_back_04": {
-          "path": "assets/characters/jianghe/jump_second_back_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "fa8aced175b3a7e82f41534828aef0a177aadb75d5c9f387c21359de551e2107"
-        },
-        "jump_second_back_05": {
-          "path": "assets/characters/jianghe/jump_second_back_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "2c3ceacfb080fc8b0e8eb8fc2e15fd6a09e9622b06f19dbbd96542e9de1de8d4"
-        },
-        "jump_second_back_06": {
-          "path": "assets/characters/jianghe/jump_second_back_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "4774efab872ac8d2b5268b5e050d9dca9885706953a5b0d6e5e041589c3db71f"
-        },
-        "jump_second_back_07": {
-          "path": "assets/characters/jianghe/jump_second_back_07.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "9a4f550aec2891c3842bb219088ca941cfc7dee56b86f1062aaa42559f7f1599"
-        },
-        "jump_second_back_08": {
-          "path": "assets/characters/jianghe/jump_second_back_08.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "fb3060867be07c3e3b7356eb6d299c58f312a32eb386dd85964744e540c3ac52"
-        },
-        "run_back_01": {
-          "path": "assets/characters/jianghe/run_back_01.png",
+        "attack_2_09": {
+          "path": "assets/characters/xuanyan/attack_2_09.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "8b10c95425a7a5bfd3643a56c0bbd8b31222a47b532e68f64b797b6b37aff3db"
+          "sha256": "b53ad15be44eed363b29999d53ac57bb89b1f28d0416d936eebff40d422d6d27"
         },
-        "run_back_02": {
-          "path": "assets/characters/jianghe/run_back_02.png",
+        "attack_2_10": {
+          "path": "assets/characters/xuanyan/attack_2_10.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "f4fe7a16767bf09283d64bed0b40fb1dff9f899169d6cb1903ec57afb2927030"
+          "sha256": "268d4d3d1e740b513b3b3a3b1cd25ba9a6d1a6ec9edadca44f1eeb8d7d002a5b"
         },
-        "run_back_03": {
-          "path": "assets/characters/jianghe/run_back_03.png",
+        "attack_2_11": {
+          "path": "assets/characters/xuanyan/attack_2_11.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "882c57aa2d16ce2ba309f11695c7136972c98829a59ffe72813e9c2107d109c2"
+          "sha256": "5fa053a78cdc1f2f1e2e12ffee666093f31c87384b4657292b47aa938c49c254"
         },
-        "run_back_04": {
-          "path": "assets/characters/jianghe/run_back_04.png",
+        "attack_2_12": {
+          "path": "assets/characters/xuanyan/attack_2_12.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "84d282aa30969a47bb1269663681382185a4ca0b952da1fce95f9e452bfa6e65"
+          "sha256": "18c3d343eb58631cea3701c5637279338c27755d2583bf96b0500ba5c4623cfa"
         },
-        "run_back_05": {
-          "path": "assets/characters/jianghe/run_back_05.png",
+        "attack_3_01": {
+          "path": "assets/characters/xuanyan/attack_3_01.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "83400fad0e97263e3e4e4554a263d1002ccf9332c32d5167105077ef5e08350a"
+          "sha256": "18c3d343eb58631cea3701c5637279338c27755d2583bf96b0500ba5c4623cfa"
         },
-        "run_back_06": {
-          "path": "assets/characters/jianghe/run_back_06.png",
+        "attack_3_02": {
+          "path": "assets/characters/xuanyan/attack_3_02.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "70634b9f92c9c0e04969b73a46c8bd2078cb4c9886310e2e929225b88143009a"
+          "sha256": "5a0f6047004d8f2434ef1a47fc67357df75cf6c4edba35ba3cbc7cadfbf0e5d5"
         },
-        "run_back_07": {
-          "path": "assets/characters/jianghe/run_back_07.png",
+        "attack_3_03": {
+          "path": "assets/characters/xuanyan/attack_3_03.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "bfb3798adee7afc9ecb712cd3456247f57aadffffe730522cbd58b3880e3476b"
+          "sha256": "6cf25d7182c9466a13eb40c1f96d054a71e36d678279404be7896f2f09cdd22e"
         },
-        "run_back_08": {
-          "path": "assets/characters/jianghe/run_back_08.png",
+        "attack_3_04": {
+          "path": "assets/characters/xuanyan/attack_3_04.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "7fa349b8827d09ba13e0e8d6382161b8eabcf6cba743b37e0efaf7e0f7b2aab4"
+          "sha256": "7f55757f00dd99d848907296122373518624f052b5c02c678e6e927b15b5114c"
         },
-        "run_back_09": {
-          "path": "assets/characters/jianghe/run_back_09.png",
+        "attack_3_05": {
+          "path": "assets/characters/xuanyan/attack_3_05.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "3ba61f0b8e9968154b814c8dacf4747831dc306766ce178d9c88227c98d97828"
+          "sha256": "5f9cddc9792dfb20647143e49c1bf3e2207ddd1519dd0e0da24402641acbc031"
         },
-        "run_back_10": {
-          "path": "assets/characters/jianghe/run_back_10.png",
+        "attack_3_06": {
+          "path": "assets/characters/xuanyan/attack_3_06.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "a51b637e92b70e8330047ce1e10d028791ef49a6e3b1ce47b4c3aa9111a469cc"
+          "sha256": "d2550890f549b168d2ed4a80a7ac258bc1a22df4e9e7629acfc2d41a7c965745"
         },
-        "run_back_11": {
-          "path": "assets/characters/jianghe/run_back_11.png",
+        "attack_3_07": {
+          "path": "assets/characters/xuanyan/attack_3_07.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "f6c33671f86bc831cc6059b2a3dfe818421cf0198276d4571e4857400366e5da"
+          "sha256": "03f3a73d15232abf730e1c7113cb39a9bad052fd37e848e342b12c7effad6f66"
         },
-        "run_back_12": {
-          "path": "assets/characters/jianghe/run_back_12.png",
+        "attack_3_08": {
+          "path": "assets/characters/xuanyan/attack_3_08.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "09240b3514d1197bc1dd45c2557612b6a9934cfb7bbc002c9e091d34588f1a09"
+          "sha256": "aa9b96a4f9fd4d421b248e1d8233d6bb49bcfb9f2da00c1f018e3a3dd5ace826"
         },
-        "run_armed_01": {
-          "path": "assets/characters/jianghe/run_armed_01.png",
+        "attack_3_09": {
+          "path": "assets/characters/xuanyan/attack_3_09.png",
           "size_px": [
-            512,
-            512
+            768,
+            640
           ],
-          "sha256": "c1d4c0042661c1fdb8a2958bfeefd1098e1c250819919d8d64a96f5fe7b7041a"
+          "sha256": "4eefcd77832ca0a847ca28782d3154a458a98191972c48c658ee8f084f5dbf34"
         },
-        "run_armed_02": {
-          "path": "assets/characters/jianghe/run_armed_02.png",
+        "attack_3_10": {
+          "path": "assets/characters/xuanyan/attack_3_10.png",
           "size_px": [
-            512,
-            512
+            768,
+            640
           ],
-          "sha256": "af7a7c9f54689c00275442a825495be94d16779f8cabc26852e91d1debbd158d"
+          "sha256": "417006eab3611037667116191829976902f8b7acb2023cf1bd468766fc0d3aa3"
         },
-        "run_armed_03": {
-          "path": "assets/characters/jianghe/run_armed_03.png",
+        "attack_3_11": {
+          "path": "assets/characters/xuanyan/attack_3_11.png",
           "size_px": [
-            512,
-            512
+            768,
+            640
           ],
-          "sha256": "018f169543207b8e7492582704d8c36545d0d3b12400cc7decc2976e04e49954"
+          "sha256": "22731673206271bdd90441b72fe1f94c47d1dff8f1cef9801272e111c562def8"
         },
-        "run_armed_04": {
-          "path": "assets/characters/jianghe/run_armed_04.png",
+        "attack_3_12": {
+          "path": "assets/characters/xuanyan/attack_3_12.png",
           "size_px": [
-            512,
-            512
+            768,
+            640
           ],
-          "sha256": "588811d0078b0e2ecef21f47f701a11840267ec33d2f75ce35b52f3c3a9f863c"
-        },
-        "run_armed_05": {
-          "path": "assets/characters/jianghe/run_armed_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "ffcb5b5b37a155ccfc48a50c755b0f589792ae244b263f3dd6725df1a1789909"
-        },
-        "run_armed_06": {
-          "path": "assets/characters/jianghe/run_armed_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "80afd318f0003fd0de7301337aa1e2ff4b63b7816f792eec8afb7db142b5eb5f"
-        },
-        "run_armed_07": {
-          "path": "assets/characters/jianghe/run_armed_07.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "8b88e9975ec3a532fe627829c0b3a69508057ee490fc2cd05465f7137be6f61a"
-        },
-        "run_armed_08": {
-          "path": "assets/characters/jianghe/run_armed_08.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "cfd76a4de153fe95e40e977996daeb6483051108cc5d499d42ec5dfc22239a51"
-        },
-        "hurt_air_back_01": {
-          "path": "assets/characters/jianghe/hurt_air_back_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "aba981085d1d2afb3fbb1ae22aee09ecef316cb13bdb04f83a603a65df73a8df"
-        },
-        "hurt_air_back_02": {
-          "path": "assets/characters/jianghe/hurt_air_back_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "e6b7574f6fc4ed6e5ab0fcf9f54ca527c02b541e1fce3b037f1dc8e041920901"
-        },
-        "hurt_air_back_03": {
-          "path": "assets/characters/jianghe/hurt_air_back_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "50ba14334371eb9904b737d0285b6f9ebf7968a969213920f2823e80c83a0f50"
-        },
-        "hurt_air_back_04": {
-          "path": "assets/characters/jianghe/hurt_air_back_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "024d5345c6eab114a134f2a3cdf272eaae5f4fa03c5c48d23dcdebe614fe4b2e"
-        },
-        "hurt_air_back_05": {
-          "path": "assets/characters/jianghe/hurt_air_back_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "106bb0e6d3ff8134d61c5469c925d6842115d0f4066ba91cd4ef4c6cc1792a40"
-        },
-        "hurt_air_back_06": {
-          "path": "assets/characters/jianghe/hurt_air_back_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "dcc312ccf5d8536340465a4c38b32e57f8e125a0d710a0d47940b2694bd6839a"
-        },
-        "hurt_ground_armed_01": {
-          "path": "assets/characters/jianghe/hurt_ground_armed_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "389edbb4aa6ab5fe6dd56d3bc83a3bb181f932479c7a4cdaf0ac07716b86525f"
-        },
-        "hurt_ground_armed_02": {
-          "path": "assets/characters/jianghe/hurt_ground_armed_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "2424d2bfcc514436aa180d956ef6512a150b3e97831cf5106b11155bfb3e1ca8"
-        },
-        "hurt_ground_armed_03": {
-          "path": "assets/characters/jianghe/hurt_ground_armed_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "892b8550aee2772096977e704a04985e8887e31ffdc4660e9857ac947138abd5"
-        },
-        "hurt_ground_armed_04": {
-          "path": "assets/characters/jianghe/hurt_ground_armed_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "b0478db4a50c67d8db7067d4e43c82f16bdbcd5a83e242f0ba84d39db2f1c082"
-        },
-        "hurt_ground_armed_05": {
-          "path": "assets/characters/jianghe/hurt_ground_armed_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "94a1c9b15e2770aa80a75fe3c5d4f35e0a83ba6160b7cfa751812fc417d9fa51"
-        },
-        "hurt_ground_armed_06": {
-          "path": "assets/characters/jianghe/hurt_ground_armed_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "bc471f7e5b1b341b2bc3881de0c6077a2899ef70a4f59dd3ac174e9a5ef05f94"
-        },
-        "hurt_air_armed_01": {
-          "path": "assets/characters/jianghe/hurt_air_armed_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "950a20c29fbc7b4de1623243fe7ca715c22558d712fa85bdee5b6a1298057862"
-        },
-        "hurt_air_armed_02": {
-          "path": "assets/characters/jianghe/hurt_air_armed_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "2f75d7c0eac058f70d6e08f10f5c43d737a606b3ace0af9ff0ca8bf6a38796ae"
-        },
-        "hurt_air_armed_03": {
-          "path": "assets/characters/jianghe/hurt_air_armed_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "86f8210879b98ecf20614d900aad450bfbbfc26854fdc0140f06171f2f47dcc1"
-        },
-        "hurt_air_armed_04": {
-          "path": "assets/characters/jianghe/hurt_air_armed_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "bbe6b6040d5fd7254e711ddf2a5c37fe99c649a5a7eb604f3bccb7de58751c89"
-        },
-        "hurt_air_armed_05": {
-          "path": "assets/characters/jianghe/hurt_air_armed_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "46f1a5d04f674ef4b33a3f3dd8699e43584428e0340752f4538c31d9d3ed557b"
-        },
-        "hurt_air_armed_06": {
-          "path": "assets/characters/jianghe/hurt_air_armed_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "35a705c60a2463261e139d5ef6ececa9d1feafca9a5e2dab9157a73af6b523d7"
+          "sha256": "18d9271a92e6994f2bd16da7a7f77438d4014b7c9530a6f557d2e80f1c8f751a"
         },
         "attack_air_01": {
-          "path": "assets/characters/jianghe/attack_air_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "567659fda2eb1140a54bf22df36999aa5e7af4ba8483bfbfb07217dc27b6d67b"
-        },
-        "attack_air_02": {
-          "path": "assets/characters/jianghe/attack_air_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "7cb38027b444cbae784a22823b23f95468ff615926b4d569c8fd806d95f79cdc"
-        },
-        "attack_air_03": {
-          "path": "assets/characters/jianghe/attack_air_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "62bcbbbf4f1ae20c53c7e6cbed49795007dde3151336460d8895b8953eee2567"
-        },
-        "attack_air_04": {
-          "path": "assets/characters/jianghe/attack_air_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "fb26e59d74d741c535231635d33649367c9de962d9d1ff37647ac9fafe36747b"
-        },
-        "attack_air_05": {
-          "path": "assets/characters/jianghe/attack_air_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "3f5c19af53795d4b8175e776f72764b4422fbf7b5593c96e928931ffb51a0bea"
-        },
-        "attack_air_06": {
-          "path": "assets/characters/jianghe/attack_air_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "9dd76df67251564c980476ee66bde1f694804c420721e7d525cf84e210afee8f"
-        },
-        "attack_air_07": {
-          "path": "assets/characters/jianghe/attack_air_07.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "54080be8f677710f6a3ee4995cc47d76d3cbf384e99d278036a68fae19005b23"
-        },
-        "attack_air_08": {
-          "path": "assets/characters/jianghe/attack_air_08.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "57b1f122d8e4b847f891b2038c382bf390fb83009420611cd0a524d3b8a4e83f"
-        },
-        "draw_01": {
-          "path": "assets/characters/jianghe/draw_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "f1c8228b6521d9fbe068beb23fc90c1f3411b1aaac4729ac1c40e4feee463953"
-        },
-        "draw_02": {
-          "path": "assets/characters/jianghe/draw_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "5f7f842c6dea716dfa7b02775171bf155ff21eb4277bebf148a3b71ee286e8c8"
-        },
-        "draw_03": {
-          "path": "assets/characters/jianghe/draw_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "4b09f13c7a8b5bbc26c9d9e3c330b5c4fa640fed646139ea3d2139d7548b46e9"
-        },
-        "draw_04": {
-          "path": "assets/characters/jianghe/draw_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "9a4effde437e3ff4af92ee69d2dcfcbd94857fc85308febcdcfde307721c9381"
-        },
-        "draw_05": {
-          "path": "assets/characters/jianghe/draw_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "1dde732bcd8e9eef82c1b827b5d425eab9809920aeea1fa1a2dd202a7ba5f58e"
-        },
-        "draw_06": {
-          "path": "assets/characters/jianghe/draw_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "6527571e24fa0c8232fcf2b90fb4167f15761348ea5f5f8412b6b79f1116092f"
-        },
-        "jump_first_back_01": {
-          "path": "assets/characters/jianghe/jump_first_back_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "592d6e211bc557bcf28b82d8bcb6f8d5de378c830041002393c98fc7350ba97b"
-        },
-        "jump_first_back_02": {
-          "path": "assets/characters/jianghe/jump_first_back_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "25bbcad97819c871e1d67cf1b0be875e14e05c306ccb0b54ea6b8a25984b4025"
-        },
-        "jump_first_back_03": {
-          "path": "assets/characters/jianghe/jump_first_back_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "d6fe55937283298d7844ae8a82446102b40d89499213affe9704e6eb544632de"
-        },
-        "jump_first_back_04": {
-          "path": "assets/characters/jianghe/jump_first_back_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "9d811f75567e7ca597a1bbe4362a51f19369b64638be2362b4783ca82bc92459"
-        },
-        "jump_first_back_05": {
-          "path": "assets/characters/jianghe/jump_first_back_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "a42863e0830adabe701cdb592301edfbfd66be8564b13ec3e9075d04c510716b"
-        },
-        "jump_first_back_06": {
-          "path": "assets/characters/jianghe/jump_first_back_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "3d0e9e6a69093c9e60d9cce372ed4a90173bb8be10cf74e8beb1b0c9d427835b"
-        },
-        "jump_first_back_07": {
-          "path": "assets/characters/jianghe/jump_first_back_07.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "9a4f550aec2891c3842bb219088ca941cfc7dee56b86f1062aaa42559f7f1599"
-        },
-        "jump_first_back_08": {
-          "path": "assets/characters/jianghe/jump_first_back_08.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "fb3060867be07c3e3b7356eb6d299c58f312a32eb386dd85964744e540c3ac52"
-        },
-        "idle_back_01": {
-          "path": "assets/characters/jianghe/idle_back_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "77832fee54001ae7e081966175fb202a96a985e00b9f1656ba6138eda39c4efd"
-        },
-        "idle_back_02": {
-          "path": "assets/characters/jianghe/idle_back_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "c5b42dee8c0eaf1e4f528533f0b04067c1331031e9a3a58f2cba78ec797db3e5"
-        },
-        "idle_back_03": {
-          "path": "assets/characters/jianghe/idle_back_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "a537fa23719a9c230f484f4ab881acd559e5a91fa5f4fe81b50f6877605becb9"
-        },
-        "idle_back_04": {
-          "path": "assets/characters/jianghe/idle_back_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "69f828e5455d2457e7dd74c71a2b29f6aba36dd35d9ccfe25fda0f25ec1c5cb3"
-        },
-        "idle_back_05": {
-          "path": "assets/characters/jianghe/idle_back_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "fd26701a129d13c6ef21c2c4f0e7ad0aaa59bd563f99fdf97dfa1153cbaabaa7"
-        },
-        "idle_back_06": {
-          "path": "assets/characters/jianghe/idle_back_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "07d21bf8c6427c545c86aeeb9e218eb0c261e1b1ae61fbf5e29ba4e1d046d908"
-        },
-        "idle_back_07": {
-          "path": "assets/characters/jianghe/idle_back_07.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "a23577fd3c639a8239e78f068dcac59c8a3df61c0ceb3aba1183e2a86373924c"
-        },
-        "idle_back_08": {
-          "path": "assets/characters/jianghe/idle_back_08.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "8ad81f6c818eec09d2b06c7507a83b68eeb978fc39c0f46e172a34e17144bb0d"
-        },
-        "hurt_ground_back_01": {
-          "path": "assets/characters/jianghe/hurt_ground_back_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "31795d93b9fdc9261a18aa8377c9ce3ea1bfb93da0bd4658c31d140bddd95c56"
-        },
-        "hurt_ground_back_02": {
-          "path": "assets/characters/jianghe/hurt_ground_back_02.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "6e35a5a6569deefe984adc5c4c73560877d1db83218781b7341112c33706ee6a"
-        },
-        "hurt_ground_back_03": {
-          "path": "assets/characters/jianghe/hurt_ground_back_03.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "df524df5e1a6fe3354a4f574178f2e2437aac3610d6f6dd7826c17a555518ee8"
-        },
-        "hurt_ground_back_04": {
-          "path": "assets/characters/jianghe/hurt_ground_back_04.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "14558aa1d8a1902729a4364f46422d3bef2581056e156b42cc98f7be56735935"
-        },
-        "hurt_ground_back_05": {
-          "path": "assets/characters/jianghe/hurt_ground_back_05.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "4132b658acb66ca111e40b9418f34de8a6f294088a7bc5e9f2e2cc7051effc36"
-        },
-        "hurt_ground_back_06": {
-          "path": "assets/characters/jianghe/hurt_ground_back_06.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "33e65fac00cab88ec3c070598cc7af8ef7cac806a50a6fffde22eb3e681138f9"
-        },
-        "idle": {
-          "path": "assets/characters/jianghe/idle_back_01.png",
-          "size_px": [
-            512,
-            512
-          ],
-          "sha256": "77832fee54001ae7e081966175fb202a96a985e00b9f1656ba6138eda39c4efd"
-        },
-        "run_1": {
-          "path": "assets/characters/jianghe/run_back_01.png",
+          "path": "assets/characters/xuanyan/attack_air_01.png",
           "size_px": [
             768,
             640
           ],
-          "sha256": "8b10c95425a7a5bfd3643a56c0bbd8b31222a47b532e68f64b797b6b37aff3db"
+          "sha256": "fc83b3964795332b44a2b62f11a069783c00d45c65339d7ed559abfb7e431044"
+        },
+        "attack_air_02": {
+          "path": "assets/characters/xuanyan/attack_air_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "fe9327e1a1f0659f5bbcc6f3dbbe1f03ee73ce650e731ed6795ce2b16257df31"
+        },
+        "attack_air_03": {
+          "path": "assets/characters/xuanyan/attack_air_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "974be9d525da2b84cba738362d193ecc146aa5c60541079e4463098aba08201c"
+        },
+        "attack_air_04": {
+          "path": "assets/characters/xuanyan/attack_air_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "cad40fcd5233c0877880f722600b5c636784a2a2b3ab53990659a9a1cda436b9"
+        },
+        "attack_air_05": {
+          "path": "assets/characters/xuanyan/attack_air_05.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "3f215767b83491dcea04a76ea6a4a7b5da9d4188b3a6f721b936696640790415"
+        },
+        "attack_air_06": {
+          "path": "assets/characters/xuanyan/attack_air_06.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "757038b68314c953d2639c99cb750596113eea1359526535c24f726515a1a74d"
+        },
+        "attack_air_07": {
+          "path": "assets/characters/xuanyan/attack_air_07.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "640e2c31f36ea8a73e9154a90d0b4a005ce1459cfd584ee061aab627790deabd"
+        },
+        "attack_air_08": {
+          "path": "assets/characters/xuanyan/attack_air_08.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "a4f696797b14cf46f88c317c8df8769018a6ec5c244661c5de01cfa3489e110b"
+        },
+        "hurt_air_01": {
+          "path": "assets/characters/xuanyan/hurt_air_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "732c8fc00d62268083062f0610ba029974001b9d79e464f1807d84f851d3dee7"
+        },
+        "hurt_air_02": {
+          "path": "assets/characters/xuanyan/hurt_air_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "8cdea6b28760ff822c2855971dad27f938cdd49a04d1fb7effdf378bdf8aa13c"
+        },
+        "hurt_air_03": {
+          "path": "assets/characters/xuanyan/hurt_air_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "e828b17d7b8730d20259560088184a1642b8d556c1070dc58e5b59d4f456f563"
+        },
+        "hurt_air_04": {
+          "path": "assets/characters/xuanyan/hurt_air_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "c4944fa6162eb688e99fc42505259cacadbd18ae8e9280348cf335e9d0205d37"
+        },
+        "hurt_air_05": {
+          "path": "assets/characters/xuanyan/hurt_air_05.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "94e7929645f7e4b0757af73485ff3f8338b2fccb93467bf859f232a33fd71814"
+        },
+        "hurt_air_06": {
+          "path": "assets/characters/xuanyan/hurt_air_06.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "a4f696797b14cf46f88c317c8df8769018a6ec5c244661c5de01cfa3489e110b"
+        },
+        "hurt_ground_01": {
+          "path": "assets/characters/xuanyan/hurt_ground_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "8cb99fa81875bbe45a099f1c9a5eccf348788b0118f29b5ba3c993a237945af6"
+        },
+        "hurt_ground_02": {
+          "path": "assets/characters/xuanyan/hurt_ground_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "691ce4f2265dc83072068734cefe80513886b6a3b319280dec180ff4b4fc4f30"
+        },
+        "hurt_ground_03": {
+          "path": "assets/characters/xuanyan/hurt_ground_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "2ea077a51c63089d771339705fa9aaa1b2f4dffb203f31e4e7ff335e564df216"
+        },
+        "hurt_ground_04": {
+          "path": "assets/characters/xuanyan/hurt_ground_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "2a6ef2bdedd4152ffdc21212f4cbc8d6246ccfc5242cd664ef2a9f6e2b064693"
+        },
+        "hurt_ground_05": {
+          "path": "assets/characters/xuanyan/hurt_ground_05.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "c9fa24a2838d2ccb5f627b233cf2b033760101091d7eb5c8c7781db8a12c715a"
+        },
+        "hurt_ground_06": {
+          "path": "assets/characters/xuanyan/hurt_ground_06.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "idle_01": {
+          "path": "assets/characters/xuanyan/idle_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "idle_02": {
+          "path": "assets/characters/xuanyan/idle_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "070ee7c6bb9d9b5c2d48934cb43346975f66491ae5f62e54245668d55f3313c3"
+        },
+        "idle_03": {
+          "path": "assets/characters/xuanyan/idle_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "29e27c283c00bb789d676e4aadb16558f55f32129574b3dc6dabd4fdc4560c9d"
+        },
+        "idle_04": {
+          "path": "assets/characters/xuanyan/idle_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d0d972c433bf5fb9498a3c566e0889c3ce28a6cca6f877cdd75b5ee519666395"
+        },
+        "idle_05": {
+          "path": "assets/characters/xuanyan/idle_05.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "ca69b5e5546f0f85167d96ecf99f4cab98742e142f373859ef7e944a8e88b854"
+        },
+        "idle_06": {
+          "path": "assets/characters/xuanyan/idle_06.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "19ffeda6100b6713a7122bed9e1ea82b094d2d2dbbd966310f7b9d8190594d3b"
+        },
+        "idle_07": {
+          "path": "assets/characters/xuanyan/idle_07.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "8a555f57cec3a3bc51296dca730e185ffa8c098e50e4f641a5daf0fd64114550"
+        },
+        "idle_08": {
+          "path": "assets/characters/xuanyan/idle_08.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "e40693e90fded6783c9a84cbf4f672ea0e343a5f695bf95052f86ebecab6b5d6"
+        },
+        "jump_first_01": {
+          "path": "assets/characters/xuanyan/jump_first_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "0f693d86a300a8b547e817ce972a5551eba2181a6daa54087d58d4c9b48ae067"
+        },
+        "jump_first_02": {
+          "path": "assets/characters/xuanyan/jump_first_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d9c16005bf51d5f4b2e1dd0d96a58c4af75e2c448231e33ec245313c79bbf682"
+        },
+        "jump_first_03": {
+          "path": "assets/characters/xuanyan/jump_first_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "fc83b3964795332b44a2b62f11a069783c00d45c65339d7ed559abfb7e431044"
+        },
+        "jump_first_04": {
+          "path": "assets/characters/xuanyan/jump_first_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "fb4ef000bfa1355f9c455b0076776b452274880e0821c3da43d7ecad0b852b67"
+        },
+        "jump_first_05": {
+          "path": "assets/characters/xuanyan/jump_first_05.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "140358ca258e6e1b2dc79a6871ca0929405f4601f8e7fe650b9c0042dc443ce4"
+        },
+        "jump_first_06": {
+          "path": "assets/characters/xuanyan/jump_first_06.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "a4f696797b14cf46f88c317c8df8769018a6ec5c244661c5de01cfa3489e110b"
+        },
+        "jump_first_07": {
+          "path": "assets/characters/xuanyan/jump_first_07.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "c5306fbd8dd15a7197f7ebbbae11db3683d049a813def1b008d4116363eaa368"
+        },
+        "jump_first_08": {
+          "path": "assets/characters/xuanyan/jump_first_08.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "jump_second_01": {
+          "path": "assets/characters/xuanyan/jump_second_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "795f94466b9b2ae2001e21105726139efa7a6e3db6b02afbadb3d7d757fc6c47"
+        },
+        "jump_second_02": {
+          "path": "assets/characters/xuanyan/jump_second_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "ec8cd0fb2b79875e299bf2bfd83891e33146d7706da3e067e00ed2a39ca560c5"
+        },
+        "jump_second_03": {
+          "path": "assets/characters/xuanyan/jump_second_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "b881a5251df3584d33a47a5d26979633285f8fe75b166b2a76012821738b87a9"
+        },
+        "jump_second_04": {
+          "path": "assets/characters/xuanyan/jump_second_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "928459035246b310d6aed3cf3c74f48322558351c51b79c428479b8619f74ec9"
+        },
+        "jump_second_05": {
+          "path": "assets/characters/xuanyan/jump_second_05.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "b39f88607a0601b2720d1908d98d30aed58521dc723307e52d6fcff1f36de959"
+        },
+        "jump_second_06": {
+          "path": "assets/characters/xuanyan/jump_second_06.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "49a582d69881bb160f01d8e8e6f95fd9268154d5830329c89d3935cc4ddc607b"
+        },
+        "jump_second_07": {
+          "path": "assets/characters/xuanyan/jump_second_07.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "c5306fbd8dd15a7197f7ebbbae11db3683d049a813def1b008d4116363eaa368"
+        },
+        "jump_second_08": {
+          "path": "assets/characters/xuanyan/jump_second_08.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "recover_high_idle_01": {
+          "path": "assets/characters/xuanyan/recover_high_idle_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "18c3d343eb58631cea3701c5637279338c27755d2583bf96b0500ba5c4623cfa"
+        },
+        "recover_high_idle_02": {
+          "path": "assets/characters/xuanyan/recover_high_idle_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "bb8939e18b658f58e82034aba42a726ebd434b3a05e1095292a3f687f886a341"
+        },
+        "recover_high_idle_03": {
+          "path": "assets/characters/xuanyan/recover_high_idle_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "8e48b1c73ad9f8c7b3f5bdcfc9de734e4ac95dfef0b623b01b71654083758ba9"
+        },
+        "recover_high_idle_04": {
+          "path": "assets/characters/xuanyan/recover_high_idle_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "recover_high_run_01": {
+          "path": "assets/characters/xuanyan/recover_high_run_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "18c3d343eb58631cea3701c5637279338c27755d2583bf96b0500ba5c4623cfa"
+        },
+        "recover_high_run_02": {
+          "path": "assets/characters/xuanyan/recover_high_run_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "7df3db26b8f0b5d470b6fd3fbc4fd72fe8a40a0365f7eb02733fd07fb8eaa71f"
+        },
+        "recover_high_run_03": {
+          "path": "assets/characters/xuanyan/recover_high_run_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "f9a425adb4daee22470b6d61e54fd9ef6e30c4f78dd90095e07a268160f5d9df"
+        },
+        "recover_high_run_04": {
+          "path": "assets/characters/xuanyan/recover_high_run_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "53d849adf898ee250daaaa7329c4ee338e87f0a7a08bcbcc863cc26d22aa28a2"
+        },
+        "recover_low_idle_01": {
+          "path": "assets/characters/xuanyan/recover_low_idle_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "18d9271a92e6994f2bd16da7a7f77438d4014b7c9530a6f557d2e80f1c8f751a"
+        },
+        "recover_low_idle_02": {
+          "path": "assets/characters/xuanyan/recover_low_idle_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "356e3c0b5912ba7cb5276edba95e064b6b6224c37c91b13966a92fb40022d2c4"
+        },
+        "recover_low_idle_03": {
+          "path": "assets/characters/xuanyan/recover_low_idle_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "18f81776a27cda1f173b953e9e4a9e2abb0c2872286947c204e6bbe64fa53896"
+        },
+        "recover_low_idle_04": {
+          "path": "assets/characters/xuanyan/recover_low_idle_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "recover_low_run_01": {
+          "path": "assets/characters/xuanyan/recover_low_run_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "18d9271a92e6994f2bd16da7a7f77438d4014b7c9530a6f557d2e80f1c8f751a"
+        },
+        "recover_low_run_02": {
+          "path": "assets/characters/xuanyan/recover_low_run_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "c9b4486a50869f57373ac8b1e3e3e09a86e60a500b21ee8e2167b9848b66cdf7"
+        },
+        "recover_low_run_03": {
+          "path": "assets/characters/xuanyan/recover_low_run_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "cfff49b2e9a09c3004b7b528569788f584cff285a93225d5906195af9ff932e9"
+        },
+        "recover_low_run_04": {
+          "path": "assets/characters/xuanyan/recover_low_run_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "53d849adf898ee250daaaa7329c4ee338e87f0a7a08bcbcc863cc26d22aa28a2"
+        },
+        "run_01": {
+          "path": "assets/characters/xuanyan/run_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "53d849adf898ee250daaaa7329c4ee338e87f0a7a08bcbcc863cc26d22aa28a2"
+        },
+        "run_02": {
+          "path": "assets/characters/xuanyan/run_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "43af585c467d27f12813733f9dd996592c4d00aa6bc94ab804bc22b0c4fa5469"
+        },
+        "run_03": {
+          "path": "assets/characters/xuanyan/run_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "6e8ac8693cf1ffd96c71037136530c56eb8b33826254efea42191f84598d127d"
+        },
+        "run_04": {
+          "path": "assets/characters/xuanyan/run_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "bae9e664e267c762b1dad168fde0ee400218d5368581f4f29607d24d9dc1f442"
+        },
+        "run_05": {
+          "path": "assets/characters/xuanyan/run_05.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "28156e7c8125af7139effb438631a7742a9e600b9be982859136c8c1cca9a0de"
+        },
+        "run_06": {
+          "path": "assets/characters/xuanyan/run_06.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "0d488a3fd3a1c87a84dc97acf186d0ef07822df9b5ae86fffbdf268b591bf918"
+        },
+        "run_07": {
+          "path": "assets/characters/xuanyan/run_07.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "be704cb4d4d2ef949f90b415d56cf4ed9ffdf219cbee3495fd9c370abf1e3df7"
+        },
+        "run_08": {
+          "path": "assets/characters/xuanyan/run_08.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "ebada61a3f6c467fefe29ab427f93639f4f13e594355587c58fc16f3e2b4fd06"
+        },
+        "run_09": {
+          "path": "assets/characters/xuanyan/run_09.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "445d17b399b406b9f0493cea014542c182bcc974f01200460802cb6a5b30c767"
+        },
+        "run_10": {
+          "path": "assets/characters/xuanyan/run_10.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "b56b2630c2d890aeeb247cae787dfc480a73f5b70f47ff1c8ad3f93d5c3faf62"
+        },
+        "run_11": {
+          "path": "assets/characters/xuanyan/run_11.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "377cc9ce3d6ddb95abfda65db689bde4ae75bf752b9e1f9ad75b091c1c50d70f"
+        },
+        "run_12": {
+          "path": "assets/characters/xuanyan/run_12.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "8c1eda7a11c903397affb9b916fe82f5d8cb3e15df89f2b69a2318ef00908156"
+        },
+        "start_run_01": {
+          "path": "assets/characters/xuanyan/start_run_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "start_run_02": {
+          "path": "assets/characters/xuanyan/start_run_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "02100fe4f4606f7962d4bf768514bfd069defbdbaa11d64dd7f11250e9b28e5e"
+        },
+        "start_run_03": {
+          "path": "assets/characters/xuanyan/start_run_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "53d849adf898ee250daaaa7329c4ee338e87f0a7a08bcbcc863cc26d22aa28a2"
+        },
+        "start_run_04": {
+          "path": "assets/characters/xuanyan/start_run_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "43af585c467d27f12813733f9dd996592c4d00aa6bc94ab804bc22b0c4fa5469"
+        },
+        "stop_run_01": {
+          "path": "assets/characters/xuanyan/stop_run_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "53d849adf898ee250daaaa7329c4ee338e87f0a7a08bcbcc863cc26d22aa28a2"
+        },
+        "stop_run_02": {
+          "path": "assets/characters/xuanyan/stop_run_02.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d0829df39c0e7835b6298b088e893fde1a6f9eee23527023fa12795394a43d1b"
+        },
+        "stop_run_03": {
+          "path": "assets/characters/xuanyan/stop_run_03.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "cdae8ad86bf7253e0a79621c669111bc7d5c389f279103c0c4b007bd90cd7cc8"
+        },
+        "stop_run_04": {
+          "path": "assets/characters/xuanyan/stop_run_04.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "idle": {
+          "path": "assets/characters/xuanyan/idle_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+        },
+        "run_1": {
+          "path": "assets/characters/xuanyan/run_01.png",
+          "size_px": [
+            768,
+            640
+          ],
+          "sha256": "53d849adf898ee250daaaa7329c4ee338e87f0a7a08bcbcc863cc26d22aa28a2"
         },
         "jump": {
-          "path": "assets/characters/jianghe/jump_first_back_03.png",
+          "path": "assets/characters/xuanyan/jump_first_03.png",
           "size_px": [
-            512,
-            512
+            768,
+            640
           ],
-          "sha256": "d6fe55937283298d7844ae8a82446102b40d89499213affe9704e6eb544632de"
+          "sha256": "fc83b3964795332b44a2b62f11a069783c00d45c65339d7ed559abfb7e431044"
         },
         "hurt": {
-          "path": "assets/characters/jianghe/hurt_ground_back_01.png",
+          "path": "assets/characters/xuanyan/hurt_ground_01.png",
           "size_px": [
-            512,
-            512
+            768,
+            640
           ],
-          "sha256": "31795d93b9fdc9261a18aa8377c9ce3ea1bfb93da0bd4658c31d140bddd95c56"
+          "sha256": "8cb99fa81875bbe45a099f1c9a5eccf348788b0118f29b5ba3c993a237945af6"
         }
       }
     }

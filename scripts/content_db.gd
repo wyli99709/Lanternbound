@@ -8,8 +8,8 @@ var registry: Dictionary
 var characters: Dictionary
 var ranged_combat: Dictionary
 var ranged_animation: Dictionary
-var sword_combat: Dictionary
-var sword_animation: Dictionary
+var xuanyan_combat: Dictionary
+var xuanyan_animation: Dictionary
 var art: Dictionary
 var enemies: Dictionary = {}
 var items: Dictionary = {}
@@ -24,8 +24,8 @@ func _ready() -> void:
 	characters = read_json("character_registry").characters
 	ranged_combat = read_json("shuangzhi_combat")
 	ranged_animation = read_json("shuangzhi_animation")
-	sword_combat = read_json("jianghe_combat")
-	sword_animation = read_json("jianghe_animation")
+	xuanyan_combat = read_json("xuanyan_combat")
+	xuanyan_animation = read_json("xuanyan_animation")
 	art = JSON.parse_string(FileAccess.get_file_as_string("res://assets/asset_manifest.json"))
 	for e in read_json("enemies").enemies:
 		enemies[e.id] = e
