@@ -86,8 +86,9 @@ func camp() -> void:
 	label("修灯人的营地",Vector2(200,143),34)
 	ornament("rule",Rect2(115,196,355,5))
 	label("歇歇脚，再照亮一段山路。",Vector2(115,215),19)
-	var clear = Session.has_lamp("level_01")
-	label("青竹灯已归藏，旧路仍有新风景。" if clear else "竹影深处的灯火失序了。\n带上行囊，去寻山中那盏灯。",Vector2(115,253),16,MUTED,365)
+	var clear = Session.has_cleared("level_01")
+	var progress_text = "青竹灯已归藏，旧路仍有新风景。" if Session.has_lamp("level_01") else ("山径已通，青竹灯等待归藏。\n到任务手记领取主线奖励吧。" if clear else "竹影深处的灯火失序了。\n带上行囊，去寻山中那盏灯。")
+	label(progress_text,Vector2(115,253),16,MUTED,365)
 	stats(Vector2(115,327),115)
 	ornament("rule",Rect2(115,393,355,5))
 	game.icon(self,"spirit_sand",Vector2(113,411),36)
@@ -97,12 +98,11 @@ func camp() -> void:
 	button("装备 / 强化  C",Vector2(115,535),Vector2(172,44),game.open_character)
 	button("技能修习  V",Vector2(297,535),Vector2(173,44),game.open_skills)
 	button("返回主菜单",Vector2(115,593),Vector2(355,37),game.show_menu)
-	var hero = art(DB.art.actors.hero.frames.idle.path,Rect2(623,238,430,430))
-	hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var hero = game.hero_portrait(self,Vector2(623,238),430)
 	var t = hero.create_tween().set_loops()
 	t.tween_property(hero,"position:y",234.0,2.0).set_trans(Tween.TRANS_SINE)
 	t.tween_property(hero,"position:y",238.0,2.0).set_trans(Tween.TRANS_SINE)
-	var note = label("青竹灯已明 · 故地可重游" if clear else "第一章 · 青竹山径",Vector2(735,642),21,Color("ffebbc"))
+	var note = label("青竹山径已通 · 故地可重游" if clear else "第一章 · 青竹山径",Vector2(735,642),21,Color("ffebbc"))
 	note.add_theme_color_override("font_outline_color",Color("3b3020"))
 	note.add_theme_constant_override("outline_size",5)
 	if clear: button("潜入 · 沉灯海渊",Vector2(735,592),Vector2(300,42),func(): game.start_run("level_02"),true)
@@ -120,33 +120,37 @@ func book() -> void:
 
 func bag() -> void:
 	label("好物随身，山路安心。",Vector2(270,153),15,MUTED)
-	art(DB.art.actors.hero.frames.idle.path,Rect2(245,171,150,150))
-	stats(Vector2(205,309),100)
+	game.hero_portrait(self,Vector2(210,110),200)
+	stats(Vector2(205,298),100)
 	var p = Session.profile
-	for i in 2:
-		var slot: String = ["weapon","charm"][i]
+	for i in DB.equipment.slots.size():
+		var slot: String = DB.equipment.slots[i]
 		var id: String = p.equipped[slot]
 		var item: Dictionary = DB.items[id]
-		var rank = int(p.enhancement_levels[slot])
-		var y = 383+i*115
+		var rank = int(p.enhancement_levels.get(slot,0))
+		var y = 360+i*90
 		if i==0: ornament("rule",Rect2(205,y-12,280,4))
 		game.equipment_icon(self,id,Vector2(240,y+4),60)
-		label(("随身武器" if i==0 else "护身信物")+"  ·  +%d" % rank,Vector2(310,y),13,MUTED)
-		label(item.name,Vector2(310,y+23),21,JADE)
+		var slot_title = preload("res://scripts/equipment_icon.gd").slot_name(slot)
+		if slot!="armor": slot_title += "  ·  +%d" % rank
+		label(slot_title,Vector2(310,y),12,MUTED)
+		label(item.name,Vector2(310,y+17),19,JADE)
 		var bonus = "攻击 +%d" % (item.attack+rank*DB.growth.enhancement.weapon_attack_per_level) if i==0 else "生命 +%d" % (item.max_hp+rank*DB.growth.enhancement.charm_hp_per_level)
-		label(bonus,Vector2(310,y+55),15,RED)
+		label(bonus,Vector2(310,y+41),14,RED)
 		var hover = Control.new()
 		hover.position = Vector2(205,y)
 		hover.size = Vector2(280,65)
 		add_child(hover)
 		game.attach_equipment_hover(hover,id)
+		if slot=="armor":
+			continue
 		if game.mode=="camp":
 			var cost = int(DB.growth.enhancement.cost_by_next_level.get(str(rank+1),0))
 			var caption = "已满阶" if rank>=int(DB.growth.enhancement.max_level) else ("五级开放四阶" if p.level<5 else "七级开放五阶") if rank>=Session.rank_cap() else "强化 · %d 灵砂" % cost
-			button(caption,Vector2(308,y+82),Vector2(177,28),func():
+			button(caption,Vector2(308,y+64),Vector2(177,24),func():
 				if Session.enhance(slot,true): game.adjust_hp(0)
 				game.open_bag(),false,rank>=Session.rank_cap() or p.materials.spirit_sand<cost)
-		else: label("强化需回营地",Vector2(323,y+72),13,MUTED)
+		else: label("强化需回营地",Vector2(323,y+65),13,MUTED)
 	label("行囊藏品",Vector2(604,153),24)
 	label("已拥有 %d 件 · 滚动翻阅" % p.owned_equipment.size(),Vector2(934,160),13,MUTED)
 	var scroll = ScrollContainer.new()
@@ -170,7 +174,8 @@ func bag() -> void:
 		game.attach_equipment_hover(tile,id)
 		var color = JADE if item.get("rarity","")!="fine" else Color("783a9e")
 		if item.get("rarity","")=="spirit": color = GOLD
-		game.text(tile,preload("res://scripts/equipment_icon.gd").rarity_name(item.get("rarity",""))+" · "+("武器" if item.slot=="weapon" else "护符"),Vector2(93,21),12,MUTED)
+		var icons = preload("res://scripts/equipment_icon.gd")
+		game.text(tile,icons.rarity_name(item.get("rarity",""))+" · "+icons.slot_name(item.slot),Vector2(93,21),12,MUTED)
 		game.text(tile,item.name,Vector2(93,46),17,color)
 		game.text(tile,"攻击 +%d" % item.attack if item.slot=="weapon" else "生命 +%d" % item.max_hp,Vector2(93,77),14,RED)
 		var equipped: bool = p.equipped[item.slot]==id
@@ -252,7 +257,7 @@ func awakening_page(points: int, required: int) -> void:
 		Vector2(824, 260), 16, JADE if unlocked else GOLD)
 	status.name = "AwakeningStatus"
 	label("从随身提灯中唤出金身。\n随阿烁横移，向面前连出五拳。", Vector2(813, 305), 16)
-	awakening_control("L", "召出金身", 389)
+	awakening_control("H", "召出金身", 389)
 	awakening_control("A / D", "移动和回身", 434)
 	label("基础冷却 %.0f 秒" % float(config.cooldown), Vector2(813, 491), 14, MUTED)
 

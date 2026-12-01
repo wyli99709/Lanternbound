@@ -1,11 +1,150 @@
 {
   "background": "assets/menu/shanhai_daylight_background.png",
-  "texture": "assets/menu/menu_plaques_v2.png",
-  "buttons": [
-    {"region": [0,145,512,330], "face_y": 325, "text_x": 355},
-    {"region": [512,170,512,330], "face_y": 330, "text_x": 375},
-    {"region": [1024,170,512,330], "face_y": 330, "text_x": 370},
-    {"region": [0,550,512,330], "face_y": 760, "text_x": 365},
-    {"region": [512,550,512,330], "face_y": 775, "text_x": 380}
-  ]
+  "layout": {
+    "button_size": [
+      178,
+      145
+    ],
+    "art_height": 145,
+    "face_baseline": 76,
+    "title_y": 80,
+    "subtitle_y": 101,
+    "title_size": 19,
+    "subtitle_size": 12
+  },
+  "buttons": {
+    "equipment": {
+      "kind": "redrawn_integrated",
+      "path": "art/menu_buttons_v4/equipment.png",
+      "region": [
+        0,
+        0,
+        1562,
+        1007
+      ],
+      "face_y": 540,
+      "text_x": 1100,
+      "face_bounds": [
+        710,
+        350,
+        760,
+        384
+      ],
+      "sha256": "d7615549d7c3b39aba7dd549b115c78d77acf373ce06970cf927964ee7e843ea"
+    },
+    "skills": {
+      "kind": "original_atlas",
+      "path": "assets/menu/menu_plaques_v2.png",
+      "region": [
+        0,
+        550,
+        512,
+        330
+      ],
+      "face_y": 210,
+      "text_x": 365,
+      "face_bounds": [
+        230,
+        145,
+        245,
+        140
+      ],
+      "sha256": "1e4946edf213e2cd50dfd8176c882fc5128b376857969d8dcd1f3d09c4b9f820"
+    },
+    "camp": {
+      "kind": "original_atlas",
+      "path": "assets/menu/menu_plaques_v2.png",
+      "region": [
+        512,
+        170,
+        512,
+        330
+      ],
+      "face_y": 160,
+      "text_x": 375,
+      "face_bounds": [
+        230,
+        94,
+        265,
+        132
+      ],
+      "sha256": "1e4946edf213e2cd50dfd8176c882fc5128b376857969d8dcd1f3d09c4b9f820"
+    },
+    "tasks": {
+      "kind": "redrawn_integrated",
+      "path": "art/menu_buttons_v4/tasks.png",
+      "region": [
+        0,
+        0,
+        1562,
+        1007
+      ],
+      "face_y": 480,
+      "text_x": 1115,
+      "face_bounds": [
+        735,
+        265,
+        735,
+        440
+      ],
+      "sha256": "487a1a7e022296321411a11a45ad89275165416b172552cffcb604dd13a09f37"
+    },
+    "achievements": {
+      "kind": "redrawn_integrated",
+      "path": "art/menu_buttons_v4/achievements.png",
+      "region": [
+        0,
+        0,
+        1562,
+        1007
+      ],
+      "face_y": 540,
+      "text_x": 1100,
+      "face_bounds": [
+        710,
+        350,
+        760,
+        384
+      ],
+      "sha256": "73ab32cb5d75b0f63f39f1022dcff806bedc739dcd4acda26aac9d3cd2e006fd"
+    },
+    "shop": {
+      "kind": "original_atlas",
+      "path": "assets/menu/menu_plaques_v2.png",
+      "region": [
+        1024,
+        170,
+        512,
+        330
+      ],
+      "face_y": 160,
+      "text_x": 370,
+      "face_bounds": [
+        230,
+        94,
+        245,
+        132
+      ],
+      "sha256": "1e4946edf213e2cd50dfd8176c882fc5128b376857969d8dcd1f3d09c4b9f820"
+    },
+    "codex": {
+      "kind": "redrawn_integrated",
+      "path": "art/menu_buttons_v4/codex.png",
+      "region": [
+        0,
+        0,
+        1562,
+        1007
+      ],
+      "face_y": 565,
+      "text_x": 1110,
+      "face_bounds": [
+        715,
+        375,
+        735,
+        390
+      ],
+      "sha256": "333fd3044dd09ade43c42ece4f55c916c475b676cfe80a53ea5ff262fbdc94a6"
+    }
+  }
 }

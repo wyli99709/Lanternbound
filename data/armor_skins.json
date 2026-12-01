@@ -1,0 +1,3276 @@
+{
+  "schema_version": 1,
+  "rendering": "full_body_frame_replacement",
+  "items": {
+    "copper_armor": {
+      "frames": {
+        "idle": {
+          "path": "assets/characters/hero/armor/copper_armor/idle.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              308,
+              368
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            255.5,
+            455.0
+          ],
+          "worn_sole": [
+            255.5,
+            455.0
+          ]
+        },
+        "run_1": {
+          "path": "assets/characters/hero/armor/copper_armor/run_1.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              204,
+              340
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            321.5,
+            448.0
+          ],
+          "worn_sole": [
+            322.0,
+            448.0
+          ]
+        },
+        "run_2": {
+          "path": "assets/characters/hero/armor/copper_armor/run_2.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              221,
+              349
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            265.5,
+            458.0
+          ],
+          "worn_sole": [
+            265.5,
+            458.0
+          ]
+        },
+        "run_3": {
+          "path": "assets/characters/hero/armor/copper_armor/run_3.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              238,
+              363
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            213.5,
+            457.0
+          ],
+          "worn_sole": [
+            213.0,
+            457.0
+          ]
+        },
+        "run_4": {
+          "path": "assets/characters/hero/armor/copper_armor/run_4.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              261,
+              346
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            323.0,
+            448.0
+          ],
+          "worn_sole": [
+            323.5,
+            448.0
+          ]
+        },
+        "run_5": {
+          "path": "assets/characters/hero/armor/copper_armor/run_5.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              254,
+              352
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            308.0,
+            458.0
+          ],
+          "worn_sole": [
+            308.5,
+            458.0
+          ]
+        },
+        "run_6": {
+          "path": "assets/characters/hero/armor/copper_armor/run_6.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              229,
+              353
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            247.0,
+            456.0
+          ],
+          "worn_sole": [
+            246.5,
+            456.0
+          ]
+        },
+        "jump": {
+          "path": "assets/characters/hero/armor/copper_armor/jump.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              180,
+              280
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            250.5,
+            418.0
+          ],
+          "worn_sole": [
+            250.0,
+            418.0
+          ]
+        },
+        "hurt": {
+          "path": "assets/characters/hero/armor/copper_armor/hurt.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              259,
+              371
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            304.5,
+            456.0
+          ],
+          "worn_sole": [
+            304.5,
+            456.0
+          ]
+        },
+        "cast": {
+          "path": "assets/characters/hero/armor/copper_armor/cast.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              183,
+              359
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            250.5,
+            456.0
+          ],
+          "worn_sole": [
+            250.5,
+            456.0
+          ]
+        },
+        "staff_draw": {
+          "path": "assets/characters/hero/armor/copper_armor/staff_draw.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              163,
+              280
+            ]
+          },
+          "foot": [
+            230,
+            408
+          ],
+          "source_sole": [
+            225.5,
+            408.0
+          ],
+          "worn_sole": [
+            226.0,
+            408.0
+          ]
+        },
+        "staff_thrust": {
+          "path": "assets/characters/hero/armor/copper_armor/staff_thrust.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              371,
+              239
+            ]
+          },
+          "foot": [
+            231,
+            407
+          ],
+          "source_sole": [
+            225.5,
+            406.0
+          ],
+          "worn_sole": [
+            225.5,
+            406.0
+          ]
+        },
+        "staff_low": {
+          "path": "assets/characters/hero/armor/copper_armor/staff_low.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              256,
+              339
+            ]
+          },
+          "foot": [
+            201,
+            411
+          ],
+          "source_sole": [
+            201.0,
+            411.0
+          ],
+          "worn_sole": [
+            201.0,
+            411.0
+          ]
+        },
+        "staff_rise": {
+          "path": "assets/characters/hero/armor/copper_armor/staff_rise.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              338,
+              127
+            ]
+          },
+          "foot": [
+            226,
+            411
+          ],
+          "source_sole": [
+            225.5,
+            410.0
+          ],
+          "worn_sole": [
+            226.0,
+            410.0
+          ]
+        },
+        "staff_overhead": {
+          "path": "assets/characters/hero/armor/copper_armor/staff_overhead.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              231,
+              76
+            ],
+            "other_grip": [
+              269,
+              77
+            ]
+          },
+          "foot": [
+            232,
+            416
+          ],
+          "source_sole": [
+            230.5,
+            415.0
+          ],
+          "worn_sole": [
+            230.5,
+            415.0
+          ]
+        },
+        "staff_down": {
+          "path": "assets/characters/hero/armor/copper_armor/staff_down.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              297,
+              351
+            ],
+            "other_grip": [
+              313,
+              351
+            ]
+          },
+          "foot": [
+            234,
+            415
+          ],
+          "source_sole": [
+            216.0,
+            414.0
+          ],
+          "worn_sole": [
+            216.0,
+            414.0
+          ]
+        },
+        "staff_ready": {
+          "path": "assets/characters/hero/armor/copper_armor/staff_ready.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              266,
+              290
+            ]
+          },
+          "foot": [
+            213,
+            416
+          ],
+          "source_sole": [
+            209.5,
+            415.0
+          ],
+          "worn_sole": [
+            209.0,
+            415.0
+          ]
+        },
+        "staff_air": {
+          "path": "assets/characters/hero/armor/copper_armor/staff_air.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              336,
+              230
+            ]
+          },
+          "foot": [
+            226,
+            370
+          ],
+          "source_sole": [
+            186.5,
+            351.0
+          ],
+          "worn_sole": [
+            186.5,
+            351.0
+          ]
+        },
+        "dash_coil": {
+          "path": "assets/characters/hero/armor/copper_armor/dash_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              143,
+              308
+            ]
+          },
+          "foot": [
+            209,
+            416
+          ],
+          "source_sole": [
+            204.0,
+            415.0
+          ],
+          "worn_sole": [
+            203.5,
+            415.0
+          ]
+        },
+        "dash_drive": {
+          "path": "assets/characters/hero/armor/copper_armor/dash_drive.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              359,
+              305
+            ]
+          },
+          "foot": [
+            247,
+            413
+          ],
+          "source_sole": [
+            104.5,
+            412.0
+          ],
+          "worn_sole": [
+            105.0,
+            412.0
+          ]
+        },
+        "dash_brake": {
+          "path": "assets/characters/hero/armor/copper_armor/dash_brake.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              319,
+              310
+            ]
+          },
+          "foot": [
+            221,
+            416
+          ],
+          "source_sole": [
+            249.0,
+            415.0
+          ],
+          "worn_sole": [
+            249.0,
+            415.0
+          ]
+        },
+        "dash_ready": {
+          "path": "assets/characters/hero/armor/copper_armor/dash_ready.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              290,
+              292
+            ]
+          },
+          "foot": [
+            213,
+            416
+          ],
+          "source_sole": [
+            214.0,
+            415.0
+          ],
+          "worn_sole": [
+            214.5,
+            415.0
+          ]
+        },
+        "wheel_gather": {
+          "path": "assets/characters/hero/armor/copper_armor/wheel_gather.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              166,
+              299
+            ],
+            "palm": [
+              298,
+              241
+            ]
+          },
+          "foot": [
+            224,
+            414
+          ],
+          "source_sole": [
+            225.5,
+            413.0
+          ],
+          "worn_sole": [
+            225.5,
+            413.0
+          ]
+        },
+        "wheel_draw": {
+          "path": "assets/characters/hero/armor/copper_armor/wheel_draw.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              125,
+              289
+            ],
+            "palm": [
+              306,
+              199
+            ]
+          },
+          "foot": [
+            222,
+            416
+          ],
+          "source_sole": [
+            224.5,
+            415.0
+          ],
+          "worn_sole": [
+            224.5,
+            415.0
+          ]
+        },
+        "wheel_throw": {
+          "path": "assets/characters/hero/armor/copper_armor/wheel_throw.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              100,
+              282
+            ],
+            "palm": [
+              353,
+              209
+            ]
+          },
+          "foot": [
+            207,
+            414
+          ],
+          "source_sole": [
+            208.5,
+            413.0
+          ],
+          "worn_sole": [
+            209.0,
+            413.0
+          ]
+        },
+        "wheel_ready": {
+          "path": "assets/characters/hero/armor/copper_armor/wheel_ready.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              166,
+              308
+            ],
+            "palm": [
+              287,
+              264
+            ]
+          },
+          "foot": [
+            214,
+            416
+          ],
+          "source_sole": [
+            224.0,
+            415.0
+          ],
+          "worn_sole": [
+            224.0,
+            415.0
+          ]
+        },
+        "spin_coil": {
+          "path": "assets/characters/hero/armor/copper_armor/spin_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              183,
+              283
+            ]
+          },
+          "foot": [
+            220,
+            413
+          ],
+          "source_sole": [
+            200.5,
+            412.0
+          ],
+          "worn_sole": [
+            200.5,
+            412.0
+          ]
+        },
+        "spin_front": {
+          "path": "assets/characters/hero/armor/copper_armor/spin_front.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              200,
+              297
+            ]
+          },
+          "foot": [
+            215,
+            413
+          ],
+          "source_sole": [
+            202.0,
+            412.0
+          ],
+          "worn_sole": [
+            201.5,
+            412.0
+          ]
+        },
+        "spin_left": {
+          "path": "assets/characters/hero/armor/copper_armor/spin_left.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              93,
+              285
+            ]
+          },
+          "foot": [
+            204,
+            410
+          ],
+          "source_sole": [
+            196.0,
+            408.0
+          ],
+          "worn_sole": [
+            196.0,
+            408.0
+          ]
+        },
+        "spin_side": {
+          "path": "assets/characters/hero/armor/copper_armor/spin_side.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              87,
+              250
+            ]
+          },
+          "foot": [
+            207,
+            407
+          ],
+          "source_sole": [
+            200.5,
+            406.0
+          ],
+          "worn_sole": [
+            200.5,
+            406.0
+          ]
+        },
+        "spin_back_left": {
+          "path": "assets/characters/hero/armor/copper_armor/spin_back_left.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              109,
+              250
+            ]
+          },
+          "foot": [
+            224,
+            406
+          ],
+          "source_sole": [
+            217.5,
+            405.0
+          ],
+          "worn_sole": [
+            218.0,
+            405.0
+          ]
+        },
+        "spin_back_right": {
+          "path": "assets/characters/hero/armor/copper_armor/spin_back_right.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              328,
+              265
+            ]
+          },
+          "foot": [
+            218,
+            409
+          ],
+          "source_sole": [
+            207.5,
+            408.0
+          ],
+          "worn_sole": [
+            207.5,
+            408.0
+          ]
+        },
+        "spin_finish": {
+          "path": "assets/characters/hero/armor/copper_armor/spin_finish.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              345,
+              294
+            ]
+          },
+          "foot": [
+            203,
+            412
+          ],
+          "source_sole": [
+            217.5,
+            410.0
+          ],
+          "worn_sole": [
+            218.0,
+            410.0
+          ]
+        },
+        "spin_ready": {
+          "path": "assets/characters/hero/armor/copper_armor/spin_ready.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              206,
+              276
+            ]
+          },
+          "foot": [
+            204,
+            413
+          ],
+          "source_sole": [
+            216.0,
+            412.0
+          ],
+          "worn_sole": [
+            215.5,
+            412.0
+          ]
+        },
+        "sun_coil": {
+          "path": "assets/characters/hero/armor/copper_armor/sun_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              151,
+              319
+            ],
+            "other_grip": [
+              129,
+              310
+            ]
+          },
+          "foot": [
+            222,
+            425
+          ],
+          "source_sole": [
+            219.5,
+            425.0
+          ],
+          "worn_sole": [
+            219.0,
+            425.0
+          ]
+        },
+        "sun_rise": {
+          "path": "assets/characters/hero/armor/copper_armor/sun_rise.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              308,
+              102
+            ],
+            "other_grip": [
+              283,
+              75
+            ]
+          },
+          "foot": [
+            205,
+            429
+          ],
+          "source_sole": [
+            141.0,
+            428.0
+          ],
+          "worn_sole": [
+            141.5,
+            428.0
+          ]
+        },
+        "sun_sweep": {
+          "path": "assets/characters/hero/armor/copper_armor/sun_sweep.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              377,
+              236
+            ]
+          },
+          "foot": [
+            206,
+            409
+          ],
+          "source_sole": [
+            89.5,
+            407.0
+          ],
+          "worn_sole": [
+            89.0,
+            407.0
+          ]
+        },
+        "sun_reverse": {
+          "path": "assets/characters/hero/armor/copper_armor/sun_reverse.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              173,
+              154
+            ]
+          },
+          "foot": [
+            223,
+            403
+          ],
+          "source_sole": [
+            274.5,
+            401.0
+          ],
+          "worn_sole": [
+            274.5,
+            401.0
+          ]
+        },
+        "sun_cross": {
+          "path": "assets/characters/hero/armor/copper_armor/sun_cross.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              360,
+              290
+            ]
+          },
+          "foot": [
+            223,
+            416
+          ],
+          "source_sole": [
+            107.0,
+            419.0
+          ],
+          "worn_sole": [
+            107.0,
+            419.0
+          ]
+        },
+        "sun_brace": {
+          "path": "assets/characters/hero/armor/copper_armor/sun_brace.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              240,
+              64
+            ],
+            "other_grip": [
+              285,
+              59
+            ]
+          },
+          "foot": [
+            220,
+            379
+          ],
+          "source_sole": [
+            177.0,
+            380.0
+          ],
+          "worn_sole": [
+            177.5,
+            380.0
+          ]
+        },
+        "sun_dive": {
+          "path": "assets/characters/hero/armor/copper_armor/sun_dive.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              231,
+              289
+            ]
+          },
+          "foot": [
+            216,
+            408
+          ],
+          "source_sole": [
+            276.5,
+            419.0
+          ],
+          "worn_sole": [
+            276.5,
+            419.0
+          ]
+        },
+        "sun_land": {
+          "path": "assets/characters/hero/armor/copper_armor/sun_land.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              307,
+              364
+            ]
+          },
+          "foot": [
+            221,
+            419
+          ],
+          "source_sole": [
+            227.0,
+            421.0
+          ],
+          "worn_sole": [
+            227.5,
+            421.0
+          ]
+        }
+      }
+    },
+    "silver_armor": {
+      "frames": {
+        "idle": {
+          "path": "assets/characters/hero/armor/silver_armor/idle.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              304,
+              364
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            255.5,
+            455.0
+          ],
+          "worn_sole": [
+            255.0,
+            455.0
+          ]
+        },
+        "run_1": {
+          "path": "assets/characters/hero/armor/silver_armor/run_1.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              199,
+              334
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            321.5,
+            448.0
+          ],
+          "worn_sole": [
+            321.0,
+            448.0
+          ]
+        },
+        "run_2": {
+          "path": "assets/characters/hero/armor/silver_armor/run_2.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              219,
+              365
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            265.5,
+            458.0
+          ],
+          "worn_sole": [
+            266.0,
+            458.0
+          ]
+        },
+        "run_3": {
+          "path": "assets/characters/hero/armor/silver_armor/run_3.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              233,
+              372
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            213.5,
+            457.0
+          ],
+          "worn_sole": [
+            214.0,
+            457.0
+          ]
+        },
+        "run_4": {
+          "path": "assets/characters/hero/armor/silver_armor/run_4.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              269,
+              346
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            323.0,
+            448.0
+          ],
+          "worn_sole": [
+            322.5,
+            448.0
+          ]
+        },
+        "run_5": {
+          "path": "assets/characters/hero/armor/silver_armor/run_5.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              258,
+              364
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            308.0,
+            458.0
+          ],
+          "worn_sole": [
+            308.5,
+            458.0
+          ]
+        },
+        "run_6": {
+          "path": "assets/characters/hero/armor/silver_armor/run_6.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              232,
+              342
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            247.0,
+            456.0
+          ],
+          "worn_sole": [
+            247.0,
+            456.0
+          ]
+        },
+        "jump": {
+          "path": "assets/characters/hero/armor/silver_armor/jump.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              188,
+              304
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            250.5,
+            418.0
+          ],
+          "worn_sole": [
+            251.0,
+            418.0
+          ]
+        },
+        "hurt": {
+          "path": "assets/characters/hero/armor/silver_armor/hurt.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              248,
+              368
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            304.5,
+            456.0
+          ],
+          "worn_sole": [
+            305.0,
+            456.0
+          ]
+        },
+        "cast": {
+          "path": "assets/characters/hero/armor/silver_armor/cast.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              170,
+              356
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            250.5,
+            456.0
+          ],
+          "worn_sole": [
+            250.0,
+            456.0
+          ]
+        },
+        "staff_draw": {
+          "path": "assets/characters/hero/armor/silver_armor/staff_draw.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              160,
+              286
+            ]
+          },
+          "foot": [
+            230,
+            408
+          ],
+          "source_sole": [
+            225.5,
+            408.0
+          ],
+          "worn_sole": [
+            225.5,
+            408.0
+          ]
+        },
+        "staff_thrust": {
+          "path": "assets/characters/hero/armor/silver_armor/staff_thrust.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              376,
+              240
+            ]
+          },
+          "foot": [
+            231,
+            407
+          ],
+          "source_sole": [
+            225.5,
+            406.0
+          ],
+          "worn_sole": [
+            226.0,
+            406.0
+          ]
+        },
+        "staff_low": {
+          "path": "assets/characters/hero/armor/silver_armor/staff_low.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              263,
+              339
+            ]
+          },
+          "foot": [
+            201,
+            411
+          ],
+          "source_sole": [
+            201.0,
+            411.0
+          ],
+          "worn_sole": [
+            200.5,
+            411.0
+          ]
+        },
+        "staff_rise": {
+          "path": "assets/characters/hero/armor/silver_armor/staff_rise.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              338,
+              127
+            ]
+          },
+          "foot": [
+            226,
+            411
+          ],
+          "source_sole": [
+            225.5,
+            410.0
+          ],
+          "worn_sole": [
+            225.5,
+            410.0
+          ]
+        },
+        "staff_overhead": {
+          "path": "assets/characters/hero/armor/silver_armor/staff_overhead.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              229,
+              76
+            ],
+            "other_grip": [
+              265,
+              76
+            ]
+          },
+          "foot": [
+            232,
+            416
+          ],
+          "source_sole": [
+            230.5,
+            415.0
+          ],
+          "worn_sole": [
+            230.0,
+            415.0
+          ]
+        },
+        "staff_down": {
+          "path": "assets/characters/hero/armor/silver_armor/staff_down.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              303,
+              350
+            ],
+            "other_grip": [
+              319,
+              350
+            ]
+          },
+          "foot": [
+            234,
+            415
+          ],
+          "source_sole": [
+            216.0,
+            414.0
+          ],
+          "worn_sole": [
+            216.0,
+            414.0
+          ]
+        },
+        "staff_ready": {
+          "path": "assets/characters/hero/armor/silver_armor/staff_ready.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              266,
+              286
+            ]
+          },
+          "foot": [
+            213,
+            416
+          ],
+          "source_sole": [
+            209.5,
+            415.0
+          ],
+          "worn_sole": [
+            210.0,
+            415.0
+          ]
+        },
+        "staff_air": {
+          "path": "assets/characters/hero/armor/silver_armor/staff_air.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              336,
+              229
+            ]
+          },
+          "foot": [
+            226,
+            370
+          ],
+          "source_sole": [
+            186.5,
+            351.0
+          ],
+          "worn_sole": [
+            186.5,
+            351.0
+          ]
+        },
+        "dash_coil": {
+          "path": "assets/characters/hero/armor/silver_armor/dash_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              142,
+              306
+            ]
+          },
+          "foot": [
+            209,
+            416
+          ],
+          "source_sole": [
+            204.0,
+            415.0
+          ],
+          "worn_sole": [
+            204.5,
+            415.0
+          ]
+        },
+        "dash_drive": {
+          "path": "assets/characters/hero/armor/silver_armor/dash_drive.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              354,
+              303
+            ]
+          },
+          "foot": [
+            247,
+            413
+          ],
+          "source_sole": [
+            104.5,
+            412.0
+          ],
+          "worn_sole": [
+            104.5,
+            412.0
+          ]
+        },
+        "dash_brake": {
+          "path": "assets/characters/hero/armor/silver_armor/dash_brake.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              309,
+              311
+            ]
+          },
+          "foot": [
+            221,
+            416
+          ],
+          "source_sole": [
+            249.0,
+            415.0
+          ],
+          "worn_sole": [
+            249.0,
+            415.0
+          ]
+        },
+        "dash_ready": {
+          "path": "assets/characters/hero/armor/silver_armor/dash_ready.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              290,
+              290
+            ]
+          },
+          "foot": [
+            213,
+            416
+          ],
+          "source_sole": [
+            214.0,
+            415.0
+          ],
+          "worn_sole": [
+            214.5,
+            415.0
+          ]
+        },
+        "wheel_gather": {
+          "path": "assets/characters/hero/armor/silver_armor/wheel_gather.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              165,
+              299
+            ],
+            "palm": [
+              296,
+              238
+            ]
+          },
+          "foot": [
+            224,
+            414
+          ],
+          "source_sole": [
+            225.5,
+            413.0
+          ],
+          "worn_sole": [
+            225.5,
+            413.0
+          ]
+        },
+        "wheel_draw": {
+          "path": "assets/characters/hero/armor/silver_armor/wheel_draw.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              121,
+              289
+            ],
+            "palm": [
+              302,
+              197
+            ]
+          },
+          "foot": [
+            222,
+            416
+          ],
+          "source_sole": [
+            224.5,
+            415.0
+          ],
+          "worn_sole": [
+            225.0,
+            415.0
+          ]
+        },
+        "wheel_throw": {
+          "path": "assets/characters/hero/armor/silver_armor/wheel_throw.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              98,
+              283
+            ],
+            "palm": [
+              347,
+              210
+            ]
+          },
+          "foot": [
+            207,
+            414
+          ],
+          "source_sole": [
+            208.5,
+            413.0
+          ],
+          "worn_sole": [
+            208.0,
+            413.0
+          ]
+        },
+        "wheel_ready": {
+          "path": "assets/characters/hero/armor/silver_armor/wheel_ready.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              160,
+              302
+            ],
+            "palm": [
+              284,
+              262
+            ]
+          },
+          "foot": [
+            214,
+            416
+          ],
+          "source_sole": [
+            224.0,
+            415.0
+          ],
+          "worn_sole": [
+            223.5,
+            415.0
+          ]
+        },
+        "spin_coil": {
+          "path": "assets/characters/hero/armor/silver_armor/spin_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              186,
+              285
+            ]
+          },
+          "foot": [
+            220,
+            413
+          ],
+          "source_sole": [
+            200.5,
+            412.0
+          ],
+          "worn_sole": [
+            201.0,
+            412.0
+          ]
+        },
+        "spin_front": {
+          "path": "assets/characters/hero/armor/silver_armor/spin_front.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              209,
+              297
+            ]
+          },
+          "foot": [
+            215,
+            413
+          ],
+          "source_sole": [
+            202.0,
+            412.0
+          ],
+          "worn_sole": [
+            202.0,
+            412.0
+          ]
+        },
+        "spin_left": {
+          "path": "assets/characters/hero/armor/silver_armor/spin_left.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              95,
+              283
+            ]
+          },
+          "foot": [
+            204,
+            410
+          ],
+          "source_sole": [
+            196.0,
+            408.0
+          ],
+          "worn_sole": [
+            195.5,
+            408.0
+          ]
+        },
+        "spin_side": {
+          "path": "assets/characters/hero/armor/silver_armor/spin_side.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              88,
+              254
+            ]
+          },
+          "foot": [
+            207,
+            407
+          ],
+          "source_sole": [
+            200.5,
+            406.0
+          ],
+          "worn_sole": [
+            200.5,
+            406.0
+          ]
+        },
+        "spin_back_left": {
+          "path": "assets/characters/hero/armor/silver_armor/spin_back_left.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              102,
+              251
+            ]
+          },
+          "foot": [
+            224,
+            406
+          ],
+          "source_sole": [
+            217.5,
+            405.0
+          ],
+          "worn_sole": [
+            218.0,
+            405.0
+          ]
+        },
+        "spin_back_right": {
+          "path": "assets/characters/hero/armor/silver_armor/spin_back_right.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              323,
+              264
+            ]
+          },
+          "foot": [
+            218,
+            409
+          ],
+          "source_sole": [
+            207.5,
+            408.0
+          ],
+          "worn_sole": [
+            207.5,
+            408.0
+          ]
+        },
+        "spin_finish": {
+          "path": "assets/characters/hero/armor/silver_armor/spin_finish.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              334,
+              295
+            ]
+          },
+          "foot": [
+            203,
+            412
+          ],
+          "source_sole": [
+            217.5,
+            410.0
+          ],
+          "worn_sole": [
+            218.0,
+            410.0
+          ]
+        },
+        "spin_ready": {
+          "path": "assets/characters/hero/armor/silver_armor/spin_ready.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              207,
+              282
+            ]
+          },
+          "foot": [
+            204,
+            413
+          ],
+          "source_sole": [
+            216.0,
+            412.0
+          ],
+          "worn_sole": [
+            216.0,
+            412.0
+          ]
+        },
+        "sun_coil": {
+          "path": "assets/characters/hero/armor/silver_armor/sun_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              151,
+              320
+            ],
+            "other_grip": [
+              129,
+              311
+            ]
+          },
+          "foot": [
+            222,
+            425
+          ],
+          "source_sole": [
+            219.5,
+            425.0
+          ],
+          "worn_sole": [
+            220.0,
+            425.0
+          ]
+        },
+        "sun_rise": {
+          "path": "assets/characters/hero/armor/silver_armor/sun_rise.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              309,
+              101
+            ],
+            "other_grip": [
+              283,
+              73
+            ]
+          },
+          "foot": [
+            205,
+            429
+          ],
+          "source_sole": [
+            141.0,
+            428.0
+          ],
+          "worn_sole": [
+            140.5,
+            428.0
+          ]
+        },
+        "sun_sweep": {
+          "path": "assets/characters/hero/armor/silver_armor/sun_sweep.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              375,
+              234
+            ]
+          },
+          "foot": [
+            206,
+            409
+          ],
+          "source_sole": [
+            89.5,
+            407.0
+          ],
+          "worn_sole": [
+            89.0,
+            407.0
+          ]
+        },
+        "sun_reverse": {
+          "path": "assets/characters/hero/armor/silver_armor/sun_reverse.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              170,
+              153
+            ]
+          },
+          "foot": [
+            223,
+            403
+          ],
+          "source_sole": [
+            274.5,
+            401.0
+          ],
+          "worn_sole": [
+            275.0,
+            401.0
+          ]
+        },
+        "sun_cross": {
+          "path": "assets/characters/hero/armor/silver_armor/sun_cross.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              356,
+              289
+            ]
+          },
+          "foot": [
+            223,
+            416
+          ],
+          "source_sole": [
+            107.0,
+            419.0
+          ],
+          "worn_sole": [
+            106.5,
+            419.0
+          ]
+        },
+        "sun_brace": {
+          "path": "assets/characters/hero/armor/silver_armor/sun_brace.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              242,
+              65
+            ],
+            "other_grip": [
+              287,
+              61
+            ]
+          },
+          "foot": [
+            220,
+            379
+          ],
+          "source_sole": [
+            177.0,
+            380.0
+          ],
+          "worn_sole": [
+            177.0,
+            380.0
+          ]
+        },
+        "sun_dive": {
+          "path": "assets/characters/hero/armor/silver_armor/sun_dive.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              231,
+              287
+            ]
+          },
+          "foot": [
+            216,
+            408
+          ],
+          "source_sole": [
+            276.5,
+            419.0
+          ],
+          "worn_sole": [
+            276.5,
+            419.0
+          ]
+        },
+        "sun_land": {
+          "path": "assets/characters/hero/armor/silver_armor/sun_land.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              317,
+              368
+            ]
+          },
+          "foot": [
+            221,
+            419
+          ],
+          "source_sole": [
+            227.0,
+            421.0
+          ],
+          "worn_sole": [
+            226.5,
+            421.0
+          ]
+        }
+      }
+    },
+    "gold_armor": {
+      "frames": {
+        "idle": {
+          "path": "assets/characters/hero/armor/gold_armor/idle.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              305,
+              354
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            255.5,
+            455.0
+          ],
+          "worn_sole": [
+            256.0,
+            455.0
+          ]
+        },
+        "run_1": {
+          "path": "assets/characters/hero/armor/gold_armor/run_1.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              195,
+              329
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            321.5,
+            448.0
+          ],
+          "worn_sole": [
+            321.0,
+            448.0
+          ]
+        },
+        "run_2": {
+          "path": "assets/characters/hero/armor/gold_armor/run_2.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              208,
+              351
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            265.5,
+            458.0
+          ],
+          "worn_sole": [
+            265.5,
+            458.0
+          ]
+        },
+        "run_3": {
+          "path": "assets/characters/hero/armor/gold_armor/run_3.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              245,
+              366
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            213.5,
+            457.0
+          ],
+          "worn_sole": [
+            213.5,
+            457.0
+          ]
+        },
+        "run_4": {
+          "path": "assets/characters/hero/armor/gold_armor/run_4.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              265,
+              342
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            323.0,
+            448.0
+          ],
+          "worn_sole": [
+            323.5,
+            448.0
+          ]
+        },
+        "run_5": {
+          "path": "assets/characters/hero/armor/gold_armor/run_5.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              283,
+              356
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            308.0,
+            458.0
+          ],
+          "worn_sole": [
+            308.0,
+            458.0
+          ]
+        },
+        "run_6": {
+          "path": "assets/characters/hero/armor/gold_armor/run_6.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              228,
+              362
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            247.0,
+            456.0
+          ],
+          "worn_sole": [
+            247.0,
+            456.0
+          ]
+        },
+        "jump": {
+          "path": "assets/characters/hero/armor/gold_armor/jump.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              192,
+              304
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            250.5,
+            418.0
+          ],
+          "worn_sole": [
+            250.0,
+            418.0
+          ]
+        },
+        "hurt": {
+          "path": "assets/characters/hero/armor/gold_armor/hurt.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              258,
+              352
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            304.5,
+            456.0
+          ],
+          "worn_sole": [
+            304.5,
+            456.0
+          ]
+        },
+        "cast": {
+          "path": "assets/characters/hero/armor/gold_armor/cast.png",
+          "size": [
+            512,
+            512
+          ],
+          "anchors": {
+            "grip": [
+              181,
+              355
+            ]
+          },
+          "foot": [
+            256,
+            456
+          ],
+          "source_sole": [
+            250.5,
+            456.0
+          ],
+          "worn_sole": [
+            250.5,
+            456.0
+          ]
+        },
+        "staff_draw": {
+          "path": "assets/characters/hero/armor/gold_armor/staff_draw.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              158,
+              274
+            ]
+          },
+          "foot": [
+            230,
+            408
+          ],
+          "source_sole": [
+            225.5,
+            408.0
+          ],
+          "worn_sole": [
+            225.5,
+            408.0
+          ]
+        },
+        "staff_thrust": {
+          "path": "assets/characters/hero/armor/gold_armor/staff_thrust.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              375,
+              239
+            ]
+          },
+          "foot": [
+            231,
+            407
+          ],
+          "source_sole": [
+            225.5,
+            406.0
+          ],
+          "worn_sole": [
+            225.5,
+            406.0
+          ]
+        },
+        "staff_low": {
+          "path": "assets/characters/hero/armor/gold_armor/staff_low.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              260,
+              337
+            ]
+          },
+          "foot": [
+            201,
+            411
+          ],
+          "source_sole": [
+            201.0,
+            411.0
+          ],
+          "worn_sole": [
+            201.0,
+            411.0
+          ]
+        },
+        "staff_rise": {
+          "path": "assets/characters/hero/armor/gold_armor/staff_rise.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              338,
+              127
+            ]
+          },
+          "foot": [
+            226,
+            411
+          ],
+          "source_sole": [
+            225.5,
+            410.0
+          ],
+          "worn_sole": [
+            226.0,
+            410.0
+          ]
+        },
+        "staff_overhead": {
+          "path": "assets/characters/hero/armor/gold_armor/staff_overhead.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              231,
+              79
+            ],
+            "other_grip": [
+              266,
+              78
+            ]
+          },
+          "foot": [
+            232,
+            416
+          ],
+          "source_sole": [
+            230.5,
+            415.0
+          ],
+          "worn_sole": [
+            230.0,
+            415.0
+          ]
+        },
+        "staff_down": {
+          "path": "assets/characters/hero/armor/gold_armor/staff_down.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              300,
+              355
+            ],
+            "other_grip": [
+              317,
+              355
+            ]
+          },
+          "foot": [
+            234,
+            415
+          ],
+          "source_sole": [
+            216.0,
+            414.0
+          ],
+          "worn_sole": [
+            216.5,
+            414.0
+          ]
+        },
+        "staff_ready": {
+          "path": "assets/characters/hero/armor/gold_armor/staff_ready.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              265,
+              288
+            ]
+          },
+          "foot": [
+            213,
+            416
+          ],
+          "source_sole": [
+            209.5,
+            415.0
+          ],
+          "worn_sole": [
+            209.5,
+            415.0
+          ]
+        },
+        "staff_air": {
+          "path": "assets/characters/hero/armor/gold_armor/staff_air.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              337,
+              230
+            ]
+          },
+          "foot": [
+            226,
+            370
+          ],
+          "source_sole": [
+            186.5,
+            351.0
+          ],
+          "worn_sole": [
+            186.5,
+            351.0
+          ]
+        },
+        "dash_coil": {
+          "path": "assets/characters/hero/armor/gold_armor/dash_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              145,
+              305
+            ]
+          },
+          "foot": [
+            209,
+            416
+          ],
+          "source_sole": [
+            204.0,
+            415.0
+          ],
+          "worn_sole": [
+            204.5,
+            415.0
+          ]
+        },
+        "dash_drive": {
+          "path": "assets/characters/hero/armor/gold_armor/dash_drive.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              353,
+              305
+            ]
+          },
+          "foot": [
+            247,
+            413
+          ],
+          "source_sole": [
+            104.5,
+            412.0
+          ],
+          "worn_sole": [
+            104.5,
+            412.0
+          ]
+        },
+        "dash_brake": {
+          "path": "assets/characters/hero/armor/gold_armor/dash_brake.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              319,
+              311
+            ]
+          },
+          "foot": [
+            221,
+            416
+          ],
+          "source_sole": [
+            249.0,
+            415.0
+          ],
+          "worn_sole": [
+            249.0,
+            415.0
+          ]
+        },
+        "dash_ready": {
+          "path": "assets/characters/hero/armor/gold_armor/dash_ready.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              292,
+              291
+            ]
+          },
+          "foot": [
+            213,
+            416
+          ],
+          "source_sole": [
+            214.0,
+            415.0
+          ],
+          "worn_sole": [
+            213.5,
+            415.0
+          ]
+        },
+        "wheel_gather": {
+          "path": "assets/characters/hero/armor/gold_armor/wheel_gather.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              163,
+              296
+            ],
+            "palm": [
+              297,
+              240
+            ]
+          },
+          "foot": [
+            224,
+            414
+          ],
+          "source_sole": [
+            225.5,
+            413.0
+          ],
+          "worn_sole": [
+            225.5,
+            413.0
+          ]
+        },
+        "wheel_draw": {
+          "path": "assets/characters/hero/armor/gold_armor/wheel_draw.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              126,
+              290
+            ],
+            "palm": [
+              309,
+              197
+            ]
+          },
+          "foot": [
+            222,
+            416
+          ],
+          "source_sole": [
+            224.5,
+            415.0
+          ],
+          "worn_sole": [
+            224.5,
+            415.0
+          ]
+        },
+        "wheel_throw": {
+          "path": "assets/characters/hero/armor/gold_armor/wheel_throw.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              102,
+              283
+            ],
+            "palm": [
+              351,
+              210
+            ]
+          },
+          "foot": [
+            207,
+            414
+          ],
+          "source_sole": [
+            208.5,
+            413.0
+          ],
+          "worn_sole": [
+            208.5,
+            413.0
+          ]
+        },
+        "wheel_ready": {
+          "path": "assets/characters/hero/armor/gold_armor/wheel_ready.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              162,
+              297
+            ],
+            "palm": [
+              287,
+              261
+            ]
+          },
+          "foot": [
+            214,
+            416
+          ],
+          "source_sole": [
+            224.0,
+            415.0
+          ],
+          "worn_sole": [
+            224.5,
+            415.0
+          ]
+        },
+        "spin_coil": {
+          "path": "assets/characters/hero/armor/gold_armor/spin_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              185,
+              281
+            ]
+          },
+          "foot": [
+            220,
+            413
+          ],
+          "source_sole": [
+            200.5,
+            412.0
+          ],
+          "worn_sole": [
+            200.0,
+            412.0
+          ]
+        },
+        "spin_front": {
+          "path": "assets/characters/hero/armor/gold_armor/spin_front.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              221,
+              299
+            ]
+          },
+          "foot": [
+            215,
+            413
+          ],
+          "source_sole": [
+            202.0,
+            412.0
+          ],
+          "worn_sole": [
+            202.0,
+            412.0
+          ]
+        },
+        "spin_left": {
+          "path": "assets/characters/hero/armor/gold_armor/spin_left.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              95,
+              284
+            ]
+          },
+          "foot": [
+            204,
+            410
+          ],
+          "source_sole": [
+            196.0,
+            408.0
+          ],
+          "worn_sole": [
+            196.0,
+            408.0
+          ]
+        },
+        "spin_side": {
+          "path": "assets/characters/hero/armor/gold_armor/spin_side.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              88,
+              255
+            ]
+          },
+          "foot": [
+            207,
+            407
+          ],
+          "source_sole": [
+            200.5,
+            406.0
+          ],
+          "worn_sole": [
+            200.5,
+            406.0
+          ]
+        },
+        "spin_back_left": {
+          "path": "assets/characters/hero/armor/gold_armor/spin_back_left.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              104,
+              252
+            ]
+          },
+          "foot": [
+            224,
+            406
+          ],
+          "source_sole": [
+            217.5,
+            405.0
+          ],
+          "worn_sole": [
+            218.0,
+            405.0
+          ]
+        },
+        "spin_back_right": {
+          "path": "assets/characters/hero/armor/gold_armor/spin_back_right.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              328,
+              264
+            ]
+          },
+          "foot": [
+            218,
+            409
+          ],
+          "source_sole": [
+            207.5,
+            408.0
+          ],
+          "worn_sole": [
+            208.0,
+            408.0
+          ]
+        },
+        "spin_finish": {
+          "path": "assets/characters/hero/armor/gold_armor/spin_finish.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              339,
+              295
+            ]
+          },
+          "foot": [
+            203,
+            412
+          ],
+          "source_sole": [
+            217.5,
+            410.0
+          ],
+          "worn_sole": [
+            218.0,
+            410.0
+          ]
+        },
+        "spin_ready": {
+          "path": "assets/characters/hero/armor/gold_armor/spin_ready.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              203,
+              280
+            ]
+          },
+          "foot": [
+            204,
+            413
+          ],
+          "source_sole": [
+            216.0,
+            412.0
+          ],
+          "worn_sole": [
+            215.5,
+            412.0
+          ]
+        },
+        "sun_coil": {
+          "path": "assets/characters/hero/armor/gold_armor/sun_coil.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              149,
+              321
+            ],
+            "other_grip": [
+              128,
+              312
+            ]
+          },
+          "foot": [
+            222,
+            425
+          ],
+          "source_sole": [
+            219.5,
+            425.0
+          ],
+          "worn_sole": [
+            220.0,
+            425.0
+          ]
+        },
+        "sun_rise": {
+          "path": "assets/characters/hero/armor/gold_armor/sun_rise.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              306,
+              102
+            ],
+            "other_grip": [
+              281,
+              74
+            ]
+          },
+          "foot": [
+            205,
+            429
+          ],
+          "source_sole": [
+            141.0,
+            428.0
+          ],
+          "worn_sole": [
+            140.5,
+            428.0
+          ]
+        },
+        "sun_sweep": {
+          "path": "assets/characters/hero/armor/gold_armor/sun_sweep.png",
+          "size": [
+            443,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              378,
+              236
+            ]
+          },
+          "foot": [
+            206,
+            409
+          ],
+          "source_sole": [
+            89.5,
+            407.0
+          ],
+          "worn_sole": [
+            89.5,
+            407.0
+          ]
+        },
+        "sun_reverse": {
+          "path": "assets/characters/hero/armor/gold_armor/sun_reverse.png",
+          "size": [
+            444,
+            443
+          ],
+          "anchors": {
+            "grip": [
+              169,
+              154
+            ]
+          },
+          "foot": [
+            223,
+            403
+          ],
+          "source_sole": [
+            274.5,
+            401.0
+          ],
+          "worn_sole": [
+            274.5,
+            401.0
+          ]
+        },
+        "sun_cross": {
+          "path": "assets/characters/hero/armor/gold_armor/sun_cross.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              358,
+              286
+            ]
+          },
+          "foot": [
+            223,
+            416
+          ],
+          "source_sole": [
+            107.0,
+            419.0
+          ],
+          "worn_sole": [
+            107.5,
+            419.0
+          ]
+        },
+        "sun_brace": {
+          "path": "assets/characters/hero/armor/gold_armor/sun_brace.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              244,
+              62
+            ],
+            "other_grip": [
+              288,
+              58
+            ]
+          },
+          "foot": [
+            220,
+            379
+          ],
+          "source_sole": [
+            177.0,
+            380.0
+          ],
+          "worn_sole": [
+            176.5,
+            380.0
+          ]
+        },
+        "sun_dive": {
+          "path": "assets/characters/hero/armor/gold_armor/sun_dive.png",
+          "size": [
+            443,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              229,
+              290
+            ]
+          },
+          "foot": [
+            216,
+            408
+          ],
+          "source_sole": [
+            276.5,
+            419.0
+          ],
+          "worn_sole": [
+            276.0,
+            419.0
+          ]
+        },
+        "sun_land": {
+          "path": "assets/characters/hero/armor/gold_armor/sun_land.png",
+          "size": [
+            444,
+            444
+          ],
+          "anchors": {
+            "grip": [
+              313,
+              370
+            ]
+          },
+          "foot": [
+            221,
+            419
+          ],
+          "source_sole": [
+            227.0,
+            421.0
+          ],
+          "worn_sole": [
+            227.5,
+            421.0
+          ]
+        }
+      }
+    }
+  }
+}

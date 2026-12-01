@@ -1,59 +1,43 @@
 extends Node
 
+const Journey = preload("res://scripts/journey_rules.gd")
+const SaveSlots = preload("res://scripts/save_slots.gd")
+const FIRST_SLOT := "slot_01"
+
 signal changed
 var profile: Dictionary = {}
 var checkpoint: Dictionary = {}
 var committed: Dictionary = {}
 var save_error = ""
-var save_path = "user://journey.json"
+var save_path = ""
 var recovered_backup = false
 var presentation_path = "user://presentation.json"
 var presentation: Dictionary = {"opening_seen":false}
+var run_stats: Dictionary = {}
+var run_result: Dictionary = {}
+var active_slot_id := ""
+var slot_root := "user://saves"
+var legacy_save_path := "user://journey.json"
+var legacy_import_error := ""
+var legacy_import_recovered := false
+var slots_enabled := true
+var slots := SaveSlots.new()
 
 func _ready() -> void:
-	if "--opening-boot-test" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/maze_opening"))
-		save_path = "res://validation/maze_opening/opening_save.json"
-	elif "--maze-routes" in OS.get_cmdline_user_args() or "--maze-test" in OS.get_cmdline_user_args() or "--update-preview" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/maze_opening"))
-		save_path = "res://validation/maze_opening/maze_save.json"
-	elif "--performance-probe" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/performance"))
-		save_path = "res://validation/performance/save.json"
-	elif "--vfx-test" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/vfx"))
-		save_path = "res://validation/vfx/save.json"
-	elif "--sunfall-test" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/sunfall"))
-		save_path = "res://validation/sunfall/save.json"
-	elif "--awakening-test" in OS.get_cmdline_user_args():
-		save_path = "user://awakening_verification.json"
-	elif "--sea-test" in OS.get_cmdline_user_args() or "--sea-preview" in OS.get_cmdline_user_args():
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/sea"))
-		save_path = "res://validation/sea/verification.json"
-	elif "--journal-test" in OS.get_cmdline_user_args():
-		save_path = "user://journal_verification.json"
-	elif "--weapon-test" in OS.get_cmdline_user_args():
-		save_path = "user://weapon_verification.json"
-	elif "--ending-test" in OS.get_cmdline_user_args():
-		save_path = "user://ending_verification.json"
-	elif "--feedback-test" in OS.get_cmdline_user_args():
-		save_path = "user://feedback_verification.json"
-	elif "--shop-test" in OS.get_cmdline_user_args():
-		save_path = "user://shop_verification.json"
-	elif "--test-drive" in OS.get_cmdline_user_args() or "--rules" in OS.get_cmdline_user_args() or "--ui-smoke" in OS.get_cmdline_user_args() or "--anim-preview" in OS.get_cmdline_user_args():
-		save_path = "user://verification.json"
-	if "--audio-test" in OS.get_cmdline_user_args():
-		save_path = "res://validation/audio/save.json"
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/audio"))
-	elif "--boss-wisp-test" in OS.get_cmdline_user_args():
-		save_path = "res://validation/boss_wisp/save.json"
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/boss_wisp"))
-	elif "--boss-skills-test" in OS.get_cmdline_user_args():
-		save_path = "res://validation/boss_skills/save.json"
-		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/boss_skills"))
-	load_game()
-	if save_path!="user://journey.json": presentation_path = save_path.get_basename()+"_presentation.json"
+	slots.configure(slot_root, valid_save)
+	load_presentation()
+	import_legacy_if_needed()
+
+func configure_slots(root: String) -> void:
+	slots_enabled = true
+	slot_root = root.path_join("saves")
+	legacy_save_path = root.path_join("journey.json")
+	presentation_path = root.path_join("presentation.json")
+	DirAccess.make_dir_recursive_absolute(root)
+	slots.configure(slot_root, valid_save)
+	clear_active_slot()
+	legacy_import_error = ""
+	legacy_import_recovered = false
 	load_presentation()
 
 func load_presentation() -> void:
@@ -81,31 +65,59 @@ func mark_opening_seen() -> bool:
 	presentation.opening_seen = true
 	return true
 
-func initial_profile() -> Dictionary:
-	return {"level":1, "xp":0, "materials":{"spirit_sand":0}, "learned_skills":["dash"], "owned_equipment":DB.equipment.initial_owned.duplicate(), "equipped":DB.equipment.initial_equipped.duplicate(), "enhancement_levels":{"weapon":0,"charm":0}, "cleared_levels":[], "first_clear_claims":[]}
+func character_id() -> String:
+	return profile.get("character_id", "ashuo")
+
+func character_name() -> String:
+	return DB.character_def(character_id()).get("display_name", "阿烁")
+
+func available_skills() -> Array:
+	return DB.character_def(character_id()).get("skills", [])
+
+func supports_equipment() -> bool:
+	return DB.character_def(character_id()).get("supports_equipment", false)
+
+func supports_awakening() -> bool:
+	return DB.character_def(character_id()).get("supports_awakening", false)
+
+func achievement_available(entry: Dictionary) -> bool:
+	match entry.get("condition", ""):
+		"skills": return not available_skills().is_empty()
+		"awakening": return supports_awakening()
+		"armors": return supports_equipment()
+	return true
+
+func initial_profile(id: String = "ashuo") -> Dictionary:
+	var info := DB.character_def(id)
+	var equipment := bool(info.get("supports_equipment", false))
+	var data := {"character_id":id, "level":int(DB.growth.initial_level), "xp":int(DB.growth.initial_xp),
+		"materials":{"spirit_sand":int(DB.growth.initial_materials)}, "learned_skills":info.get("initial_skills", []).duplicate(),
+		"skill_levels":{}, "owned_equipment":DB.equipment.initial_owned.duplicate() if equipment else [],
+		"equipped":DB.equipment.initial_equipped.duplicate() if equipment else {},
+		"enhancement_levels":{"weapon":0,"charm":0} if equipment else {},
+		"cleared_levels":[], "first_clear_claims":[], "shop_flags":[]}
+	prepare_profile(data)
+	return data
 
 func ensure_skill_levels() -> void:
-	if not profile.has("skill_levels") or not profile.skill_levels is Dictionary:
-		profile.skill_levels = {}
-	for skill in DB.combat.skills:
-		if not profile.skill_levels.has(skill):
-			profile.skill_levels[skill] = 1 if skill in profile.learned_skills else 0
-		profile.skill_levels[skill] = clampi(int(profile.skill_levels[skill]),0,int(DB.growth.skill_upgrade.max_level))
+	prepare_skill_levels(profile, available_skills())
 
 func skill_level(skill: String) -> int:
 	ensure_skill_levels()
 	return int(profile.skill_levels.get(skill,0))
 
 func awakening_points() -> int:
+	if not supports_awakening():
+		return 0
 	ensure_skill_levels()
 	var points := 0
-	for skill in DB.combat.skills:
+	for skill in available_skills():
 		if skill in profile.learned_skills:
 			points += maxi(0, int(profile.skill_levels[skill]) - 1)
 	return points
 
 func awakening_unlocked() -> bool:
-	return awakening_points() >= int(DB.combat.awakening.unlock_points)
+	return supports_awakening() and awakening_points() >= int(DB.combat.awakening.unlock_points)
 
 func skill_cooldown(skill: String) -> float:
 	var level = skill_level(skill)
@@ -122,32 +134,45 @@ func skill_upgrade_cost(skill: String) -> int:
 	return int(DB.growth.skill_upgrade.cost_by_next_level.get(str(level+1),-1))
 
 func stats() -> Dictionary:
-	var hp = int(DB.growth.base_hp + (profile.level - 1) * DB.growth.hp_per_level)
-	var attack = int(DB.growth.base_attack + (profile.level - 1) * DB.growth.attack_per_level)
-	for id in profile.equipped.values():
+	var info := DB.character_def(character_id())
+	var level := int(profile.get("level", DB.growth.initial_level))
+	var hp = int(info.get("base_hp", DB.growth.base_hp) + (level - 1) * DB.growth.hp_per_level)
+	var attack = int(info.get("base_attack", DB.growth.base_attack) + (level - 1) * DB.growth.attack_per_level)
+	for id in profile.get("equipped", {}).values():
 		hp += int(DB.items[id].max_hp)
 		attack += int(DB.items[id].attack)
-	hp += int(profile.enhancement_levels.charm * DB.growth.enhancement.charm_hp_per_level)
-	attack += int(profile.enhancement_levels.weapon * DB.growth.enhancement.weapon_attack_per_level)
+	var enhancements: Dictionary = profile.get("enhancement_levels", {})
+	hp += int(enhancements.get("charm", 0) * DB.growth.enhancement.charm_hp_per_level)
+	attack += int(enhancements.get("weapon", 0) * DB.growth.enhancement.weapon_attack_per_level)
 	return {"hp":hp, "attack":attack}
 
 func new_game() -> bool:
+	if uses_slots():
+		return set_save_error("请选择一个空槽创建新档。")
 	recovered_backup = false
 	var old_profile = profile.duplicate(true)
 	var old_checkpoint = checkpoint.duplicate(true)
 	profile = initial_profile()
 	ensure_skill_levels()
+	ensure_journey_progress()
 	checkpoint = {}
 	if commit():
+		run_stats = {}
+		run_result = {}
 		return true
 	profile = old_profile
 	checkpoint = old_checkpoint
 	return false
 
 func begin_run(id: String = "level_01") -> bool:
+	if uses_slots() and active_slot_id.is_empty():
+		return set_save_error("请先选择存档。")
 	# 每次重新进关从入口开始；海渊和云顶仅在本次运行中保留安全落脚点。
 	# 经验/灵砂/装备/技能在获得时已经即时提交，死亡或主动退出都不会丢失。
 	checkpoint = {"level_id":id, "checkpoint_id":"run_start", "spawn":[160,620], "cleared_encounter_ids":[], "encounter_reward_claims":[], "boss_defeated":false}
+	ensure_journey_progress()
+	run_stats = {"level_id":id,"seconds":0.0,"deaths":0,"max_combo":0,"chain":0,"chain_idle":0.0,"frozen":false}
+	run_result = {}
 	changed.emit()
 	return true
 
@@ -158,10 +183,11 @@ func reward(xp: int, sand: int) -> int:
 	while profile.level < DB.growth.max_level and profile.xp >= DB.growth.xp_to_next_level[str(int(profile.level))]:
 		profile.xp -= int(DB.growth.xp_to_next_level[str(int(profile.level))])
 		profile.level += 1
-	if profile.level >= 2 and not "lamp_mark" in profile.learned_skills:
+	if DB.character_def(character_id()).get("supports_lamp_mark", false) and profile.level >= 2 and not "lamp_mark" in profile.learned_skills:
 		profile.learned_skills.append("lamp_mark")
 	ensure_skill_levels()
-	commit()
+	if not commit():
+		changed.emit()
 	return stats().hp - old_hp
 
 ## 地面灵砂拾取时调用：只增加材料，不重复触发经验/升级。
@@ -169,17 +195,29 @@ func add_sand(amount: int) -> void:
 	if amount<=0:
 		return
 	profile.materials.spirit_sand += amount
-	commit()
+	if not commit():
+		changed.emit()
 
 func complete_level() -> bool:
 	if checkpoint.get("boss_defeated", false):
 		return true
 	var backup_p = profile.duplicate(true)
 	var backup_c = checkpoint.duplicate(true)
-	# Boss 现在只点亮图鉴中的一盏灯，不再给经验、灵砂或装备。
+	# Clear unlocks the next chapter; its lamp and sand are claimed in Tasks.
 	var id = checkpoint.get("level_id","level_01")
+	ensure_journey_progress()
 	if not id in profile.cleared_levels:
 		profile.cleared_levels.append(id)
+	if not run_result.is_empty() and run_result.level_id == id:
+		var records: Dictionary = profile.journey_progress.results
+		var entry: Dictionary = records.get(id, {"clears":0,"best":{},"no_death":false})
+		var best: Dictionary = entry.get("best", {})
+		if best.is_empty() or run_result.rank > best.rank or (run_result.rank == best.rank and run_result.seconds < best.seconds):
+			entry.best = run_result.duplicate(true)
+		entry.last = run_result.duplicate(true)
+		entry.clears = int(entry.get("clears",0)) + 1
+		entry.no_death = entry.get("no_death",false) or run_result.deaths == 0
+		records[id] = entry
 	checkpoint.boss_defeated = true
 	checkpoint.spawn = DB.read_json(id).restored_shrine.position.duplicate()
 	if commit():
@@ -188,13 +226,17 @@ func complete_level() -> bool:
 	checkpoint = backup_c
 	return false
 
-func has_lamp(level_id: String) -> bool:
+func has_cleared(level_id: String) -> bool:
 	return level_id in profile.cleared_levels
+
+func has_lamp(level_id: String) -> bool:
+	ensure_journey_progress()
+	return level_id in profile.journey_progress.lamps
 
 func lamp_count() -> int:
 	var count := 0
 	for level_id in ["level_01","level_02","level_03"]:
-		if level_id in profile.cleared_levels:
+		if has_lamp(level_id):
 			count += 1
 	return count
 
@@ -202,7 +244,7 @@ func all_lamps_lit() -> bool:
 	return lamp_count()>=3
 
 func shop_unlocked() -> bool:
-	return has_lamp("level_01")
+	return has_cleared("level_01")
 
 func shop_item_unlocked(id: String) -> bool:
 	if not shop_unlocked() or not id in DB.equipment.shop_items:
@@ -211,7 +253,7 @@ func shop_item_unlocked(id: String) -> bool:
 
 ## 由云顶崖口休整点调用。
 func unlock_spirit_at_rest() -> bool:
-	if checkpoint.get("level_id","") != "level_03" or not has_lamp("level_02"):
+	if checkpoint.get("level_id","") != "level_03" or not has_cleared("level_02"):
 		return false
 	if "level_03_rest" in profile.get("shop_flags",[]):
 		return true
@@ -224,6 +266,8 @@ func unlock_spirit_at_rest() -> bool:
 	return false
 
 func purchase_equipment(id: String) -> bool:
+	if not supports_equipment():
+		return set_save_error("当前角色的可更换装备尚待开放。")
 	if not DB.items.has(id) or not shop_item_unlocked(id) or id in profile.owned_equipment:
 		return false
 	var price = int(DB.items[id].get("price",0))
@@ -248,6 +292,8 @@ func learn_wheel(_safe: bool = true) -> bool:
 	return learn_skill("lantern_wheel")
 
 func learn_skill(skill: String) -> bool:
+	if not skill in available_skills():
+		return set_save_error("当前角色无法学习此技能。")
 	if not DB.combat.skills.has(skill) or profile.level<int(DB.combat.skills[skill].learn_level) or skill in profile.learned_skills:
 		return false
 	profile.learned_skills.append(skill)
@@ -260,6 +306,8 @@ func learn_skill(skill: String) -> bool:
 	return false
 
 func upgrade_skill(skill: String, _safe: bool = true) -> bool:
+	if not skill in available_skills():
+		return set_save_error("当前角色无法升级此技能。")
 	if not skill in profile.learned_skills:
 		return false
 	ensure_skill_levels()
@@ -278,6 +326,8 @@ func upgrade_skill(skill: String, _safe: bool = true) -> bool:
 	return false
 
 func enhance(slot: String, safe: bool) -> bool:
+	if not supports_equipment():
+		return set_save_error("当前角色的装备强化尚待开放。")
 	if not safe or not profile.enhancement_levels.has(slot):
 		return false
 	var rank = int(profile.enhancement_levels[slot])
@@ -295,6 +345,8 @@ func enhance(slot: String, safe: bool) -> bool:
 	return false
 
 func equip(id: String, _safe: bool = true) -> bool:
+	if not supports_equipment():
+		return set_save_error("当前角色的可更换装备尚待开放。")
 	if not id in profile.owned_equipment:
 		return false
 	var slot = DB.items[id].slot
@@ -305,82 +357,464 @@ func equip(id: String, _safe: bool = true) -> bool:
 	profile.equipped[slot] = previous
 	return false
 
+func whole(value: Variant) -> bool:
+	return value is int or (value is float and is_finite(value) and absf(value) <= 9007199254740991.0 and floorf(value) == value)
+
+func string_array(value: Variant) -> bool:
+	return value is Array and value.all(func(item): return item is String)
+
 func valid_save(value: Variant) -> bool:
-	if not value is Dictionary or value.get("schema_version") != 1:
+	if not value is Dictionary or not value.get("profile") is Dictionary or not value.get("checkpoint") is Dictionary:
 		return false
-	var p = value.get("profile", {})
-	if not p is Dictionary or not value.get("checkpoint") is Dictionary:
+	var p: Dictionary = value.profile
+	var version = value.get("schema_version")
+	if version == 1:
+		return p.get("character_id", "ashuo") == "ashuo" and valid_profile(p, DB.character_def("ashuo"), true)
+	if version != 2 or not value.get("slot_id") in SaveSlots.IDS or not whole(value.get("revision")) or value.revision < 0:
 		return false
-	for key in initial_profile():
-		if not p.has(key):
+	if not valid_utc(value.get("created_at_utc")) or not valid_utc(value.get("updated_at_utc")):
+		return false
+	if value.has("legacy_source_sha256") and not valid_hash(value.legacy_source_sha256):
+		return false
+	var id = p.get("character_id")
+	return id is String and valid_profile(p, DB.character_def(id), false)
+
+func valid_profile(p: Dictionary, info: Dictionary, legacy: bool) -> bool:
+	if info.is_empty() or not whole(p.get("level")) or p.level < 1 or p.level > DB.growth.max_level:
+		return false
+	if not whole(p.get("xp")) or p.xp < 0 or not p.get("materials") is Dictionary:
+		return false
+	for amount in p.materials.values():
+		if not whole(amount) or amount < 0:
 			return false
-	if not p.level is float and not p.level is int:
+	if not p.materials.has("spirit_sand"):
 		return false
-	if p.level < 1 or p.level > DB.growth.max_level or p.xp < 0 or p.materials.get("spirit_sand", -1) < 0:
-		return false
-	for slot in ["weapon", "charm"]:
-		if not DB.items.has(p.equipped.get(slot,"")) or DB.items[p.equipped[slot]].slot != slot:
+	for key in ["learned_skills", "owned_equipment", "cleared_levels", "first_clear_claims"]:
+		if not string_array(p.get(key)):
 			return false
-		if p.enhancement_levels.get(slot,-1) < 0 or p.enhancement_levels[slot] > DB.growth.enhancement.max_level:
+	if (not legacy or p.has("shop_flags")) and not string_array(p.get("shop_flags")):
+		return false
+	if (not legacy or p.has("journey_progress")) and not valid_journey_progress(p.get("journey_progress"), legacy):
+		return false
+	return valid_skills(p, info, legacy) and valid_equipment(p, info, legacy)
+
+func valid_skills(p: Dictionary, info: Dictionary, legacy: bool) -> bool:
+	var skills: Array = info.get("skills", [])
+	for skill in p.learned_skills:
+		if not skill in skills and (skill != "lamp_mark" or not info.get("supports_lamp_mark", false)):
+			return false
+	if legacy and not p.has("skill_levels"):
+		return true
+	if not p.get("skill_levels") is Dictionary:
+		return false
+	for skill in p.skill_levels:
+		var rank = p.skill_levels[skill]
+		if not skill in skills or not whole(rank) or rank < 0 or rank > DB.growth.skill_upgrade.max_level:
 			return false
 	return true
 
+func valid_equipment(p: Dictionary, info: Dictionary, legacy: bool) -> bool:
+	if not p.get("equipped") is Dictionary or not p.get("enhancement_levels") is Dictionary:
+		return false
+	if not info.get("supports_equipment", false):
+		return p.equipped.is_empty() and p.owned_equipment.is_empty() and p.enhancement_levels.is_empty()
+	for item in p.owned_equipment:
+		if not DB.items.has(item):
+			return false
+	for slot in DB.equipment.slots:
+		if slot == "armor" and legacy and not p.equipped.has(slot):
+			continue
+		var item = p.equipped.get(slot)
+		if not item is String or not item in p.owned_equipment or DB.items[item].slot != slot:
+			return false
+		if slot != "armor":
+			var rank = p.enhancement_levels.get(slot)
+			if not whole(rank) or rank < 0 or rank > DB.growth.enhancement.max_level:
+				return false
+	return p.equipped.size() == (2 if legacy and not p.equipped.has("armor") else 3) and p.enhancement_levels.size() == 2
+
+func valid_journey_progress(progress: Variant, legacy: bool) -> bool:
+	if not progress is Dictionary:
+		return false
+	for key in ["lamps", "quest_claims", "achievement_claims"]:
+		if (not legacy or progress.has(key)) and not string_array(progress.get(key)):
+			return false
+	if progress.has("milestone_claims") or not legacy:
+		var claims = progress.get("milestone_claims")
+		if not claims is Array or not claims.all(func(value): return whole(value) or (value is String and value.is_valid_int())):
+			return false
+	if progress.has("results") or not legacy:
+		if not progress.get("results") is Dictionary:
+			return false
+		for record in progress.results.values():
+			if not record is Dictionary or not record.get("best", {}) is Dictionary or not record.get("last", {}) is Dictionary:
+				return false
+	return true
+
 func load_game() -> bool:
-	for path in [save_path, save_path + ".bak"]:
-		if FileAccess.file_exists(path):
-			var parser = JSON.new()
-			if parser.parse(FileAccess.get_file_as_string(path)) != OK:
-				continue
-			var value = parser.data
-			if valid_save(value):
-				profile = value.profile.duplicate(true)
-				profile.level = int(profile.level)
-				profile.xp = int(profile.xp)
-				profile.materials.spirit_sand = int(profile.materials.spirit_sand)
-				for slot in profile.enhancement_levels:
-					profile.enhancement_levels[slot] = int(profile.enhancement_levels[slot])
-				ensure_skill_levels()
-				# 不从存档恢复关内位置；每次重新进关从该关入口开始。
-				checkpoint = {}
-				committed = {"schema_version":1,"profile":profile.duplicate(true),"checkpoint":{}}
-				recovered_backup = path.ends_with(".bak")
-				return true
-	profile = initial_profile()
-	ensure_skill_levels()
+	if uses_slots():
+		return open_slot(active_slot_id)
+	run_stats = {}
+	run_result = {}
+	var saved := SaveSlots.read_document(save_path, valid_legacy)
+	profile = saved.data.profile.duplicate(true) if saved.ok else initial_profile()
+	prepare_profile(profile)
+	recovered_backup = saved.recovered
 	checkpoint = {}
 	committed = {"schema_version":1, "profile":profile.duplicate(true), "checkpoint":{}}
-	return false
+	return saved.ok
 
 func rollback() -> void:
+	if committed.is_empty():
+		return
 	profile = committed.profile.duplicate(true)
 	checkpoint = committed.checkpoint.duplicate(true)
 	changed.emit()
 
+func ensure_journey_progress() -> void:
+	prepare_journey_progress(profile)
+
+func prepare_profile(data: Dictionary) -> void:
+	data.character_id = data.get("character_id", "ashuo")
+	data.level = int(data.level)
+	data.xp = int(data.xp)
+	data.materials.spirit_sand = int(data.materials.spirit_sand)
+	if data.character_id == "ashuo":
+		if not data.equipped.has("armor"):
+			data.equipped.armor = DB.equipment.initial_equipped.armor
+		if not DB.equipment.initial_equipped.armor in data.owned_equipment:
+			data.owned_equipment.append(DB.equipment.initial_equipped.armor)
+	for slot in data.enhancement_levels:
+		data.enhancement_levels[slot] = int(data.enhancement_levels[slot])
+	data.shop_flags = data.get("shop_flags", [])
+	prepare_skill_levels(data, DB.character_def(data.character_id).get("skills", []))
+	prepare_journey_progress(data)
+
+func prepare_skill_levels(data: Dictionary, skills: Array) -> void:
+	if not data.get("skill_levels") is Dictionary:
+		data.skill_levels = {}
+	for skill in skills:
+		var fallback := 1 if skill in data.learned_skills else 0
+		data.skill_levels[skill] = clampi(int(data.skill_levels.get(skill, fallback)), 0, int(DB.growth.skill_upgrade.max_level))
+
+func prepare_journey_progress(data: Dictionary) -> void:
+	# Old saves already played their lamp ceremonies. Preserve those lamps;
+	# new task sand may still be collected once, without replaying the ceremony.
+	if not data.get("journey_progress") is Dictionary:
+		data.journey_progress = {"lamps":data.get("cleared_levels", []).duplicate(),"quest_claims":[],"achievement_claims":[],"milestone_claims":[],"results":{}}
+	var progress: Dictionary = data.journey_progress
+	for key in ["lamps","quest_claims","achievement_claims","milestone_claims"]:
+		if not progress.get(key) is Array:
+			progress[key] = []
+	if not progress.get("results") is Dictionary:
+		progress.results = {}
+	# JSON numbers reload as floats. Stable string keys prevent a saved numeric
+	# threshold from becoming claimable again after reloading the profile.
+	var milestone_keys: Array = []
+	for value in progress.milestone_claims:
+		if whole(value) or (value is String and value.is_valid_int()):
+			var key = str(int(value))
+			if not key in milestone_keys:
+				milestone_keys.append(key)
+	progress.milestone_claims = milestone_keys
+
+func tick_run(delta: float) -> void:
+	if run_stats.is_empty() or run_stats.frozen:
+		return
+	run_stats.seconds += maxf(0,delta)
+	run_stats.chain_idle += maxf(0,delta)
+	if run_stats.chain_idle > 2.5:
+		run_stats.chain = 0
+
+func note_hit() -> void:
+	if run_stats.is_empty() or run_stats.frozen:
+		return
+	run_stats.chain += 1
+	run_stats.chain_idle = 0.0
+	run_stats.max_combo = maxi(run_stats.max_combo,run_stats.chain)
+
+func break_chain() -> void:
+	if not run_stats.is_empty():
+		run_stats.chain = 0
+
+func note_death() -> void:
+	if not run_stats.is_empty() and not run_stats.frozen:
+		run_stats.deaths += 1
+		break_chain()
+
+func freeze_run(hp: int, max_hp: int) -> void:
+	if run_stats.is_empty() or run_stats.frozen:
+		return
+	run_stats.frozen = true
+	run_result = Journey.evaluate(run_stats.level_id,run_stats.seconds,hp,max_hp,run_stats.deaths,run_stats.max_combo)
+
+func chapter_record(id: String) -> Dictionary:
+	ensure_journey_progress()
+	return profile.journey_progress.results.get(id,{})
+
+func quest_claimed(id: String) -> bool:
+	ensure_journey_progress()
+	return id in profile.journey_progress.quest_claims
+
+func claim_quest(id: String) -> bool:
+	ensure_journey_progress()
+	var entry = Journey.chapter(id)
+	if entry.is_empty() or not has_cleared(id) or quest_claimed(id):
+		return false
+	var backup = profile.duplicate(true)
+	profile.journey_progress.quest_claims.append(id)
+	if not has_lamp(id):
+		profile.journey_progress.lamps.append(id)
+	profile.materials.spirit_sand += int(entry.reward_sand)
+	if commit():
+		return true
+	profile = backup
+	return false
+
+func achievement_ready(entry: Dictionary) -> bool:
+	if not achievement_available(entry):
+		return false
+	ensure_journey_progress()
+	match entry.condition:
+		"clear": return has_cleared(entry.level)
+		"lamps": return all_lamps_lit()
+		"grade": return int(chapter_record(entry.level).get("best",{}).get("rank",-1)) >= 2
+		"supreme", "no_death":
+			for record in profile.journey_progress.results.values():
+				if entry.condition == "supreme" and int(record.get("best",{}).get("rank",-1)) == 3:
+					return true
+				if entry.condition == "no_death" and record.get("no_death",false):
+					return true
+		"skills":
+			for skill in available_skills():
+				if not skill in profile.learned_skills:
+					return false
+			return true
+		"awakening": return awakening_unlocked()
+		"armors": return ["copper_armor","silver_armor","gold_armor"].all(func(id):return id in profile.owned_equipment)
+	return false
+
+func achievement_points() -> int:
+	ensure_journey_progress()
+	var points = 0
+	for entry in Journey.data().achievements:
+		if entry.id in profile.journey_progress.achievement_claims:
+			points += int(entry.points)
+	return points
+
+func claim_achievement(id: String) -> bool:
+	ensure_journey_progress()
+	for entry in Journey.data().achievements:
+		if entry.id != id:
+			continue
+		if not achievement_ready(entry) or id in profile.journey_progress.achievement_claims:
+			return false
+		var backup = profile.duplicate(true)
+		profile.journey_progress.achievement_claims.append(id)
+		if commit():
+			return true
+		profile = backup
+	return false
+
+func claim_milestone(points: int) -> bool:
+	ensure_journey_progress()
+	for entry in Journey.data().milestones:
+		if int(entry.points) != points:
+			continue
+		if achievement_points() < points or str(points) in profile.journey_progress.milestone_claims:
+			return false
+		var backup = profile.duplicate(true)
+		profile.journey_progress.milestone_claims.append(str(points))
+		profile.materials.spirit_sand += int(entry.sand)
+		if commit():
+			return true
+		profile = backup
+	return false
+
+func uses_slots() -> bool:
+	return slots_enabled
+
+func list_slots() -> Array[Dictionary]:
+	return slots.list_slots() if uses_slots() else []
+
+func valid_utc(value: Variant) -> bool:
+	return value is String and value.length() == 20 and value[4] == "-" and value[7] == "-" and value[10] == "T" and value[13] == ":" and value[16] == ":" and value[19] == "Z" and value.left(19).remove_chars("-T:").is_valid_int()
+
+func valid_hash(value: Variant) -> bool:
+	return value is String and value.length() == 64 and value.is_valid_hex_number()
+
+func valid_legacy(value: Variant) -> bool:
+	return value is Dictionary and value.get("schema_version") == 1 and valid_save(value)
+
+func valid_import_marker(value: Variant) -> bool:
+	return value is Dictionary and value.get("schema_version") == 1 and value.get("slot_id") == FIRST_SLOT and valid_hash(value.get("legacy_source_sha256")) and value.get("source_is_backup") is bool and valid_utc(value.get("imported_at_utc"))
+
+func utc_now() -> String:
+	return Time.get_datetime_string_from_system(true) + "Z"
+
+func slot_value(slot_id: String, data: Dictionary) -> Dictionary:
+	var now := utc_now()
+	return {"schema_version":2, "slot_id":slot_id, "revision":1,
+		"created_at_utc":now, "updated_at_utc":now, "profile":data, "checkpoint":{}}
+
+func set_save_error(message: String) -> bool:
+	save_error = message
+	return false
+
+func migration_error(message: String) -> bool:
+	legacy_import_error = message
+	return set_save_error(message)
+
+func import_legacy_if_needed() -> bool:
+	if not uses_slots():
+		return true
+	legacy_import_error = ""
+	legacy_import_recovered = false
+	var marker_path := slot_root.path_join("legacy_import.json")
+	if SaveSlots.document_exists(marker_path):
+		var marker := SaveSlots.read_document(marker_path, valid_import_marker)
+		if not marker.ok:
+			return migration_error("旧档接入标记及备份损坏，无法确认接入状态。")
+		return finish_import_marker(marker_path, marker.data, marker.recovered)
+	if not SaveSlots.document_exists(legacy_save_path):
+		return true
+	var source := SaveSlots.read_document(legacy_save_path, valid_legacy)
+	if not source.ok:
+		return migration_error("无法读取阿烁旧档及备份。可以在空槽开启另一段旅程。")
+	var source_path := legacy_save_path + (".bak" if source.recovered else "")
+	var source_hash := FileAccess.get_sha256(source_path)
+	if not valid_hash(source_hash):
+		return migration_error("无法核对阿烁旧档的来源校验值。")
+	if SaveSlots.document_exists(slots.path_for(FIRST_SLOT)):
+		var existing := slots.read_slot(FIRST_SLOT)
+		if not existing.ok or existing.data.get("legacy_source_sha256", "") != source_hash:
+			return migration_error("存档 01 已占用，无法接入阿烁旧档。旧档和槽位文件均已保留。")
+	else:
+		var candidate: Dictionary = source.data.profile.duplicate(true)
+		prepare_profile(candidate)
+		var value := slot_value(FIRST_SLOT, candidate)
+		value.legacy_source_sha256 = source_hash
+		var saved := slots.write_slot(FIRST_SLOT, value, true)
+		if not saved.ok:
+			return migration_error("阿烁旧档接入失败：" + saved.error)
+	var stamp := {"schema_version":1, "slot_id":FIRST_SLOT, "legacy_source_sha256":source_hash,
+		"imported_at_utc":utc_now(), "source_is_backup":source.recovered}
+	return finish_import_marker(marker_path, stamp, true)
+
+func finish_import_marker(path: String, stamp: Dictionary, write_primary: bool) -> bool:
+	if write_primary:
+		var result := SaveSlots.write_document(path, stamp, valid_import_marker)
+		if not result.ok:
+			return migration_error("阿烁的槽位已保留，无法保存旧档接入标记：" + result.error)
+	var backup := path + ".bak"
+	if not valid_import_marker(SaveSlots.parse_document(backup)) and DirAccess.copy_absolute(path, backup) != OK:
+		return migration_error("阿烁的槽位已保留，无法备份旧档接入标记。")
+	legacy_import_recovered = stamp.source_is_backup
+	save_error = ""
+	return true
+
+func create_slot(slot_id: String, id: String) -> bool:
+	if not uses_slots() or slots.path_for(slot_id).is_empty() or not id in DB.selectable_character_ids():
+		return set_save_error("无法创建存档，请检查槽位和角色。")
+	if SaveSlots.document_exists(slots.path_for(slot_id)):
+		return set_save_error("该存档槽已有文件。")
+	if not save_outgoing_growth():
+		return false
+	var result := slots.write_slot(slot_id, slot_value(slot_id, initial_profile(id)), true)
+	if not result.ok:
+		return set_save_error(result.error)
+	activate_slot(slot_id, result)
+	return true
+
+func open_slot(slot_id: String) -> bool:
+	if not uses_slots() or slot_id.is_empty():
+		return set_save_error("请先选择存档。")
+	var result := slots.read_slot(slot_id)
+	if not result.ok:
+		return set_save_error(result.error)
+	var reread := slot_id == active_slot_id and has_unsaved_growth()
+	if not save_outgoing_growth():
+		return false
+	if reread:
+		result = slots.read_slot(slot_id)
+		if not result.ok:
+			return set_save_error(result.error)
+	activate_slot(slot_id, result)
+	return true
+
+func activate_slot(slot_id: String, result: Dictionary) -> void:
+	var snapshot: Dictionary = result.data.duplicate(true)
+	prepare_profile(snapshot.profile)
+	snapshot.checkpoint = {}
+	active_slot_id = slot_id
+	save_path = slots.path_for(slot_id)
+	profile = snapshot.profile.duplicate(true)
+	committed = snapshot
+	checkpoint = {}
+	run_stats = {}
+	run_result = {}
+	recovered_backup = result.recovered
+	save_error = ""
+	changed.emit()
+
+func delete_slot(slot_id: String) -> bool:
+	if not uses_slots():
+		return set_save_error("当前验证模式没有存档槽。")
+	if slot_id == active_slot_id and has_unsaved_growth():
+		return set_save_error("成长尚未保存，请先重试保存。")
+	var result := slots.remove_slot(slot_id)
+	if not result.ok:
+		return set_save_error(result.error)
+	if slot_id == active_slot_id:
+		clear_active_slot()
+		changed.emit()
+	save_error = ""
+	return true
+
+func clear_active_slot() -> void:
+	active_slot_id = ""
+	save_path = ""
+	profile = {}
+	committed = {}
+	checkpoint = {}
+	run_stats = {}
+	run_result = {}
+	recovered_backup = false
+	save_error = ""
+
+func leave_slot() -> bool:
+	if not save_outgoing_growth():
+		return false
+	clear_active_slot()
+	changed.emit()
+	return true
+
+func has_unsaved_growth() -> bool:
+	return not committed.is_empty() and profile != committed.profile
+
+func save_outgoing_growth() -> bool:
+	return not has_unsaved_growth() or commit()
+
 func commit() -> bool:
-	var value = {"schema_version":1, "profile":profile.duplicate(true), "checkpoint":checkpoint.duplicate(true)}
-	var temp = save_path + ".tmp"
-	var file = FileAccess.open(temp, FileAccess.WRITE)
-	if file == null:
-		save_error = "无法写入存档，原存档已保留。"
-		return false
-	file.store_string(JSON.stringify(value, "\t"))
-	file.flush()
-	var write_error = file.get_error()
-	file.close()
-	if write_error != OK or not valid_save(JSON.parse_string(FileAccess.get_file_as_string(temp))):
-		save_error = "存档校验失败，原存档已保留。"
-		return false
-	var absolute = ProjectSettings.globalize_path(save_path)
-	if FileAccess.file_exists(save_path):
-		var parser = JSON.new()
-		if parser.parse(FileAccess.get_file_as_string(save_path)) == OK and valid_save(parser.data):
-			if DirAccess.copy_absolute(absolute, absolute + ".bak") != OK:
-				save_error = "无法备份存档，未覆盖原存档。"
-				return false
-	if DirAccess.rename_absolute(ProjectSettings.globalize_path(temp), absolute) != OK:
-		save_error = "无法提交存档，原存档已保留。"
-		return false
-	committed = value.duplicate(true)
+	var value: Dictionary
+	var result: Dictionary
+	if uses_slots():
+		if active_slot_id.is_empty():
+			return set_save_error("请先选择存档。")
+		if save_path != slots.path_for(active_slot_id):
+			return set_save_error("当前存档路径与活动槽不一致。")
+		value = committed.duplicate(true)
+		value.profile = profile.duplicate(true)
+		value.checkpoint = checkpoint.duplicate(true)
+		value.revision = int(committed.revision) + 1
+		value.updated_at_utc = utc_now()
+		result = slots.write_slot(active_slot_id, value)
+	else:
+		value = {"schema_version":1, "profile":profile.duplicate(true), "checkpoint":checkpoint.duplicate(true)}
+		result = SaveSlots.write_document(save_path, value, valid_legacy)
+	if not result.ok:
+		return set_save_error(result.error)
+	committed = result.data
 	save_error = ""
 	changed.emit()
 	return true

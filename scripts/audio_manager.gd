@@ -38,6 +38,8 @@ const SOUNDS := {
 	&"mob_hit": preload("res://assets/audio/sfx2/14.wav"),
 	&"sunfall": preload("res://assets/audio/sfx/voice_f.wav"),
 	&"golden_avatar": preload("res://assets/audio/sfx/voice_l_f.wav"),
+	&"sunfall_cut": preload("res://assets/audio/sfx/sunfall_cut.wav"),
+	&"avatar_summon": preload("res://assets/audio/sfx/avatar_summon.wav"),
 }
 const MUSIC := {
 	&"menu": preload("res://assets/audio/bgm/menu.mp3"),

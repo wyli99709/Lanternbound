@@ -94,13 +94,33 @@ func next_link(source: int, target: int, rejected: Vector2i) -> Dictionary:
 			frontier.append(neighbor)
 	return {}
 
+func nearby_drop(link: Dictionary, feet: Vector2) -> Dictionary:
+	if not link.has("platform"): return link
+	var source = floors[link.key.x]
+	var target = floors[link.key.y]
+	var left = maxf(source.position.x,target.position.x)+3
+	var right = minf(source.end.x,target.end.x)-3
+	if left>right: return link
+	var x = clampf(feet.x,left,right)
+	for platform: Rect2 in pass_through:
+		if pass_through[platform]!=link.platform: continue
+		var adjusted = try_link(source,target,x,x,0,platform)
+		if adjusted.is_empty(): return link
+		adjusted.key = link.key
+		adjusted.platform = link.platform
+		return adjusted
+	return link
+
 func find_link(source: Rect2, target: Rect2) -> Dictionary:
 	var drop = target.position.y-source.position.y
 	var gap = maxf(target.position.x-source.end.x,source.position.x-target.end.x)
-	if drop>398 or drop< -225 or gap>290: return {}
+	if drop< -225 or gap>290: return {}
 	if drop>15:
+		# A deep drop straight through a shelf is safe if the simulated fall
+		# hits the intended floor. Keep the shorter limit for lateral jumps.
 		var through = find_drop_through(source,target)
 		if not through.is_empty(): return through
+		if drop>398: return {}
 		for side in [-1,1]:
 			var edge = source.end.x if side>0 else source.position.x
 			var landing = clampf(edge+side*112,target.position.x+3,target.end.x-3)

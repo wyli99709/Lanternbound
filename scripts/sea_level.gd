@@ -54,13 +54,14 @@ func _ready() -> void:
 	cleared = Session.checkpoint.get("cleared_encounter_ids",[]).duplicate()
 	claimed = Session.checkpoint.get("encounter_reward_claims",[]).duplicate()
 	boss_done = Session.checkpoint.get("boss_defeated",false)
+	victory_finished = boss_done
 	# Old safe positions no longer match the redesigned platforms.
 	if Session.checkpoint.get("sea_layout_version",0)!=int(DB.level.layout_version):
 		var index = mini(cleared.size(),8)
 		Session.checkpoint.spawn = stages[index].spawn.duplicate() if index<8 else [boss_left+40,620]
 		Session.checkpoint.sea_layout_version = int(DB.level.layout_version)
-	player = Player.new()
-	player.arena = self
+	if not create_active_player():
+		return
 	var start = Session.checkpoint.get("spawn",[160,620])
 	player.position = Vector2(start[0],start[1])
 	actors.add_child(player)
@@ -199,6 +200,10 @@ func camera_framing() -> Dictionary:
 
 func _physics_process(delta: float) -> void:
 	elapsed+=delta
+	if victory_finished:
+		update_victory_aftermath(delta)
+		update_scenery_visibility()
+		return
 	if player.dead: return
 	if player.position.y>1050:
 		player.fall_into_abyss()
@@ -282,7 +287,8 @@ func enemy_defeated(enemy) -> void:
 		player.hp = mini(Session.stats().hp,player.hp+hp_gain)
 		popup(enemy.position+Vector2(0,-170),"灵砂 +%d" % enemy.config.sand,Color("e6d58a"))
 		if Session.profile.level>old:
-			message("升至%d级！四级可免费学习 O 回潮旋舞，V 打开技能修习。" % Session.profile.level)
+			var tip := "四级可免费学习 O 回潮舞，V 打开技能修习。" if Session.character_id() == "ashuo" else ""
+			message("升至%d级！%s" % [Session.profile.level, tip])
 	if living.is_empty(): finish_stage.call_deferred()
 
 func finish_stage() -> void:
@@ -298,15 +304,7 @@ func finish_stage() -> void:
 	message("潮障消退")
 
 func begin_victory_cutscene() -> void:
-	if cutscene_active or victory_finished: return
-	cutscene_active = true
-	clear_shots()
-	player.clear_action()
-	player.pose("cast")
-	player.set_physics_process(false)
-	player.velocity = Vector2.ZERO
-	message("螭龙：灯火该照向归途……带它回去吧。")
-	victory_started.emit()
+	super.begin_victory_cutscene()
 
 func finish_victory_cutscene() -> void:
 	if victory_finished: return
@@ -318,11 +316,13 @@ func finish_victory_cutscene() -> void:
 	pending_victory = false
 	boss_done = true
 	victory_finished = true
+	active = {}
+	background_motion.boss_encounter = false
 	clear_gates()
 	victory_ready.emit()
 
 func objective_text() -> String:
-	if cutscene_active: return "海渊灯正在升起"
+	if cutscene_active: return "正在记录通关成绩"
 	if active.get("id","")=="sea_boss": return "寻破绽 · 夺回海渊灯"
 	var name_ = stages[current_section].name if current_section>=0 else "珊瑚阶地"
 	return "%s  ·  潮卫 %d / 8" % [name_,mini(cleared.size(),8)]

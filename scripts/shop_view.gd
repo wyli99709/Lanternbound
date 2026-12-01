@@ -65,8 +65,9 @@ func rebuild() -> void:
 		var rarity: String = ["common","fine","spirit"][col]
 		var title = label_at(content,EquipmentIcon.rarity_name(rarity),Rect2(150+col*194,160,180,26),15,rarity_ink(rarity))
 		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label_at(content,"武器",Rect2(149,177,80,20),12,MUTED)
-	label_at(content,"护符",Rect2(149,407,80,20),12,MUTED)
+	for row in DB.equipment.slots.size():
+		label_at(content,EquipmentIcon.slot_name(DB.equipment.slots[row]),
+			Rect2(149,179+row*151,80,20),12,MUTED)
 	for index in DB.equipment.shop_items.size():
 		build_card(DB.equipment.shop_items[index],index)
 	build_detail()
@@ -79,8 +80,8 @@ func rebuild() -> void:
 func build_card(id: String, index: int) -> void:
 	var item: Dictionary = DB.items[id]
 	var accent = rarity_ink(item.rarity)
-	var pos = Vector2(150+(index%3)*194,199+floori(index/3.0)*222)
-	var card = game.button(content,"",pos,Vector2(180,176),func():
+	var pos = Vector2(150+(index%3)*194,199+floori(index/3.0)*151)
+	var card = game.button(content,"",pos,Vector2(180,140),func():
 		selected_id = id
 		note = ""
 		rebuild())
@@ -98,13 +99,13 @@ func build_card(id: String, index: int) -> void:
 	paper_trim(card)
 	card.mouse_entered.connect(func(): game.show_equipment_tooltip(id,card.get_global_rect()))
 	card.mouse_exited.connect(game.hide_equipment_tooltip)
-	item_icon(card,id,Vector2(35,-1),110)
-	var name_label = label_at(card,item.name,Rect2(8,106,164,27),17,accent)
+	item_icon(card,id,Vector2(47,-1),86)
+	var name_label = label_at(card,item.name,Rect2(8,83,164,27),17,accent)
 	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var stat = "攻击 +%d" % item.attack if item.slot=="weapon" else "生命 +%d" % item.max_hp
 	var owned: bool = id in Session.profile.owned_equipment
 	var status = "已装备" if Session.profile.equipped[item.slot]==id else ("已拥有" if owned else ("暂未解锁" if not Session.shop_item_unlocked(id) else "%d 灵砂" % item.price))
-	var summary = label_at(card,stat+"  ·  "+status,Rect2(4,140,172,24),11,MUTED if not owned else GOLD)
+	var summary = label_at(card,stat+"  ·  "+status,Rect2(4,112,172,24),11,MUTED if not owned else GOLD)
 	summary.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 
 func build_detail() -> void:
@@ -119,7 +120,7 @@ func build_detail() -> void:
 	s.shadow_offset = Vector2(2,4)
 	pane.add_theme_stylebox_override("panel",s)
 	paper_trim(pane)
-	label_at(pane,EquipmentIcon.rarity_name(item.rarity)+"  /  "+("武器" if item.slot=="weapon" else "护符"),Rect2(26,18,336,25),14,accent)
+	label_at(pane,EquipmentIcon.rarity_name(item.rarity)+"  /  "+EquipmentIcon.slot_name(item.slot),Rect2(26,18,336,25),14,accent)
 	item_icon(pane,selected_id,Vector2(84,28),220)
 	label_at(pane,item.name,Rect2(26,246,336,38),27,accent)
 	var quote = label_at(pane,"“"+item.description+"”",Rect2(26,288,336,44),15,INK)
@@ -128,7 +129,9 @@ func build_detail() -> void:
 	var equipped: Dictionary = DB.items[Session.profile.equipped[item.slot]]
 	var previous = int(equipped.attack if item.slot=="weapon" else equipped.max_hp)
 	label_at(pane,("攻击力 +%d" if item.slot=="weapon" else "生命上限 +%d") % value,Rect2(26,337,336,28),20,INK)
-	label_at(pane,"相比当前装备：%+d   ·   槽位强化保留" % (value-previous),Rect2(26,372,336,20),13,MUTED)
+	var comparison = "相比当前装备：%+d" % (value-previous)
+	comparison += "   ·   局内显示穿戴" if item.slot=="armor" else "   ·   槽位强化保留"
+	label_at(pane,comparison,Rect2(26,372,336,20),13,MUTED)
 	var owned: bool = selected_id in Session.profile.owned_equipment
 	var unlocked: bool = Session.shop_item_unlocked(selected_id)
 	var equipped_now: bool = Session.profile.equipped[item.slot]==selected_id
@@ -148,7 +151,7 @@ func transact() -> void:
 		var old_hp = Session.stats().hp
 		if Session.equip(selected_id):
 			game.adjust_hp(old_hp)
-			note = "已装备 "+item.name+"，原槽位强化保留。"
+			note = "已装备 "+item.name+"。"
 		else:
 			note = Session.save_error
 	elif Session.purchase_equipment(selected_id):

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "shot_duration": 0.60,
+  "shot_frame_seconds": [0.10, 0.10, 0.10, 0.10, 0.06, 0.14],
+  "release_seconds": 0.40,
+  "damage_multiplier": 1.6,
+  "arrow_speed": 840,
+  "arrow_range": 640,
+  "ground_aim_depth": 28,
+  "heavy_hurt_damage": 24
+}

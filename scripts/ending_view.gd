@@ -1,201 +1,121 @@
 extends Control
-signal ceremony_finished
+## Reference composition: painted scroll, ink rank, three bold live statistics.
+const Rules = preload("res://scripts/journey_rules.gd")
+const Art = preload("res://scripts/journey_ui_art.gd")
 var game
-var index := 0
-var kind := "ceremony"
-var age := 0.0
-var complete_sent := false
-var lamp
-var heading: Label
-var verse: Label
+var index = 0
+var kind = "clear"
 var completion: Control
-var stamp: Label
-const CREAM = Color("fff0ce")
-const GOLD = Color("eac477")
-const MUTED = Color("c0d1cc")
-const START = Vector2(530,510)
-const DEST = Vector2(279,329)
-const DURATION = 4.8
-const BACKGROUNDS := ["art/ending_v2/homecoming_landscape.png", "assets/sea/homecoming_sea.png", "assets/cloud/homecoming.png"]
-const CHAPTERS := ["第一章", "第二章", "第三章"]
-const LAMP_STAMPS := ["青 竹 灯", "海 渊 灯", "云 顶 灯"]
-const OPENINGS := ["一盏灯，照一程归途。", "一盏海灯，照见归舟。", "一盏云灯，照见万家。"]
-const INTRO_VERSES := ["竹影渐静，散落的灯火正循着山风归来。", "潮声渐息，沉入海底的灯火正循着归潮升起。", "晨风吹散最后一层云，灯焰沿山脊飞回望乡亭。"]
-const CLEAR_TITLES := ["灯火归来，山径重明。", "海灯归来，归舟有岸。", "云开灯明，万里同归。"]
-const CLEAR_VERSES := [
-	"你修复的不只是一盏灯，\n也是山下人回家的路。",
-	"螭龙放下百年的执守，\n海渊灯重新照亮了归舟的方向。",
-	"曜角云鹿收起了角上的雷光。\n晨雾尽头，山下的人看见了回家的路。",
-]
-const NEXT_TITLES := ["下一程 · 沉灯海渊", "下一程 · 云顶归灯", "三灯齐明 · 归灯之旅完成"]
-const NEXT_TEXT := ["前往旅程地图，可潜入海渊寻找第二盏灯。", "前往旅程地图，可循云台寻找最后一盏灯。", "青竹灯、海渊灯与云顶灯均已归藏。"]
-const REVISIT := ["回望山径", "回望海渊", "回望云顶"]
-var destination := DEST
+var heading: Label
+var result: Dictionary = {}
+var background: TextureRect
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	mouse_filter = Control.MOUSE_FILTER_PASS
-	if index == 2:
-		destination = Vector2(327, 353)
-	var bg = TextureRect.new()
-	bg.texture = DB.texture(BACKGROUNDS[index])
-	bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(bg)
-	var tint = ColorRect.new()
-	tint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	tint.color = Color(0.02,0.07,0.09,0.13)
-	tint.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(tint)
-	if index == 2:
-		var falloff := Gradient.new()
-		falloff.offsets = PackedFloat32Array([0.0, 0.5, 0.64, 1.0])
-		falloff.colors = PackedColorArray([Color.TRANSPARENT, Color.TRANSPARENT, Color(0.12, 0.08, 0.19, 0.44), Color(0.12, 0.08, 0.19, 0.50)])
-		var shade := GradientTexture2D.new()
-		shade.gradient = falloff
-		var scrim := TextureRect.new()
-		scrim.texture = shade
-		scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		add_child(scrim)
-	var hero = TextureRect.new()
-	hero.texture = DB.pose("hero","idle")
-	hero.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	hero.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	hero.position = Vector2(434,419)
-	hero.size = Vector2(290,290)
-	hero.modulate = Color(0.86,0.92,0.88,1)
-	hero.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(hero)
-	label("归 灯 记  /  " + CHAPTERS[index],Rect2(748,130,420,30),15,GOLD)
-	heading = label(OPENINGS[index],Rect2(744,187,490,66),34,CREAM)
-	verse = label(INTRO_VERSES[index],Rect2(748,278,420,75),18,MUTED)
-	verse.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	lamp = preload("res://scripts/lantern_art.gd").new()
-	lamp.index = index
-	lamp.side = 145 if index == 2 else 187
-	lamp.position = destination if kind=="clear" else START
-	lamp.ambient = false
-	add_child(lamp)
-	stamp = label(LAMP_STAMPS[index] + "  ·  归 藏",Rect2(741,377,425,38),18,GOLD)
-	stamp.modulate.a = 0.0
-	var skip = game.action_button(self,"跳过演出  Enter",Vector2(990,648),Vector2(230,38),skip_to_completion,"quiet")
-	skip.name = "CeremonySkip"
-	var fade = create_tween()
-	modulate.a = 0.0
-	fade.tween_property(self,"modulate:a",1.0,0.65)
-	if kind=="clear":
+	background = TextureRect.new()
+	background.name = "ResultBackground"
+	background.texture = DB.texture(Art.ROOT+"result_background.png")
+	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(background)
+	if kind == "save_error":
+		show_save_error(Session.save_error)
+	else:
 		show_completion()
 
-func label(value: String, rect: Rect2, font_size: int, color: Color) -> Label:
-	var l = game.text(self,value,rect.position,font_size,color)
-	l.size = rect.size
-	l.clip_text = true
-	l.add_theme_color_override("font_outline_color",Color(0.025,0.08,0.09,0.8))
-	l.add_theme_constant_override("outline_size",2)
-	return l
+func label(value: String, pos: Vector2, font_size: int = 20, color: Color = Color.WHITE, numbers: bool = false, parent: Node = null) -> Label:
+	var node = game.text(completion if parent == null else parent,value,pos,font_size,color)
+	node.add_theme_font_override("font",Art.font(numbers))
+	node.add_theme_color_override("font_outline_color",Color("171411"))
+	node.add_theme_constant_override("outline_size",4 if font_size >= 30 else 2)
+	return node
 
-func _process(delta: float) -> void:
-	age += delta
-	if kind=="ceremony":
-		var p = clampf((age-0.6)/2.8,0.0,1.0)
-		var eased = p*p*(3.0-2.0*p)
-		lamp.position = START.bezier_interpolate(Vector2(560,190),Vector2(300,170),destination,eased)
-		lamp.rotation = sin(p*PI)*0.10
-		lamp.modulate.a = clampf(age/0.8,0.0,1.0)
-		lamp.glow_strength = 1.0+p*0.8
-		stamp.modulate.a = clampf((age-3.4)/0.7,0.0,1.0)
-		if age>=DURATION and not complete_sent:
-			complete_sent = true
-			ceremony_finished.emit()
-	else:
-		lamp.position = destination+Vector2(0,sin(age)*2.5)
-		lamp.rotation = sin(age*0.7)*0.012
-	queue_redraw()
-
-func _draw() -> void:
-	# 稀疏的萤光围绕灯台流动，留出右侧文字区域。
-	for i in 24:
-		var phase = age*0.22+float(i)*1.91
-		var x = 140.0+fmod(float(i)*71.0,475.0)+sin(phase)*25.0
-		var y = 610.0-fmod(float(i)*37.0+age*(8.0+float(i%4)),400.0)
-		var alpha = (0.18+0.12*sin(phase*2))*minf(age,1.0)
-		draw_circle(Vector2(x,y),1.2+float(i%3)*0.4,Color(1.0,0.81,0.39,alpha))
-	if kind=="ceremony":
-		var p = clampf((age-0.6)/2.8,0.0,1.0)
-		for i in 18:
-			var q = maxf(0.0,p-float(i)*0.014)
-			var eased = q*q*(3.0-2.0*q)
-			var point = START.bezier_interpolate(Vector2(560,190),Vector2(300,170),destination,eased)
-			draw_circle(point,2.0,Color(1,0.83,0.42,(1.0-float(i)/18.0)*0.3))
-
-func skip_to_completion() -> void:
-	if not complete_sent and kind=="ceremony":
-		complete_sent = true
-		ceremony_finished.emit()
-
-func show_completion() -> void:
-	if kind=="clear" and is_instance_valid(completion):
-		return
+func reset_content() -> void:
 	if is_instance_valid(completion):
 		remove_child(completion)
 		completion.queue_free()
-	kind = "clear"
-	lamp.position = destination
-	lamp.modulate.a = 1.0
-	lamp.glow_strength = 1.8
-	var reveal = create_tween()
-	reveal.tween_property(heading,"modulate:a",0.0,0.12)
-	reveal.parallel().tween_property(verse,"modulate:a",0.0,0.12)
-	reveal.tween_callback(func():
-		heading.text = CLEAR_TITLES[index]
-		verse.text = CLEAR_VERSES[index])
-	reveal.tween_property(heading,"modulate:a",1.0,0.35)
-	reveal.parallel().tween_property(verse,"modulate:a",1.0,0.35)
-	stamp.modulate.a = 1.0
-	var skip = get_node_or_null("CeremonySkip")
-	if skip:
-		remove_child(skip)
-		skip.queue_free()
 	completion = Control.new()
 	completion.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	completion.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(completion)
-	var seal = game.text(completion,"归\n藏",Vector2(1129,362),22,Color("e9a188"))
-	seal.size = Vector2(50,67)
-	seal.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	var seal_style = game.style(Color(0.5,0.14,0.08,0.18),Color("b5654d"))
-	seal_style.set_border_width_all(2)
-	seal.add_theme_stylebox_override("normal",seal_style)
-	game.text(completion,"三灯归藏  %d / 3   ·   灯市已开启" % Session.lamp_count(),Vector2(748,438),16,GOLD)
-	game.text(completion,NEXT_TITLES[index],Vector2(748,483),20,CREAM)
-	game.text(completion,NEXT_TEXT[index],Vector2(748,517),14,MUTED)
-	game.action_button(completion,"三灯长卷",Vector2(748,571),Vector2(140,46),game.show_codex,"secondary")
-	game.action_button(completion,"逛逛灯市",Vector2(902,571),Vector2(140,46),game.show_shop,"secondary")
-	game.action_button(completion,REVISIT[index],Vector2(1056,571),Vector2(140,46),game.revisit_cleared_path,"secondary")
-	game.action_button(completion,"返回旅程地图  W",Vector2(748,637),Vector2(448,46),game.show_menu,"primary").grab_focus()
-	completion.modulate.a = 0.0
-	create_tween().tween_property(completion,"modulate:a",1.0,0.6)
+	# Accessible title; its visible lettering is painted into the backdrop.
+	heading = label("挑战成功",Vector2.ZERO)
+	heading.hide()
+
+func painted_action(caption: String, rect: Rect2, callback: Callable, id: String) -> Button:
+	var action = preload("res://scripts/result_text_action.gd").new()
+	action.name = id
+	action.text = caption
+	action.screen_rect = rect
+	action.pressed.connect(callback)
+	completion.add_child(action)
+	return action
+
+func show_completion() -> void:
+	kind = "clear"
+	reset_content()
+	var id = "level_0%d" % (index+1)
+	result = Session.run_result.duplicate(true)
+	if result.is_empty():
+		result = Session.chapter_record(id).get("last",{})
+	var seal = preload("res://scripts/result_seal.gd").new()
+	seal.name = "PaintedGrade"
+	seal.position = Vector2(104,183)
+	seal.size = Vector2(500,500)
+	seal.grade = result.get("grade","丙")
+	seal.rank = int(result.get("rank",0))
+	completion.add_child(seal)
+	var values = [Rules.format_time(result.get("seconds",0.0)),"%d%%" % int(result.get("hp_percent",0)),str(int(result.get("max_combo",0)))]
+	for i in 3:
+		var value = label(values[i],Vector2(891,303+i*72.7),38,Color.WHITE,true)
+		value.name = ["ClearTime","ClearHealth","ClearCombo"][i]
+	painted_action("再次挑战",Rect2(631,537,232,76),func():game.start_run(id),"ResultAgain")
+	painted_action("返回地图",Rect2(899,537,248,76),game.show_menu,"ResultMap").grab_focus()
+	label(DB.level_entry(id).title+"  ·  倒下 %d 次" % int(result.get("deaths",0)),Vector2(53,652),17,Color("ffdfa0"))
+	var best = Session.chapter_record(id).get("best",{})
+	if not best.is_empty():
+		label("最佳 %s · %s" % [best.grade,Rules.format_time(best.seconds)],Vector2(53,679),15,Color("ead19a"))
+	var pending = not Session.quest_claimed(id)
+	label("主线奖励可到任务页领取" if pending else "主线奖励已领取",Vector2(636,647),16,Color("ffdfa0"))
+	var rules = game.button(completion,"评级规则",Vector2(1041,645),Vector2(112,32),show_rules)
+	rules.name = "RatingRules"
+	for state in ["normal","hover","pressed","focus"]:
+		rules.add_theme_stylebox_override(state,StyleBoxEmpty.new())
+	rules.add_theme_font_override("font",Art.font())
+	rules.add_theme_font_size_override("font_size",16)
+	rules.add_theme_color_override("font_color",Color("5b2d10"))
+	rules.add_theme_color_override("font_hover_color",Color("b02e0d"))
+	modulate.a = 0
+	create_tween().tween_property(self,"modulate:a",1.0,0.22)
+
+func show_rules() -> void:
+	game.create_overlay()
+	var shade = ColorRect.new()
+	shade.color = Color("160f0bd9")
+	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	game.overlay.add_child(shade)
+	var panel = game.box(game.overlay,Rect2(238,151,804,421),Color("9e622d"))
+	panel.add_theme_stylebox_override("panel",Art.frame(Color("a66e39"),Color("f1bd56")))
+	label("本关评级规则",Vector2(281,178),30,Color("ffe17a"),false,game.overlay)
+	label(Rules.rules_text("level_0%d" % (index+1)),Vector2(282,243),23,Color.WHITE,false,game.overlay)
+	label("暂停、面板与对话不计时；死亡重试累计本次用时。",Vector2(282,410),18,Color("ffe2a6"),false,game.overlay)
+	label("最高连击只作记录；各档条件需同时满足。",Vector2(282,444),18,Color("ffe2a6"),false,game.overlay)
+	var close = game.action_button(game.overlay,"返回结算  Esc",Vector2(471,501),Vector2(338,46),game.close_overlay)
+	close.add_theme_font_override("font",Art.font())
+	close.grab_focus()
 
 func show_save_error(message: String) -> void:
 	kind = "save_error"
-	complete_sent = true
-	heading.text = "灯火暂歇，归藏未记。"
-	verse.text = message+"\n原有旅程已保留，恢复写入后可以重试。"
-	stamp.modulate.a = 0.0
-	var skip = get_node_or_null("CeremonySkip")
-	if skip:
-		remove_child(skip)
-		skip.queue_free()
-	if is_instance_valid(completion):
-		remove_child(completion)
-		completion.queue_free()
-	completion = Control.new()
-	add_child(completion)
-	var retry = game.action_button(completion,"重新记录归藏",Vector2(748,571),Vector2(448,46),func():
+	reset_content()
+	var cover = game.box(completion,Rect2(620,286,560,348),Color("432a17"))
+	cover.add_theme_stylebox_override("panel",Art.frame(Color("603a20f5"),Color("d4a34f")))
+	label("通关记录尚未保存",Vector2(653,315),30,Color("ffe17a"))
+	label(message,Vector2(653,376),18,Color.WHITE)
+	label("恢复写入后可重试，原有旅程仍保留。",Vector2(653,416),18,Color("ffe2b5"))
+	var retry = game.action_button(completion,"重试保存通关记录",Vector2(666,497),Vector2(445,51),func():
 		if is_instance_valid(game.level):
-			game.level.finish_victory_cutscene(),"primary")
+			game.level.finish_victory_cutscene())
 	retry.name = "RetryVictorySave"
+	retry.add_theme_font_override("font",Art.font())
+	retry.grab_focus()

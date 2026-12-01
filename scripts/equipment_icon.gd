@@ -4,6 +4,9 @@ var item_id := ""
 var display_side := 80.0
 const GLOW = preload("res://scripts/equipment_glow.gdshader")
 
+static func slot_name(slot: String) -> String:
+	return {"weapon":"武器", "charm":"护符", "armor":"防具"}.get(slot, slot)
+
 static func rarity_color(rarity: String) -> Color:
 	match rarity:
 		"common": return Color("67e884")

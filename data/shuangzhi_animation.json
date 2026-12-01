@@ -1,0 +1,1983 @@
+{
+  "schema_version": 1,
+  "character_id": "shuangzhi",
+  "canvas_px": [
+    512,
+    512
+  ],
+  "anchor_px": [
+    256,
+    456
+  ],
+  "world_scale": 0.5,
+  "clips": {
+    "idle": {
+      "frames": [
+        "idle_01",
+        "idle_02",
+        "idle_03",
+        "idle_04",
+        "idle_05",
+        "idle_06"
+      ],
+      "seconds_per_frame": 0.35
+    },
+    "run": {
+      "frames": [
+        "run_01",
+        "run_02",
+        "run_03",
+        "run_04",
+        "run_05",
+        "run_06"
+      ],
+      "distance_per_frame": 19,
+      "footstep_frames": [
+        0,
+        3
+      ]
+    },
+    "jump": {
+      "frames": [
+        "jump_01",
+        "jump_02",
+        "jump_03",
+        "jump_04",
+        "jump_05",
+        "jump_06"
+      ],
+      "landing_seconds": 0.12
+    },
+    "shoot": {
+      "frames": [
+        "shoot_01",
+        "shoot_02",
+        "shoot_03",
+        "shoot_04",
+        "shoot_05",
+        "shoot_06"
+      ],
+      "release_point_px": [
+        387,
+        246
+      ]
+    },
+    "hurt_light": {
+      "frames": [
+        "hurt_light_01",
+        "hurt_light_02",
+        "hurt_light_03",
+        "hurt_light_04",
+        "hurt_light_05",
+        "hurt_light_06"
+      ]
+    },
+    "hurt_heavy": {
+      "frames": [
+        "hurt_heavy_01",
+        "hurt_heavy_02",
+        "hurt_heavy_03",
+        "hurt_heavy_04",
+        "hurt_heavy_05",
+        "hurt_heavy_06"
+      ]
+    },
+    "hurt_air": {
+      "frames": [
+        "hurt_air_01",
+        "hurt_air_02",
+        "hurt_air_03",
+        "hurt_air_04",
+        "hurt_air_05",
+        "hurt_air_06"
+      ]
+    },
+    "shoot_air_up": {
+      "frames": [
+        "shoot_air_up_01",
+        "shoot_air_up_02",
+        "shoot_air_up_03",
+        "shoot_air_up_04",
+        "shoot_air_up_05",
+        "shoot_air_up_06"
+      ],
+      "release_point_px": [
+        360,
+        275
+      ]
+    },
+    "shoot_air_down": {
+      "frames": [
+        "shoot_air_down_01",
+        "shoot_air_down_02",
+        "shoot_air_down_03",
+        "shoot_air_down_04",
+        "shoot_air_down_05",
+        "shoot_air_down_06"
+      ],
+      "release_point_px": [
+        367,
+        220
+      ]
+    }
+  },
+  "frames": {
+    "idle_01": {
+      "path": "assets/characters/shuangzhi/idle_01.png",
+      "source": "base",
+      "source_rect": [
+        0,
+        0,
+        256,
+        256
+      ],
+      "source_pivot": [
+        146,
+        242
+      ],
+      "trim_box_px": [
+        49,
+        14,
+        223,
+        245
+      ],
+      "size_px": [
+        242,
+        321
+      ],
+      "offset_px": [
+        121,
+        139
+      ],
+      "alpha_bounds_px": [
+        121,
+        139,
+        363,
+        460
+      ]
+    },
+    "idle_02": {
+      "path": "assets/characters/shuangzhi/idle_02.png",
+      "source": "base",
+      "source_rect": [
+        256,
+        0,
+        256,
+        256
+      ],
+      "source_pivot": [
+        146,
+        242
+      ],
+      "trim_box_px": [
+        47,
+        13,
+        224,
+        245
+      ],
+      "size_px": [
+        246,
+        322
+      ],
+      "offset_px": [
+        118,
+        138
+      ],
+      "alpha_bounds_px": [
+        118,
+        139,
+        364,
+        460
+      ]
+    },
+    "idle_03": {
+      "path": "assets/characters/shuangzhi/idle_03.png",
+      "source": "base",
+      "source_rect": [
+        512,
+        0,
+        256,
+        256
+      ],
+      "source_pivot": [
+        146,
+        241
+      ],
+      "trim_box_px": [
+        45,
+        11,
+        223,
+        244
+      ],
+      "size_px": [
+        247,
+        324
+      ],
+      "offset_px": [
+        116,
+        136
+      ],
+      "alpha_bounds_px": [
+        116,
+        136,
+        363,
+        460
+      ]
+    },
+    "idle_04": {
+      "path": "assets/characters/shuangzhi/idle_04.png",
+      "source": "base",
+      "source_rect": [
+        768,
+        0,
+        256,
+        256
+      ],
+      "source_pivot": [
+        146,
+        242
+      ],
+      "trim_box_px": [
+        43,
+        14,
+        223,
+        245
+      ],
+      "size_px": [
+        250,
+        321
+      ],
+      "offset_px": [
+        113,
+        139
+      ],
+      "alpha_bounds_px": [
+        113,
+        139,
+        363,
+        460
+      ]
+    },
+    "idle_05": {
+      "path": "assets/characters/shuangzhi/idle_05.png",
+      "source": "base",
+      "source_rect": [
+        1024,
+        0,
+        256,
+        256
+      ],
+      "source_pivot": [
+        146,
+        242
+      ],
+      "trim_box_px": [
+        45,
+        14,
+        224,
+        245
+      ],
+      "size_px": [
+        249,
+        321
+      ],
+      "offset_px": [
+        116,
+        139
+      ],
+      "alpha_bounds_px": [
+        116,
+        139,
+        365,
+        460
+      ]
+    },
+    "idle_06": {
+      "path": "assets/characters/shuangzhi/idle_06.png",
+      "source": "base",
+      "source_rect": [
+        1280,
+        0,
+        256,
+        256
+      ],
+      "source_pivot": [
+        146,
+        242
+      ],
+      "trim_box_px": [
+        49,
+        14,
+        223,
+        245
+      ],
+      "size_px": [
+        242,
+        321
+      ],
+      "offset_px": [
+        121,
+        139
+      ],
+      "alpha_bounds_px": [
+        121,
+        139,
+        363,
+        460
+      ]
+    },
+    "run_01": {
+      "path": "assets/characters/shuangzhi/run_01.png",
+      "source": "base",
+      "source_rect": [
+        0,
+        256,
+        256,
+        256
+      ],
+      "source_pivot": [
+        139,
+        233
+      ],
+      "trim_box_px": [
+        31,
+        20,
+        229,
+        236
+      ],
+      "size_px": [
+        275,
+        300
+      ],
+      "offset_px": [
+        106,
+        160
+      ],
+      "alpha_bounds_px": [
+        106,
+        160,
+        381,
+        460
+      ]
+    },
+    "run_02": {
+      "path": "assets/characters/shuangzhi/run_02.png",
+      "source": "base",
+      "source_rect": [
+        256,
+        256,
+        256,
+        256
+      ],
+      "source_pivot": [
+        144,
+        234
+      ],
+      "trim_box_px": [
+        31,
+        21,
+        227,
+        237
+      ],
+      "size_px": [
+        272,
+        300
+      ],
+      "offset_px": [
+        99,
+        160
+      ],
+      "alpha_bounds_px": [
+        99,
+        160,
+        371,
+        460
+      ]
+    },
+    "run_03": {
+      "path": "assets/characters/shuangzhi/run_03.png",
+      "source": "base",
+      "source_rect": [
+        512,
+        256,
+        256,
+        256
+      ],
+      "source_pivot": [
+        152,
+        220
+      ],
+      "trim_box_px": [
+        37,
+        10,
+        227,
+        209
+      ],
+      "size_px": [
+        264,
+        277
+      ],
+      "offset_px": [
+        96,
+        164
+      ],
+      "alpha_bounds_px": [
+        96,
+        164,
+        360,
+        441
+      ]
+    },
+    "run_04": {
+      "path": "assets/characters/shuangzhi/run_04.png",
+      "source": "base",
+      "source_rect": [
+        768,
+        256,
+        256,
+        256
+      ],
+      "source_pivot": [
+        139,
+        234
+      ],
+      "trim_box_px": [
+        32,
+        23,
+        229,
+        237
+      ],
+      "size_px": [
+        274,
+        297
+      ],
+      "offset_px": [
+        107,
+        163
+      ],
+      "alpha_bounds_px": [
+        107,
+        163,
+        381,
+        460
+      ]
+    },
+    "run_05": {
+      "path": "assets/characters/shuangzhi/run_05.png",
+      "source": "base",
+      "source_rect": [
+        1024,
+        256,
+        256,
+        256
+      ],
+      "source_pivot": [
+        140,
+        234
+      ],
+      "trim_box_px": [
+        33,
+        24,
+        229,
+        237
+      ],
+      "size_px": [
+        272,
+        296
+      ],
+      "offset_px": [
+        108,
+        164
+      ],
+      "alpha_bounds_px": [
+        108,
+        164,
+        380,
+        460
+      ]
+    },
+    "run_06": {
+      "path": "assets/characters/shuangzhi/run_06.png",
+      "source": "base",
+      "source_rect": [
+        1280,
+        256,
+        256,
+        256
+      ],
+      "source_pivot": [
+        150,
+        223
+      ],
+      "trim_box_px": [
+        37,
+        14,
+        230,
+        212
+      ],
+      "size_px": [
+        268,
+        275
+      ],
+      "offset_px": [
+        99,
+        166
+      ],
+      "alpha_bounds_px": [
+        99,
+        166,
+        367,
+        441
+      ]
+    },
+    "jump_01": {
+      "path": "assets/characters/shuangzhi/jump_01.png",
+      "source": "base",
+      "source_rect": [
+        0,
+        496,
+        256,
+        272
+      ],
+      "source_pivot": [
+        140,
+        255
+      ],
+      "trim_box_px": [
+        33,
+        74,
+        223,
+        258
+      ],
+      "size_px": [
+        264,
+        256
+      ],
+      "offset_px": [
+        107,
+        204
+      ],
+      "alpha_bounds_px": [
+        107,
+        204,
+        371,
+        460
+      ]
+    },
+    "jump_02": {
+      "path": "assets/characters/shuangzhi/jump_02.png",
+      "source": "base",
+      "source_rect": [
+        256,
+        496,
+        256,
+        272
+      ],
+      "source_pivot": [
+        147,
+        255
+      ],
+      "trim_box_px": [
+        38,
+        48,
+        222,
+        258
+      ],
+      "size_px": [
+        256,
+        292
+      ],
+      "offset_px": [
+        104,
+        168
+      ],
+      "alpha_bounds_px": [
+        104,
+        168,
+        360,
+        460
+      ]
+    },
+    "jump_03": {
+      "path": "assets/characters/shuangzhi/jump_03.png",
+      "source": "base",
+      "source_rect": [
+        512,
+        496,
+        256,
+        272
+      ],
+      "source_pivot": [
+        149,
+        215
+      ],
+      "trim_box_px": [
+        40,
+        26,
+        224,
+        204
+      ],
+      "size_px": [
+        256,
+        247
+      ],
+      "offset_px": [
+        104,
+        194
+      ],
+      "alpha_bounds_px": [
+        104,
+        194,
+        360,
+        441
+      ]
+    },
+    "jump_04": {
+      "path": "assets/characters/shuangzhi/jump_04.png",
+      "source": "base",
+      "source_rect": [
+        768,
+        496,
+        256,
+        272
+      ],
+      "source_pivot": [
+        146,
+        199
+      ],
+      "trim_box_px": [
+        35,
+        15,
+        227,
+        182
+      ],
+      "size_px": [
+        267,
+        232
+      ],
+      "offset_px": [
+        102,
+        200
+      ],
+      "alpha_bounds_px": [
+        102,
+        200,
+        369,
+        432
+      ]
+    },
+    "jump_05": {
+      "path": "assets/characters/shuangzhi/jump_05.png",
+      "source": "base",
+      "source_rect": [
+        1024,
+        496,
+        256,
+        272
+      ],
+      "source_pivot": [
+        146,
+        245
+      ],
+      "trim_box_px": [
+        36,
+        41,
+        226,
+        240
+      ],
+      "size_px": [
+        264,
+        277
+      ],
+      "offset_px": [
+        103,
+        172
+      ],
+      "alpha_bounds_px": [
+        103,
+        172,
+        367,
+        449
+      ]
+    },
+    "jump_06": {
+      "path": "assets/characters/shuangzhi/jump_06.png",
+      "source": "base",
+      "source_rect": [
+        1280,
+        496,
+        256,
+        272
+      ],
+      "source_pivot": [
+        137,
+        255
+      ],
+      "trim_box_px": [
+        35,
+        65,
+        224,
+        258
+      ],
+      "size_px": [
+        263,
+        268
+      ],
+      "offset_px": [
+        114,
+        192
+      ],
+      "alpha_bounds_px": [
+        114,
+        192,
+        377,
+        460
+      ]
+    },
+    "shoot_01": {
+      "path": "assets/characters/shuangzhi/shoot_01.png",
+      "source": "base",
+      "source_rect": [
+        0,
+        768,
+        256,
+        256
+      ],
+      "source_pivot": [
+        117,
+        245
+      ],
+      "trim_box_px": [
+        30,
+        19,
+        201,
+        248
+      ],
+      "size_px": [
+        238,
+        318
+      ],
+      "offset_px": [
+        135,
+        142
+      ],
+      "alpha_bounds_px": [
+        135,
+        142,
+        373,
+        459
+      ]
+    },
+    "shoot_02": {
+      "path": "assets/characters/shuangzhi/shoot_02.png",
+      "source": "base",
+      "source_rect": [
+        256,
+        768,
+        256,
+        256
+      ],
+      "source_pivot": [
+        115,
+        245
+      ],
+      "trim_box_px": [
+        25,
+        19,
+        208,
+        248
+      ],
+      "size_px": [
+        254,
+        318
+      ],
+      "offset_px": [
+        131,
+        142
+      ],
+      "alpha_bounds_px": [
+        131,
+        142,
+        385,
+        460
+      ]
+    },
+    "shoot_03": {
+      "path": "assets/characters/shuangzhi/shoot_03.png",
+      "source": "base",
+      "source_rect": [
+        512,
+        768,
+        256,
+        256
+      ],
+      "source_pivot": [
+        115,
+        245
+      ],
+      "trim_box_px": [
+        17,
+        19,
+        207,
+        248
+      ],
+      "size_px": [
+        264,
+        318
+      ],
+      "offset_px": [
+        120,
+        142
+      ],
+      "alpha_bounds_px": [
+        120,
+        142,
+        384,
+        460
+      ]
+    },
+    "shoot_04": {
+      "path": "assets/characters/shuangzhi/shoot_04.png",
+      "source": "base",
+      "source_rect": [
+        768,
+        768,
+        256,
+        256
+      ],
+      "source_pivot": [
+        108,
+        245
+      ],
+      "trim_box_px": [
+        10,
+        4,
+        225,
+        248
+      ],
+      "size_px": [
+        299,
+        339
+      ],
+      "offset_px": [
+        120,
+        121
+      ],
+      "alpha_bounds_px": [
+        120,
+        121,
+        419,
+        460
+      ]
+    },
+    "shoot_05": {
+      "path": "assets/characters/shuangzhi/shoot_05.png",
+      "source": "base",
+      "source_rect": [
+        1024,
+        768,
+        256,
+        256
+      ],
+      "source_pivot": [
+        108,
+        245
+      ],
+      "trim_box_px": [
+        12,
+        7,
+        207,
+        248
+      ],
+      "size_px": [
+        271,
+        335
+      ],
+      "offset_px": [
+        123,
+        125
+      ],
+      "alpha_bounds_px": [
+        123,
+        125,
+        394,
+        460
+      ]
+    },
+    "shoot_06": {
+      "path": "assets/characters/shuangzhi/shoot_06.png",
+      "source": "base",
+      "source_rect": [
+        1280,
+        768,
+        256,
+        256
+      ],
+      "source_pivot": [
+        114,
+        245
+      ],
+      "trim_box_px": [
+        16,
+        19,
+        196,
+        248
+      ],
+      "size_px": [
+        250,
+        318
+      ],
+      "offset_px": [
+        120,
+        142
+      ],
+      "alpha_bounds_px": [
+        120,
+        142,
+        370,
+        460
+      ]
+    },
+    "hurt_light_01": {
+      "path": "assets/characters/shuangzhi/hurt_light_01.png",
+      "source": "hurt",
+      "source_rect": [
+        0,
+        0,
+        256,
+        341
+      ],
+      "source_pivot": [
+        147,
+        301
+      ],
+      "trim_box_px": [
+        40,
+        44,
+        228,
+        304
+      ],
+      "size_px": [
+        231,
+        320
+      ],
+      "offset_px": [
+        125,
+        140
+      ],
+      "alpha_bounds_px": [
+        125,
+        140,
+        356,
+        460
+      ]
+    },
+    "hurt_light_02": {
+      "path": "assets/characters/shuangzhi/hurt_light_02.png",
+      "source": "hurt",
+      "source_rect": [
+        256,
+        0,
+        256,
+        341
+      ],
+      "source_pivot": [
+        146,
+        301
+      ],
+      "trim_box_px": [
+        38,
+        45,
+        222,
+        304
+      ],
+      "size_px": [
+        226,
+        319
+      ],
+      "offset_px": [
+        123,
+        141
+      ],
+      "alpha_bounds_px": [
+        123,
+        141,
+        349,
+        460
+      ]
+    },
+    "hurt_light_03": {
+      "path": "assets/characters/shuangzhi/hurt_light_03.png",
+      "source": "hurt",
+      "source_rect": [
+        512,
+        0,
+        256,
+        341
+      ],
+      "source_pivot": [
+        147,
+        301
+      ],
+      "trim_box_px": [
+        24,
+        52,
+        217,
+        304
+      ],
+      "size_px": [
+        237,
+        310
+      ],
+      "offset_px": [
+        105,
+        150
+      ],
+      "alpha_bounds_px": [
+        105,
+        150,
+        342,
+        460
+      ]
+    },
+    "hurt_light_04": {
+      "path": "assets/characters/shuangzhi/hurt_light_04.png",
+      "source": "hurt",
+      "source_rect": [
+        768,
+        0,
+        256,
+        341
+      ],
+      "source_pivot": [
+        137,
+        301
+      ],
+      "trim_box_px": [
+        20,
+        67,
+        216,
+        304
+      ],
+      "size_px": [
+        241,
+        292
+      ],
+      "offset_px": [
+        112,
+        168
+      ],
+      "alpha_bounds_px": [
+        112,
+        168,
+        353,
+        460
+      ]
+    },
+    "hurt_light_05": {
+      "path": "assets/characters/shuangzhi/hurt_light_05.png",
+      "source": "hurt",
+      "source_rect": [
+        1024,
+        0,
+        256,
+        341
+      ],
+      "source_pivot": [
+        143,
+        301
+      ],
+      "trim_box_px": [
+        29,
+        54,
+        218,
+        304
+      ],
+      "size_px": [
+        232,
+        308
+      ],
+      "offset_px": [
+        116,
+        152
+      ],
+      "alpha_bounds_px": [
+        116,
+        152,
+        348,
+        460
+      ]
+    },
+    "hurt_light_06": {
+      "path": "assets/characters/shuangzhi/hurt_light_06.png",
+      "source": "hurt",
+      "source_rect": [
+        1280,
+        0,
+        256,
+        341
+      ],
+      "source_pivot": [
+        147,
+        301
+      ],
+      "trim_box_px": [
+        40,
+        44,
+        224,
+        304
+      ],
+      "size_px": [
+        226,
+        320
+      ],
+      "offset_px": [
+        125,
+        140
+      ],
+      "alpha_bounds_px": [
+        125,
+        140,
+        351,
+        460
+      ]
+    },
+    "hurt_heavy_01": {
+      "path": "assets/characters/shuangzhi/hurt_heavy_01.png",
+      "source": "hurt",
+      "source_rect": [
+        0,
+        341,
+        256,
+        341
+      ],
+      "source_pivot": [
+        145,
+        299
+      ],
+      "trim_box_px": [
+        19,
+        47,
+        223,
+        302
+      ],
+      "size_px": [
+        251,
+        314
+      ],
+      "offset_px": [
+        101,
+        146
+      ],
+      "alpha_bounds_px": [
+        101,
+        146,
+        352,
+        460
+      ]
+    },
+    "hurt_heavy_02": {
+      "path": "assets/characters/shuangzhi/hurt_heavy_02.png",
+      "source": "hurt",
+      "source_rect": [
+        256,
+        341,
+        256,
+        341
+      ],
+      "source_pivot": [
+        144,
+        299
+      ],
+      "trim_box_px": [
+        8,
+        49,
+        215,
+        302
+      ],
+      "size_px": [
+        255,
+        311
+      ],
+      "offset_px": [
+        88,
+        149
+      ],
+      "alpha_bounds_px": [
+        88,
+        149,
+        343,
+        459
+      ]
+    },
+    "hurt_heavy_03": {
+      "path": "assets/characters/shuangzhi/hurt_heavy_03.png",
+      "source": "hurt",
+      "source_rect": [
+        512,
+        341,
+        256,
+        341
+      ],
+      "source_pivot": [
+        148,
+        299
+      ],
+      "trim_box_px": [
+        7,
+        60,
+        218,
+        302
+      ],
+      "size_px": [
+        260,
+        298
+      ],
+      "offset_px": [
+        82,
+        162
+      ],
+      "alpha_bounds_px": [
+        82,
+        162,
+        342,
+        460
+      ]
+    },
+    "hurt_heavy_04": {
+      "path": "assets/characters/shuangzhi/hurt_heavy_04.png",
+      "source": "hurt",
+      "source_rect": [
+        768,
+        341,
+        256,
+        341
+      ],
+      "source_pivot": [
+        129,
+        299
+      ],
+      "trim_box_px": [
+        16,
+        75,
+        215,
+        302
+      ],
+      "size_px": [
+        245,
+        279
+      ],
+      "offset_px": [
+        117,
+        181
+      ],
+      "alpha_bounds_px": [
+        117,
+        181,
+        362,
+        460
+      ]
+    },
+    "hurt_heavy_05": {
+      "path": "assets/characters/shuangzhi/hurt_heavy_05.png",
+      "source": "hurt",
+      "source_rect": [
+        1024,
+        341,
+        256,
+        341
+      ],
+      "source_pivot": [
+        141,
+        299
+      ],
+      "trim_box_px": [
+        16,
+        55,
+        223,
+        302
+      ],
+      "size_px": [
+        255,
+        304
+      ],
+      "offset_px": [
+        102,
+        156
+      ],
+      "alpha_bounds_px": [
+        102,
+        156,
+        357,
+        459
+      ]
+    },
+    "hurt_heavy_06": {
+      "path": "assets/characters/shuangzhi/hurt_heavy_06.png",
+      "source": "hurt",
+      "source_rect": [
+        1280,
+        341,
+        256,
+        341
+      ],
+      "source_pivot": [
+        147,
+        299
+      ],
+      "trim_box_px": [
+        36,
+        43,
+        224,
+        302
+      ],
+      "size_px": [
+        231,
+        319
+      ],
+      "offset_px": [
+        120,
+        141
+      ],
+      "alpha_bounds_px": [
+        120,
+        141,
+        351,
+        460
+      ]
+    },
+    "hurt_air_01": {
+      "path": "assets/characters/shuangzhi/hurt_air_01.png",
+      "source": "hurt",
+      "source_rect": [
+        0,
+        682,
+        256,
+        342
+      ],
+      "source_pivot": [
+        149,
+        302
+      ],
+      "trim_box_px": [
+        27,
+        33,
+        221,
+        295
+      ],
+      "size_px": [
+        239,
+        322
+      ],
+      "offset_px": [
+        106,
+        125
+      ],
+      "alpha_bounds_px": [
+        106,
+        125,
+        345,
+        446
+      ]
+    },
+    "hurt_air_02": {
+      "path": "assets/characters/shuangzhi/hurt_air_02.png",
+      "source": "hurt",
+      "source_rect": [
+        256,
+        682,
+        256,
+        342
+      ],
+      "source_pivot": [
+        154,
+        294
+      ],
+      "trim_box_px": [
+        22,
+        36,
+        207,
+        290
+      ],
+      "size_px": [
+        228,
+        312
+      ],
+      "offset_px": [
+        93,
+        139
+      ],
+      "alpha_bounds_px": [
+        93,
+        139,
+        321,
+        451
+      ]
+    },
+    "hurt_air_03": {
+      "path": "assets/characters/shuangzhi/hurt_air_03.png",
+      "source": "hurt",
+      "source_rect": [
+        512,
+        682,
+        256,
+        342
+      ],
+      "source_pivot": [
+        150,
+        281
+      ],
+      "trim_box_px": [
+        5,
+        36,
+        206,
+        265
+      ],
+      "size_px": [
+        247,
+        282
+      ],
+      "offset_px": [
+        78,
+        154
+      ],
+      "alpha_bounds_px": [
+        78,
+        154,
+        325,
+        436
+      ]
+    },
+    "hurt_air_04": {
+      "path": "assets/characters/shuangzhi/hurt_air_04.png",
+      "source": "hurt",
+      "source_rect": [
+        768,
+        682,
+        256,
+        342
+      ],
+      "source_pivot": [
+        142,
+        304
+      ],
+      "trim_box_px": [
+        7,
+        50,
+        216,
+        300
+      ],
+      "size_px": [
+        257,
+        308
+      ],
+      "offset_px": [
+        90,
+        143
+      ],
+      "alpha_bounds_px": [
+        90,
+        143,
+        347,
+        450
+      ]
+    },
+    "hurt_air_05": {
+      "path": "assets/characters/shuangzhi/hurt_air_05.png",
+      "source": "hurt",
+      "source_rect": [
+        1024,
+        682,
+        256,
+        342
+      ],
+      "source_pivot": [
+        147,
+        312
+      ],
+      "trim_box_px": [
+        20,
+        45,
+        221,
+        311
+      ],
+      "size_px": [
+        247,
+        327
+      ],
+      "offset_px": [
+        100,
+        128
+      ],
+      "alpha_bounds_px": [
+        100,
+        128,
+        347,
+        454
+      ]
+    },
+    "hurt_air_06": {
+      "path": "assets/characters/shuangzhi/hurt_air_06.png",
+      "source": "hurt",
+      "source_rect": [
+        1280,
+        682,
+        256,
+        342
+      ],
+      "source_pivot": [
+        148,
+        316
+      ],
+      "trim_box_px": [
+        32,
+        48,
+        227,
+        315
+      ],
+      "size_px": [
+        240,
+        328
+      ],
+      "offset_px": [
+        113,
+        127
+      ],
+      "alpha_bounds_px": [
+        113,
+        127,
+        353,
+        454
+      ]
+    },
+    "shoot_air_up_01": {
+      "path": "assets/characters/shuangzhi/shoot_air_up_01.png",
+      "source": "air_shoot",
+      "source_rect": [
+        0,
+        0,
+        256,
+        512
+      ],
+      "source_pivot": [
+        142,
+        400
+      ],
+      "trim_box_px": [
+        38,
+        160,
+        225,
+        396
+      ],
+      "size_px": [
+        237,
+        300
+      ],
+      "offset_px": [
+        124,
+        151
+      ],
+      "alpha_bounds_px": [
+        124,
+        151,
+        360,
+        451
+      ]
+    },
+    "shoot_air_up_02": {
+      "path": "assets/characters/shuangzhi/shoot_air_up_02.png",
+      "source": "air_shoot",
+      "source_rect": [
+        256,
+        0,
+        256,
+        512
+      ],
+      "source_pivot": [
+        138,
+        394
+      ],
+      "trim_box_px": [
+        34,
+        161,
+        228,
+        389
+      ],
+      "size_px": [
+        246,
+        290
+      ],
+      "offset_px": [
+        124,
+        160
+      ],
+      "alpha_bounds_px": [
+        124,
+        160,
+        370,
+        450
+      ]
+    },
+    "shoot_air_up_03": {
+      "path": "assets/characters/shuangzhi/shoot_air_up_03.png",
+      "source": "air_shoot",
+      "source_rect": [
+        512,
+        0,
+        256,
+        512
+      ],
+      "source_pivot": [
+        141,
+        390
+      ],
+      "trim_box_px": [
+        26,
+        163,
+        235,
+        384
+      ],
+      "size_px": [
+        265,
+        281
+      ],
+      "offset_px": [
+        110,
+        167
+      ],
+      "alpha_bounds_px": [
+        110,
+        167,
+        375,
+        448
+      ]
+    },
+    "shoot_air_up_04": {
+      "path": "assets/characters/shuangzhi/shoot_air_up_04.png",
+      "source": "air_shoot",
+      "source_rect": [
+        768,
+        0,
+        256,
+        512
+      ],
+      "source_pivot": [
+        135,
+        383
+      ],
+      "trim_box_px": [
+        17,
+        151,
+        244,
+        376
+      ],
+      "size_px": [
+        288,
+        286
+      ],
+      "offset_px": [
+        106,
+        161
+      ],
+      "alpha_bounds_px": [
+        106,
+        161,
+        394,
+        447
+      ]
+    },
+    "shoot_air_up_05": {
+      "path": "assets/characters/shuangzhi/shoot_air_up_05.png",
+      "source": "air_shoot",
+      "source_rect": [
+        1024,
+        0,
+        256,
+        512
+      ],
+      "source_pivot": [
+        135,
+        382
+      ],
+      "trim_box_px": [
+        18,
+        154,
+        220,
+        374
+      ],
+      "size_px": [
+        257,
+        279
+      ],
+      "offset_px": [
+        107,
+        167
+      ],
+      "alpha_bounds_px": [
+        107,
+        167,
+        364,
+        446
+      ]
+    },
+    "shoot_air_up_06": {
+      "path": "assets/characters/shuangzhi/shoot_air_up_06.png",
+      "source": "air_shoot",
+      "source_rect": [
+        1280,
+        0,
+        256,
+        512
+      ],
+      "source_pivot": [
+        141,
+        388
+      ],
+      "trim_box_px": [
+        24,
+        163,
+        214,
+        379
+      ],
+      "size_px": [
+        241,
+        274
+      ],
+      "offset_px": [
+        108,
+        171
+      ],
+      "alpha_bounds_px": [
+        108,
+        171,
+        349,
+        445
+      ]
+    },
+    "shoot_air_down_01": {
+      "path": "assets/characters/shuangzhi/shoot_air_down_01.png",
+      "source": "air_shoot",
+      "source_rect": [
+        0,
+        512,
+        256,
+        512
+      ],
+      "source_pivot": [
+        143,
+        397
+      ],
+      "trim_box_px": [
+        21,
+        137,
+        225,
+        396
+      ],
+      "size_px": [
+        259,
+        329
+      ],
+      "offset_px": [
+        101,
+        126
+      ],
+      "alpha_bounds_px": [
+        101,
+        126,
+        360,
+        455
+      ]
+    },
+    "shoot_air_down_02": {
+      "path": "assets/characters/shuangzhi/shoot_air_down_02.png",
+      "source": "air_shoot",
+      "source_rect": [
+        256,
+        512,
+        256,
+        512
+      ],
+      "source_pivot": [
+        139,
+        400
+      ],
+      "trim_box_px": [
+        20,
+        137,
+        229,
+        400
+      ],
+      "size_px": [
+        265,
+        334
+      ],
+      "offset_px": [
+        105,
+        122
+      ],
+      "alpha_bounds_px": [
+        105,
+        122,
+        370,
+        456
+      ]
+    },
+    "shoot_air_down_03": {
+      "path": "assets/characters/shuangzhi/shoot_air_down_03.png",
+      "source": "air_shoot",
+      "source_rect": [
+        512,
+        512,
+        256,
+        512
+      ],
+      "source_pivot": [
+        138,
+        402
+      ],
+      "trim_box_px": [
+        11,
+        140,
+        241,
+        402
+      ],
+      "size_px": [
+        292,
+        333
+      ],
+      "offset_px": [
+        95,
+        123
+      ],
+      "alpha_bounds_px": [
+        95,
+        123,
+        387,
+        456
+      ]
+    },
+    "shoot_air_down_04": {
+      "path": "assets/characters/shuangzhi/shoot_air_down_04.png",
+      "source": "air_shoot",
+      "source_rect": [
+        768,
+        512,
+        256,
+        512
+      ],
+      "source_pivot": [
+        134,
+        409
+      ],
+      "trim_box_px": [
+        7,
+        133,
+        245,
+        409
+      ],
+      "size_px": [
+        302,
+        351
+      ],
+      "offset_px": [
+        95,
+        105
+      ],
+      "alpha_bounds_px": [
+        95,
+        105,
+        397,
+        456
+      ]
+    },
+    "shoot_air_down_05": {
+      "path": "assets/characters/shuangzhi/shoot_air_down_05.png",
+      "source": "air_shoot",
+      "source_rect": [
+        1024,
+        512,
+        256,
+        512
+      ],
+      "source_pivot": [
+        134,
+        408
+      ],
+      "trim_box_px": [
+        5,
+        133,
+        225,
+        408
+      ],
+      "size_px": [
+        279,
+        349
+      ],
+      "offset_px": [
+        92,
+        107
+      ],
+      "alpha_bounds_px": [
+        92,
+        107,
+        371,
+        456
+      ]
+    },
+    "shoot_air_down_06": {
+      "path": "assets/characters/shuangzhi/shoot_air_down_06.png",
+      "source": "air_shoot",
+      "source_rect": [
+        1280,
+        512,
+        256,
+        512
+      ],
+      "source_pivot": [
+        140,
+        399
+      ],
+      "trim_box_px": [
+        11,
+        140,
+        219,
+        399
+      ],
+      "size_px": [
+        264,
+        329
+      ],
+      "offset_px": [
+        92,
+        127
+      ],
+      "alpha_bounds_px": [
+        92,
+        127,
+        356,
+        456
+      ]
+    }
+  },
+  "portrait": {
+    "frame": "idle_01",
+    "region_px": [
+      175,
+      132,
+      135,
+      135
+    ],
+    "path": "res://assets/characters/shuangzhi/portrait.png"
+  },
+  "aliases": {
+    "idle": "idle_01",
+    "jump": "jump_03",
+    "hurt": "hurt_light_01",
+    "run_1": "run_01",
+    "run_2": "run_02",
+    "run_3": "run_03",
+    "run_4": "run_04",
+    "run_5": "run_05",
+    "run_6": "run_06"
+  }
+}

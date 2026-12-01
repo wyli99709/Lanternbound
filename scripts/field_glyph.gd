@@ -10,17 +10,17 @@ const TECHNIQUES := [
 		"description": "掷出灯轮，去程与回程皆可命中。", "color": Color("96cfac"),
 	},
 	{
-		"id": "tidal_spin", "key": "O", "title": "回潮旋舞", "role": "双侧横扫",
+		"id": "tidal_spin", "key": "O", "title": "回潮舞", "role": "双侧横扫",
 		"description": "旋身挥击，同时打击左右两侧。", "color": Color("9bd6df"),
 	},
 	{
-		"id": "sunfall", "key": "F", "title": "坠日斩", "role": "终结爆发",
+		"id": "sunfall", "key": "L", "title": "坠日斩", "role": "终结爆发",
 		"description": "从地面起招，腾空五连斩，坠地引爆火浪。", "color": Color("ffc180"),
 	},
 ]
 
 const AWAKENING := {
-	"id": "golden_avatar", "key": "L", "title": "归灯金身", "role": "横移连拳",
+	"id": "golden_avatar", "key": "H", "title": "归灯金身", "role": "横移连拳",
 	"color": Color("ffe193"),
 }
 

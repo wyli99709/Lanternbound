@@ -26,6 +26,7 @@ func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	data = DB.read_json("opening")
+	var group: String = DB.character_def(Session.character_id()).get("art_group", "hero")
 	for page in data.pages: duration+=float(page.seconds)
 	duration+=float(data.ending_seconds)
 	painting = TextureRect.new()
@@ -34,9 +35,9 @@ func _ready() -> void:
 	painting.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(painting)
 	hero = Sprite2D.new()
-	hero.texture = DB.pose("hero","idle")
+	hero.texture = DB.pose(group,"idle")
 	hero.centered = false
-	var anchor = DB.art.actors.hero.anchor_px
+	var anchor = DB.art.actors[group].anchor_px
 	hero.offset = -Vector2(anchor[0],anchor[1])
 	hero.scale = Vector2.ONE*0.68
 	hero.position = Vector2(365,510)
@@ -101,8 +102,12 @@ func refresh() -> void:
 	if index!=page_index:
 		page_index = index
 		painting.texture = DB.texture(page.art)
-		heading.text = ["一","二","三","四"][index]+"  /  "+page.title
-		body.text = page.body
+		var title_text: String = page.title
+		var body_text: String = page.body
+		title_text = page.get(Session.character_id() + "_title", title_text)
+		body_text = page.get(Session.character_id() + "_body", body_text)
+		heading.text = ["一","二","三","四"][index]+"  /  "+title_text
+		body.text = body_text.replace("{hero}", Session.character_name())
 	var progress = clampf(local_time/float(page.seconds),0,1)
 	painting.size = Vector2(1332,750)
 	painting.position = Vector2(-26+sin(index*1.8)*progress*12,-15+progress*9)

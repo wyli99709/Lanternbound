@@ -9,7 +9,7 @@ var layout: Dictionary
 
 
 func _ready() -> void:
-	var menu: Dictionary = DB.read_json("menu_ui")
+	var menu: Dictionary = DB.read_json("field_plaques")
 	layout = menu.buttons[art_index]
 	var region: Array = layout.region
 	atlas = AtlasTexture.new()

@@ -9,12 +9,13 @@ const CastLayout = preload("res://scripts/dragon_cast_layout.gd")
 const MobPose = preload("res://scripts/sea_enemy_pose.gd")
 const Navigation = preload("res://scripts/sea_navigation.gd")
 const PixelHpBar = preload("res://scripts/pixel_hp_bar.gd")
+const Tactics = preload("res://scripts/sea_enemy_tactics.gd")
 const MOBS = {
 	"crab": {"hp": 192, "damage": 16, "xp": 32, "sand": 6, "windup": 0.56, "strike": 0.25, "recover": 0.80, "notice_y": 72.0},
-	"shrimp": {"hp": 144, "damage": 14, "xp": 34, "sand": 7, "windup": 0.62, "strike": 0.22, "recover": 0.74, "notice_y": 104.0},
+	"shrimp": {"hp": 144, "damage": 14, "xp": 34, "sand": 7, "windup": 0.62, "strike": 0.22, "recover": 0.74},
 	"caster": {"hp": 156, "damage": 18, "xp": 38, "sand": 8, "windup": 0.82, "strike": 0.40, "recover": 0.64},
 }
-const SIDESTEP_TIME = 0.34
+const SIDESTEP_TIME = 0.42
 const TIDE_INTERVAL = 3.65
 
 var arena
@@ -66,6 +67,16 @@ var display_hp: float = 0.0
 var bar_hit_age := 1.0
 var bar_trail_start := 0.0
 var hurtbox: Area2D
+var reposition: Dictionary = {}
+var decision_time = 0.0
+var jump_cooldown = 0.0
+var stance_navigation: Navigation
+var escape_route: Dictionary = {}
+var escape_check_at = 0.0
+var break_aim_ready_at = 0.0
+var staff_ready_at = 0.0
+var attack_ready_at = 0.0
+var next_escape_crossing = 0.0
 
 func _ready() -> void:
 	spawned_frame = Engine.get_physics_frames()
@@ -76,7 +87,7 @@ func _ready() -> void:
 	else:
 		config = MOBS[kind]
 		hp = config.hp
-		timer = {"crab": 0.32, "shrimp": 0.55, "caster": 0.78}[kind]
+		timer = {"crab": 0.16, "shrimp": 0.24, "caster": 0.18}[kind]
 		platform_floor_layers = 0
 		for lift in arena.lifts:
 			add_collision_exception_with(lift)
@@ -198,13 +209,20 @@ func update_visual(delta: float, travelled: float=0.0) -> void:
 func update_mob(delta: float) -> void:
 	sidestep_cooldown = maxf(0, sidestep_cooldown-delta)
 	stagger_cooldown = maxf(0, stagger_cooldown-delta)
-	tide_cooldown = maxf(0,tide_cooldown-delta)
+	tide_cooldown = maxf(-1.0,tide_cooldown-delta)
+	decision_time = maxf(0,decision_time-delta)
+	jump_cooldown = maxf(0,jump_cooldown-delta)
 	match state:
 		"idle":
 			var speed = mob_walk_speed()
 			velocity.x = move_toward(velocity.x, speed, 1400*delta) if state=="idle" else 0.0
 		"prepare_jump":
 			velocity.x = 0
+			if kind!="crab" and Tactics.nearby_threat(self,crossing.landing,Tactics.SAFE_LANDING):
+				clear_crossing()
+				reposition = {}
+				set_mob_state("idle",0.20)
+				return
 			if timer<=0:
 				airborne_crossing = false
 				var platform: PhysicsBody2D = crossing.get("platform")
@@ -219,110 +237,184 @@ func update_mob(delta: float) -> void:
 			if timer<=0: set_mob_state("idle",0.0)
 		"windup":
 			velocity.x = 0
-			if timer<=0:
+			if should_break_aim():
+				# Cancel only the early tell. Released attacks and late windups
+				# remain committed so a perfect dodge does not retarget them.
+				cast_serial += 1
+				break_aim_ready_at = clock+2.0
+				if move_name=="column": tide_cooldown = 0.65
+				set_mob_state("idle",0.0)
+			elif timer<=0:
 				fired = false
 				set_mob_state("strike", config.strike)
 		"strike":
-			velocity.x = facing*270.0 if kind=="crab" and action_clock<0.14 else 0.0
+			velocity.x = claw_advance_speed() if kind=="crab" else 0.0
 			if kind=="shrimp" and not fired and action_clock>=Attack.SPEAR_CONTACT:
 				fired = true
 				release_spear()
-			if timer<=0: set_mob_state("recover", config.recover)
+			if timer<=0:
+				attack_ready_at = clock+config.recover+0.16
+				set_mob_state("recover",config.recover)
 		"recover":
 			velocity.x = 0
-			if timer<=0:
-				var offset: Vector2 = arena.player.position-position
-				if kind=="caster" and absf(offset.x)<475 and absf(offset.y)<112:
-					var toward = 1 if offset.x>0 else -1
-					if start_sidestep(toward if absf(offset.x)>350 else -toward, true): return
-				set_mob_state("idle", 0.30)
+			# Keep the punish window. Once the weapon is back in guard the
+			# enemy may react to a player who is still pressing forward.
+			var quick_defense = kind!="crab" and action_clock>=0.32 and Tactics.nearby_threat(self,position,185)
+			if timer<=0 or quick_defense:
+				set_mob_state("idle",0.10)
 		"sidestep":
-			if timer<=0 or not walk_clear(sidestep_side, 6):
+			if timer<=0 or not walk_clear(sidestep_side,6) or (arena.player.position.x-position.x)*sidestep_side>8:
 				velocity.x = 0
-				set_mob_state("idle", 0.18)
+				set_mob_state("idle",0.06)
 			else:
-				velocity.x = sidestep_side*lerpf(350,150,action_clock/SIDESTEP_TIME)
+				velocity.x = sidestep_side*lerpf(285,195,action_clock/SIDESTEP_TIME)
 		"stagger":
 			velocity.x = move_toward(velocity.x, 0, 700*delta)
 			if timer<=0: set_mob_state("idle", 0.16)
+
+func should_break_aim() -> bool:
+	if move_name not in ["spear","column"] or clock<break_aim_ready_at: return false
+	if action_clock>=windup_duration*0.55 or not Tactics.under_pressure(self): return false
+	var initial_distance = position.distance_to(locked+Vector2(0,70))
+	return initial_distance-position.distance_to(arena.player.position)>32
 
 func mob_walk_speed() -> float:
 	if not is_on_floor(): return 0.0
 	var hero = arena.player
 	var offset: Vector2 = hero.position-position
 	var gap = absf(offset.x)
-	if kind=="caster" and try_tide(): return 0.0
 	var nav: Navigation = arena.enemy_navigation()
 	var floor_id = nav.floor_below(position)
 	if floor_id<0: return 0.0
-	var notice_x = 620.0 if kind=="crab" else 745.0
-	if gap>notice_x or absf(offset.y)>395: return patrol_speed(nav,floor_id)
+	if nav!=stance_navigation:
+		stance_navigation = nav
+		reposition = {}
+		escape_route = {}
+		escape_check_at = 0.0
+		decision_time = 0.0
+	if kind!="crab": return ranged_walk_speed(nav,floor_id)
+	if gap>620 or absf(offset.y)>395: return patrol_speed(nav,floor_id)
 	patrol_target = Vector2.INF
 	var toward = facing if gap<8 else (1 if offset.x>0 else -1)
 	var hero_floor = nav.floor_below(hero.position,390)
 	var hero_center: Vector2 = hero.global_position+Vector2(0,-64)
-	if kind=="crab":
-		if gap<=106 and absf(offset.y)<=config.notice_y and terrain_ray(global_position+Vector2(0,-40),hero_center).is_empty():
-			facing = toward
-			if can_start_attack(): begin_move("claw",config.windup)
-			return 0.0
-		return navigate(nav,floor_id,hero_floor,hero.position.x,158)
-
-	var retreat_at = 190.0 if kind=="shrimp" else 224.0
-	if gap<retreat_at and absf(offset.y)<84:
+	# Both positions on this flank must be within reach of the claw.
+	var stance = 68.0
+	for other in arena.living:
+		if other==self or other.dead or other.kind!="crab" or absf(other.position.y-position.y)>20: continue
+		var other_gap: float = (hero.position.x-other.position.x)*toward
+		if other_gap>=0 and (other_gap<gap or is_equal_approx(other_gap,gap) and other.get_instance_id()<get_instance_id()):
+			stance = 104.0
+			break
+	var closing = maxf(0,-toward*hero.velocity.x)
+	var strike_distance = 108.0+minf(16,closing*0.10)
+	if gap<=strike_distance and absf(offset.y)<=config.notice_y and terrain_ray(global_position+Vector2(0,-40),hero_center).is_empty():
 		facing = toward
-		if start_sidestep(-toward,gap<76): return 0.0
-		if gap<135 and not walk_clear(-toward,16):
-			var exit = escape_link(nav,floor_id,hero.position)
-			if not exit.is_empty(): return follow_link(exit,true)
-	if kind=="shrimp":
-		var grip = global_position+Vector2(toward*32,-51)
-		var shot_lane = absf(offset.y)<=config.notice_y and absf(offset.y)<62+gap*0.45 and terrain_ray(grip,hero_center).is_empty()
-		if gap<495 and shot_lane and can_start_attack() and terrain_ray(global_position+Vector2(0,-51),grip).is_empty():
-			facing = toward
-			begin_move("spear",config.windup)
-			return 0.0
-		if not shot_lane or gap>335: return navigate(nav,floor_id,hero_floor,hero.position.x,145)
-	elif hero_floor!=floor_id or gap>395:
-		return navigate(nav,floor_id,hero_floor,hero.position.x,132)
+		if can_start_attack(): begin_move("claw",config.windup)
+		if state!="idle" or gap<=stance+4: return 0.0
+	return navigate(nav,floor_id,hero_floor,hero.position.x-toward*stance,180)
+
+func ranged_walk_speed(nav: Navigation, floor_id: int) -> float:
+	var dx: float = arena.player.position.x-position.x
+	var toward = facing if absf(dx)<6 else int(signf(dx))
 	facing = toward
+	if Tactics.under_pressure(self):
+		reposition = {}
+		return defend_space(nav,floor_id,toward)
+
+	escape_route = {}
+	escape_check_at = 0.0
+	if kind=="caster":
+		try_tide()
+		return 0.0
+
+	if Tactics.spear_lane(self,position):
+		reposition = {}
+		var spread = Tactics.spread_shooters(self,nav.floors[floor_id],toward)
+		if spread!=0.0: return spread
+		if can_start_attack(): begin_move("spear",config.windup)
+		return 0.0
+	if not reposition.is_empty() and Tactics.nearby_threat(self,reposition.point,Tactics.SAFE_LANDING):
+		reposition = {}
+		decision_time = 0.0
+	if decision_time<=0:
+		reposition = Tactics.firing_position(self,nav,floor_id)
+		decision_time = 0.45+fposmod(position.x,13)/65.0
+	if reposition.is_empty(): return 0.0
+	if position.distance_to(reposition.point)<9:
+		reposition = {}
+		return 0.0
+	var speed = navigate(nav,floor_id,reposition.floor,reposition.point.x,145)
+	if state=="idle": facing = toward
+	return speed
+
+func defend_space(nav: Navigation, floor_id: int, toward: int) -> float:
+	var floor_: Rect2 = nav.floors[floor_id]
+	var back = -toward
+	var room = floor_.end.x-position.x if back>0 else position.x-floor_.position.x
+	var gap = absf(arena.player.position.x-position.x)
+	var closing: float = -toward*arena.player.velocity.x
+
+	# Once a tide is due, allow one short escape first, then finish the cast.
+	if kind=="caster" and tide_cooldown<=-0.65 and try_tide(): return 0.0
+	# A player who follows a dodge should get a fight, not a second
+	# automatic dodge. Give the rear guard a chance to plant and counter.
+	if sidestep_cooldown>0.0 and try_counter(gap): return 0.0
+	if room>=82 and start_sidestep(back):
+		return 0.0
+
+	# At a ledge, a fresh escape decision does not wait for the backstep
+	# timer or for a usable shot. The actual landing must be safe.
+	var escape_distance = 185.0+clampf(closing*0.18,0,40)
+	if room<82 and gap<=escape_distance and clock>=next_escape_crossing and crossing_available():
+		if clock>=escape_check_at:
+			escape_route = Tactics.escape_link(self,nav,floor_id,toward)
+			escape_check_at = clock+0.15
+		if not escape_route.is_empty() and escape_route.key.x==floor_id:
+			var safe_launch: bool = (escape_route.launch.x-position.x)*toward<=16
+			if safe_launch and not Tactics.nearby_threat(self,escape_route.landing,Tactics.SAFE_LANDING):
+				var speed = follow_link(escape_route,185)
+				if state=="prepare_jump":
+					next_escape_crossing = clock+(5.0 if kind=="shrimp" else 6.0)
+				if state=="idle": facing = toward
+				if state!="idle" or not is_zero_approx(speed): return speed
+			escape_route = {}
+
+	# If the player catches the retreat or cuts off the exit, commit to a
+	# visible counter. Backstep cooldown only limits bursts, not footwork.
+	var can_back_up = room>8 and walk_clear(back,4)
+	var must_counter = not can_back_up or gap<=110 or closing<70
+	if must_counter and try_counter(gap): return 0.0
+	if can_back_up: return back*minf(180.0,sqrt(2*1400*room))
 	return 0.0
+
+func try_counter(gap: float) -> bool:
+	if kind=="shrimp":
+		if not can_start_attack() or not Tactics.spear_lane(self,position): return false
+		begin_move("spear",config.windup)
+	elif gap<=Attack.STAFF_REACH and absf(arena.player.position.y-position.y)<70 and clock>=staff_ready_at and can_start_attack():
+		staff_ready_at = clock+1.65
+		begin_move("staff",Attack.STAFF_WINDUP)
+	elif not try_tide():
+		return false
+	break_aim_ready_at = maxf(break_aim_ready_at,clock+windup_duration)
+	return true
 
 func patrol_speed(nav: Navigation, floor_id: int) -> float:
 	var floor_: Rect2 = nav.floors[floor_id]
 	if not patrol_target.is_finite() or position.distance_to(patrol_target)<12:
 		var end_x = clampf(position.x+patrol_side*238,floor_.position.x,floor_.end.x)
 		if absf(end_x-position.x)<45:
-			for link in nav.exits[floor_id].values():
-				if absf(link.launch.x-position.x)<145 and (link.landing.x-position.x)*patrol_side>0 and link.key!=blocked_link():
-					patrol_target = link.landing
-					return follow_link(link,false,92)
 			patrol_side *= -1
 			end_x = clampf(position.x+patrol_side*238,floor_.position.x,floor_.end.x)
 		patrol_target = Vector2(end_x,floor_.position.y)
-	var target = nav.floor_below(patrol_target)
-	var link = nav.next_link(floor_id,target,blocked_link())
-	if floor_id!=target and link.is_empty():
-		patrol_target = Vector2.INF
-		return 0.0
-	return follow_link(link,false,92) if not link.is_empty() else ground_speed(clampf(patrol_target.x,floor_.position.x,floor_.end.x),92)
+	return ground_speed(clampf(patrol_target.x,floor_.position.x,floor_.end.x),92)
 
 func navigate(nav: Navigation, floor_id: int, target: int, x: float, speed: float) -> float:
 	var link = nav.next_link(floor_id,target,blocked_link())
-	if not link.is_empty(): return follow_link(link,false,speed)
+	if not link.is_empty(): return follow_link(nav.nearby_drop(link,position),speed)
 	var floor_: Rect2 = nav.floors[floor_id]
 	return ground_speed(clampf(x,floor_.position.x,floor_.end.x),speed)
-
-func escape_link(nav: Navigation, floor_id: int, threat: Vector2) -> Dictionary:
-	var best: Dictionary = {}
-	var clearance = position.distance_to(threat)+45
-	for link in nav.exits[floor_id].values():
-		if link.key==blocked_link() or absf(link.launch.x-position.x)>160: continue
-		var score: float = link.landing.distance_to(threat)-absf(link.launch.x-position.x)*0.4
-		if score>clearance:
-			clearance = score
-			best = link
-	return best
 
 func ground_speed(x: float, speed: float) -> float:
 	var distance = x-position.x
@@ -332,14 +424,25 @@ func ground_speed(x: float, speed: float) -> float:
 	facing = side
 	return side*minf(speed,sqrt(2*1400*absf(distance)))
 
-func follow_link(link: Dictionary, escape: bool, speed: float=150.0) -> float:
+func follow_link(link: Dictionary, speed: float) -> float:
+	if kind!="crab" and Tactics.nearby_threat(self,link.landing,Tactics.SAFE_LANDING):
+		reposition = {}
+		return 0.0
 	if absf(position.x-link.launch.x)>2.2: return ground_speed(link.launch.x,speed)
+	if not crossing_available(): return 0.0
 	crossing = link
 	var side: float = link.landing.x-position.x
 	if absf(side)>4: facing = int(sign(side))
-	if escape: sidestep_cooldown = 2.15 if kind=="shrimp" else 2.55
-	set_mob_state("prepare_jump",0.12 if link.lift>0 else 0.06)
+	jump_cooldown = 1.7
+	set_mob_state("prepare_jump",0.16 if link.lift>0 else 0.08)
 	return 0.0
+
+func crossing_available() -> bool:
+	if jump_cooldown>0: return false
+	for other in arena.living:
+		if other==self or other.dead: continue
+		if other.state in ["prepare_jump","traverse"] and absf(other.position.x-position.x)<720: return false
+	return true
 
 func crossing_velocity(delta: float) -> float:
 	return clampf((crossing.landing.x-position.x)/delta,-Navigation.AIR_SPEED,Navigation.AIR_SPEED)
@@ -364,7 +467,7 @@ func finish_crossing() -> void:
 			else:
 				clear_crossing()
 			velocity.x = 0
-			set_mob_state("land",0.13)
+			set_mob_state("land",0.20)
 	if is_on_floor() and state!="traverse": last_footing = position
 
 func reject_crossing() -> void:
@@ -377,6 +480,7 @@ func clear_crossing() -> void:
 	var platform: PhysicsBody2D = crossing.get("platform")
 	if is_instance_valid(platform): remove_collision_exception_with(platform)
 	crossing = {}
+	escape_route = {}
 
 func try_tide() -> bool:
 	if tide_cooldown>0: return false
@@ -397,22 +501,30 @@ func try_tide() -> bool:
 	begin_move("column",config.windup,get_parent().to_local(floor_hit.position),floor_hit.collider as AnimatableBody2D)
 	return true
 
-func start_sidestep(side: int, may_cross: bool) -> bool:
+func start_sidestep(side: int) -> bool:
 	if sidestep_cooldown>0 or not is_on_floor(): return false
-	if not walk_clear(side, 34):
-		if not may_cross or not walk_clear(-side, 34): return false
-		side = -side
+	if not walk_clear(side,34): return false
 	sidestep_side = side
-	sidestep_cooldown = 2.15 if kind=="shrimp" else 2.55
+	sidestep_cooldown = 1.22 if kind=="shrimp" else 1.55
 	set_mob_state("sidestep", SIDESTEP_TIME)
 	return true
 
 func can_start_attack() -> bool:
-	if timer>0: return false
-	# The group can reposition while one enemy is showing its attack tell.
+	if timer>0 or clock<attack_ready_at: return false
+	var other_attacks = 0
 	for other in arena.living:
-		if other!=self and not other.dead and other.kind!="caster" and other.state in ["windup", "strike"]: return false
+		if other==self or other.dead or other.move_name=="column" or absf(other.position.x-position.x)>720: continue
+		if other.state not in ["windup","strike"]: continue
+		if kind=="crab" and other.kind=="crab": return false
+		other_attacks += 1
+		# Show one fresh tell at a time; a second actor can commit before the first recovers.
+		if other_attacks>=2 or other.state=="windup" and other.action_clock<0.40: return false
 	return true
+
+func claw_advance_speed() -> float:
+	if action_clock>=0.14: return 0.0
+	var remaining: float = (locked.x-position.x)*facing-32.0
+	return facing*clampf(remaining/get_physics_process_delta_time(),0.0,270.0)
 
 func set_mob_state(next: String, duration: float) -> void:
 	state = next
@@ -433,29 +545,35 @@ func walk_clear(side: int, travel: float) -> bool:
 func terrain_ray(from: Vector2, to: Vector2) -> Dictionary:
 	return get_world_2d().direct_space_state.intersect_ray(PhysicsRayQueryParameters2D.create(from,to,1))
 
-func spear_socket(target_x: float) -> Vector2:
-	return Vector2(facing*clampf((target_x-position.x)*facing-12,10,47),-51)
-
-func spear_muzzle() -> Vector2:
-	var grip = spear_socket(locked.x)
+func spear_solution(foot: Vector2, target: Vector2, side: int) -> Dictionary:
+	var reach = (target.x-foot.x)*side-12.0
+	var grip = Vector2(side*clampf(reach,10.0,47.0),-51.0)
 	var tip: Vector2 = mob_pose.spear_tip()
-	var reach = (locked.x-position.x)*facing-12
-	var portion = clampf(inverse_lerp(absf(grip.x),absf(tip.x),reach),0,1)
-	return grip.lerp(tip,portion)
+	tip.x = side*absf(tip.x)
+	var portion = clampf(inverse_lerp(absf(grip.x),absf(tip.x),reach),0.0,1.0)
+	var muzzle = grip.lerp(tip,portion)
+	var base = get_parent().to_global(foot)
+	if not terrain_ray(base+Vector2(0,-51),base+grip).is_empty(): return {}
+	if muzzle!=grip and not terrain_ray(base+grip,base+muzzle).is_empty(): muzzle = grip
+	var origin = foot+muzzle
+	var distance = maxf(0.0,(target.x-origin.x)*side)
+	var run = maxf(20.0,distance)
+	# Sweep the launch trajectory toward the visible part of the player's body.
+	for offset: float in [0.0,-34.0,34.0]:
+		var rise = clampf(target.y+offset-origin.y,-run*0.82,run*0.50)
+		var slope = rise/run
+		var contact = origin+Vector2(side*distance,slope*distance)
+		if contact.y<target.y-58.0 or contact.y>target.y+70.0: continue
+		if not terrain_ray(base+muzzle,get_parent().to_global(contact)).is_empty(): continue
+		return {"origin":origin,"direction":Vector2(side,slope).normalized()}
+	return {}
 
 func spear_direction() -> Vector2:
-	return spear_aim_from(spear_muzzle())
-
-func spear_aim_from(origin: Vector2) -> Vector2:
-	var aim = locked-position-origin
-	var forward = maxf(20,aim.x*facing)
-	return Vector2(forward*facing, clampf(aim.y,-forward*0.82,forward*0.5)).normalized()
+	return spear_solution(position,locked,facing).get("direction",Vector2(facing,0))
 
 func release_spear() -> void:
-	var hand = spear_socket(locked.x)
-	var launch = spear_muzzle()
-	if launch!=hand and not terrain_ray(global_position+hand,global_position+launch).is_empty(): launch = hand
-	make_attack("spear",position+launch,spear_aim_from(launch),0,2.5,config.damage)
+	var shot = spear_solution(position,locked,facing)
+	if not shot.is_empty(): make_attack("spear",shot.origin,shot.direction,0,2.5,config.damage)
 
 func mouth_offset() -> Vector2:
 	return sprite.get_meta("mouth",Vector2(facing*72,-110))
@@ -479,6 +597,8 @@ func choose_boss_move(dx: float) -> void:
 	begin_move(chosen,0.85 if phase==1 else 0.7)
 
 func begin_move(name_: String, delay: float, floor_point: Vector2=Vector2.INF, support: AnimatableBody2D=null) -> void:
+	if name_=="spear" and absf(arena.player.position.x-position.x)<110 and absf(arena.player.position.y-position.y)<65:
+		delay = 0.32
 	cast_serial += 1
 	state = "windup"
 	action_clock = 0
@@ -493,6 +613,8 @@ func begin_move(name_: String, delay: float, floor_point: Vector2=Vector2.INF, s
 	if kind!="dragon":
 		if name_=="claw":
 			make_attack("claw", position, Vector2(facing,0), delay+Attack.CLAW_CONTACT, config.strike-Attack.CLAW_CONTACT, config.damage)
+		elif name_=="staff":
+			make_attack("staff",position,Vector2(facing,0),delay+Attack.MOB_COLUMN_CONTACT,0.16,Attack.STAFF_DAMAGE)
 		elif name_=="column" and floor_point.is_finite():
 			var column = make_attack("column", floor_point, Vector2(facing,0), delay+Attack.MOB_COLUMN_CONTACT, 0.48, config.damage)
 			column.bind_column_floor(support)

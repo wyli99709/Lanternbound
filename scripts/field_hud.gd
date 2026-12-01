@@ -16,12 +16,18 @@ func _ready() -> void:
 		{"id": "attack", "key": "J", "title": "普攻", "role": "三段连击", "color": Color("e3bf8a")},
 		{"id": "jump", "key": "K", "title": "跳跃", "role": "二段跳跃", "color": Color("c5d0a0")},
 	]
-	entries.append_array(Glyph.TECHNIQUES)
-	entries.append(Glyph.AWAKENING)
+	var ranged := Session.character_id() == "shuangzhi"
+	var basic := not Session.supports_equipment()
+	if ranged:
+		entries[0].title = "射箭"
+		entries[0].role = "按住连射"
+	elif not basic:
+		entries.append_array(Glyph.TECHNIQUES)
+		entries.append(Glyph.AWAKENING)
 	for index in entries.size():
 		add_slot(entries[index], Vector2(23 + index * 122, 639))
-	access_button(1, "背包", "B", Vector2(875, 614), game.open_bag)
-	access_button(3, "技能", "V", Vector2(1070, 614), game.open_skills)
+	access_button(1, "人物" if basic else "背包", "B", Vector2(875, 614), game.open_bag)
+	access_button(3, "能力" if basic else "技能", "V", Vector2(1070, 614), game.open_skills)
 	var escape: Label = game.text(self, "Esc  暂停", Vector2(1184, 603), 13, PARCHMENT)
 	escape.add_theme_color_override("font_outline_color", Color("0a1819"))
 	escape.add_theme_constant_override("outline_size", 4)
@@ -36,8 +42,9 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 	tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tile)
 	var icon: Control
-	if entry.id == "jump":
-		var arrow: Label = game.text(tile, "↑", Vector2(10, 9), 28, PARCHMENT)
+	if entry.id == "jump" or (entry.id == "attack" and not Session.supports_equipment()):
+		var glyph := "➶" if Session.character_id() == "shuangzhi" else ("刀" if Session.character_id() == "xuanyan" else "剑")
+		var arrow: Label = game.text(tile, "↑" if entry.id == "jump" else glyph, Vector2(10, 9), 28, PARCHMENT)
 		arrow.size = Vector2(29, 36)
 		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		icon = arrow
@@ -64,6 +71,8 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 
 
 func update_cooldowns(cooldowns: Dictionary, awakening_points: int, avatar_remaining: float) -> void:
+	if not slots.has("golden_avatar"):
+		return
 	for technique in Glyph.TECHNIQUES:
 		var id: String = technique.id
 		var learned: bool = id in Session.profile.learned_skills
