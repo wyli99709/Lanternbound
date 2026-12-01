@@ -8,63 +8,63 @@
       "damage_multiplier": 1.0,
       "hitbox_size": [
         130,
-        140
+        175
       ],
       "hitbox_offset": [
-        60,
-        -85
+        62,
+        -98
       ],
       "active_frames": [
-        4,
-        6
+        5,
+        7
       ],
       "queue_window": [
         0.14,
-        0.38
+        0.435
       ],
-      "normal_enemy_knockback": 24
+      "normal_enemy_knockback": 30
     },
     {
       "clip": "attack_2",
       "damage_multiplier": 1.15,
       "hitbox_size": [
-        120,
-        185
+        165,
+        115
       ],
       "hitbox_offset": [
-        55,
-        -105
+        68,
+        -86
       ],
       "active_frames": [
-        4,
+        3,
         6
       ],
       "queue_window": [
         0.14,
-        0.39
+        0.455
       ],
-      "normal_enemy_knockback": 24
+      "normal_enemy_knockback": 26
     },
     {
       "clip": "attack_3",
-      "damage_multiplier": 1.4,
+      "damage_multiplier": 1.45,
       "hitbox_size": [
-        145,
-        175
+        195,
+        165
       ],
       "hitbox_offset": [
-        62,
+        45,
         -95
       ],
       "active_frames": [
-        4,
-        6
+        6,
+        9
       ],
       "queue_window": [
         0.14,
-        0.43
+        0.455
       ],
-      "normal_enemy_knockback": 48
+      "normal_enemy_knockback": 60
     }
   ],
   "air_attack": {
@@ -73,7 +73,7 @@
     "hitbox_size": [
       130,
       160
-      ],
+    ],
     "hitbox_offset": [
       55,
       -100

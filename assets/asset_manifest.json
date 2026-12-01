@@ -567,7 +567,7 @@
             768,
             640
           ],
-          "sha256": "d636782f9966ab738086704a7185ad770ac8f69cc021b92e8a41e0290a7bf4a9"
+          "sha256": "ae24dc2445a5ef93a755a506a1696a7502beafc3bbee4819033e39764d6d94a8"
         },
         "attack_1_02": {
           "path": "assets/characters/xuanyan/attack_1_02.png",
@@ -575,7 +575,7 @@
             768,
             640
           ],
-          "sha256": "0422944bb1d7a4023624a28bc6048ce45a9bfa60d4318fd723e9d35d8dcdcc6f"
+          "sha256": "48c3676e736ab57785ce9057a25839e776cd6034e6f902794f887a31efd639a0"
         },
         "attack_1_03": {
           "path": "assets/characters/xuanyan/attack_1_03.png",
@@ -583,7 +583,7 @@
             768,
             640
           ],
-          "sha256": "bb675657aee6aa8d2381213eeb4072424b9a32b8d0dc0f42000e8a0c54b6db79"
+          "sha256": "d88e4cc6c8fe4c55584aa894977af4ae5b0fe9f28037d25d275a064b51517de6"
         },
         "attack_1_04": {
           "path": "assets/characters/xuanyan/attack_1_04.png",
@@ -591,7 +591,7 @@
             768,
             640
           ],
-          "sha256": "6d301b8d19ee4f0275c2621ee2ef7e40749b17ace2a7045178ae359c154b1bf1"
+          "sha256": "829a95a7ed3d317c53b8cb576fa8eb8e7dfa2ee3db430c638c508532c2429239"
         },
         "attack_1_05": {
           "path": "assets/characters/xuanyan/attack_1_05.png",
@@ -599,7 +599,7 @@
             768,
             640
           ],
-          "sha256": "581476da5f25bf0d3470ddfe8231b12852f54324a94b233a8c23483f0b261a2b"
+          "sha256": "8b603a1aaa9af240b803e7cf5c2db31a29a336a0fba0f5de723330924d4d99ac"
         },
         "attack_1_06": {
           "path": "assets/characters/xuanyan/attack_1_06.png",
@@ -607,7 +607,7 @@
             768,
             640
           ],
-          "sha256": "dd4d39794939d3fe440affed610c21d0e86f849fd56606373aeeae706dbc032f"
+          "sha256": "d668f4ee4a3993fb90f6b4ccf541f1846cfdbf9afc2752c51cb7e0d456e3288a"
         },
         "attack_1_07": {
           "path": "assets/characters/xuanyan/attack_1_07.png",
@@ -615,7 +615,7 @@
             768,
             640
           ],
-          "sha256": "e287b361b63476c896978434573da67af3906499f6f93ce0f6703be54367e8bd"
+          "sha256": "9d1aff2c4796b43fa2944dc8e2fbfa1840e3ef1be0d0009321d534bc0e48ebda"
         },
         "attack_1_08": {
           "path": "assets/characters/xuanyan/attack_1_08.png",
@@ -623,7 +623,7 @@
             768,
             640
           ],
-          "sha256": "04bda84792159d56aa2a93f448c6989606c04feef1726ee539c279e99bd0ebee"
+          "sha256": "6dc0a9fab089714da5cadfa488099e0bb32641252c1866e43cdc3933d1a30929"
         },
         "attack_1_09": {
           "path": "assets/characters/xuanyan/attack_1_09.png",
@@ -631,7 +631,7 @@
             768,
             640
           ],
-          "sha256": "084e331cdbe757cfb209bdd12691392950a908bc796bc70a5b1746597ceec734"
+          "sha256": "eb59df15b843d298307454a06c7414763cf10f31cd38b07a2d3db897159cf4f4"
         },
         "attack_1_10": {
           "path": "assets/characters/xuanyan/attack_1_10.png",
@@ -639,7 +639,7 @@
             768,
             640
           ],
-          "sha256": "d0700e33f3fea3051e0f36a9195c6380c31dfc88c8e4c2a99d1303d677a0b9cf"
+          "sha256": "fdfaa818fe64d98b63200b2048cf5e03087fd9c4ec4503aecee6c52352488db6"
         },
         "attack_1_11": {
           "path": "assets/characters/xuanyan/attack_1_11.png",
@@ -647,7 +647,7 @@
             768,
             640
           ],
-          "sha256": "9c72dfee85c50269221cd8c843802ac74477c4500a8e71a38b20880feeface9b"
+          "sha256": "90a91a7d8791f7b1148566253e711a546fd50c278159fe8cf22f7fdcb73117af"
         },
         "attack_1_12": {
           "path": "assets/characters/xuanyan/attack_1_12.png",
@@ -655,7 +655,7 @@
             768,
             640
           ],
-          "sha256": "18d9271a92e6994f2bd16da7a7f77438d4014b7c9530a6f557d2e80f1c8f751a"
+          "sha256": "36746afe976f1dc1bfedf518bdf4f2dd6dcdc0855f7bb1d0ac0c7d3b63cce0a2"
         },
         "attack_2_01": {
           "path": "assets/characters/xuanyan/attack_2_01.png",
@@ -663,7 +663,7 @@
             768,
             640
           ],
-          "sha256": "18d9271a92e6994f2bd16da7a7f77438d4014b7c9530a6f557d2e80f1c8f751a"
+          "sha256": "140089ef4642bd864cebe05bf50535cba5699c0e83489181c95a8a974864a31b"
         },
         "attack_2_02": {
           "path": "assets/characters/xuanyan/attack_2_02.png",
@@ -671,7 +671,7 @@
             768,
             640
           ],
-          "sha256": "3e2a0f263fa8e5c0e75f601d47e1b9deb3e50c0f8ee754fd7cb8af313c3eb863"
+          "sha256": "5602cfdc2b61876a798d2e5eb920731f8867d98bac8d4001c22a24c14caf1008"
         },
         "attack_2_03": {
           "path": "assets/characters/xuanyan/attack_2_03.png",
@@ -679,7 +679,7 @@
             768,
             640
           ],
-          "sha256": "7ac9888bd5dc30cd0c9dd8f4a07fd2b0c20a960b6adb67a42a14f39050b7610d"
+          "sha256": "0271e7ae0bf2cf52d20d2fef21d4105631aa6c1e12c8f9fc40e015c34d132c7a"
         },
         "attack_2_04": {
           "path": "assets/characters/xuanyan/attack_2_04.png",
@@ -687,7 +687,7 @@
             768,
             640
           ],
-          "sha256": "8b75320831b4daeec40dc422cb066f1cce257cbacdae7806d5f60219abe761b7"
+          "sha256": "fdf19792d741e3ef75fcb9a2062bbc85ed57430ef3ca8d52489e0cebb30fb985"
         },
         "attack_2_05": {
           "path": "assets/characters/xuanyan/attack_2_05.png",
@@ -695,7 +695,7 @@
             768,
             640
           ],
-          "sha256": "705e561f372b3e75336c3d21c4c61ad1391747deefcfbe767c7390c34fde167e"
+          "sha256": "3e15abe39043fd69c3cd263a9eaf92dfc01eaea7d9151dbbf7a39f28ee7fed13"
         },
         "attack_2_06": {
           "path": "assets/characters/xuanyan/attack_2_06.png",
@@ -703,7 +703,7 @@
             768,
             640
           ],
-          "sha256": "b834ba4e9f04bf8bbf6b971fb4a888f84d15e8312ab6f83d52b5f5653bc17904"
+          "sha256": "e7264ea7c963edc340a019ceb2aa769b3dbc4cc2b3aa2f41456641f304aea5b7"
         },
         "attack_2_07": {
           "path": "assets/characters/xuanyan/attack_2_07.png",
@@ -711,7 +711,7 @@
             768,
             640
           ],
-          "sha256": "40caada0e15a74acdc9dd490860480eed5508366592bcdc23cd7a1357e2cfbf4"
+          "sha256": "558df13cb66bf19e80381a082090a7c9d4a80d415cdc64e039bc2350bf451566"
         },
         "attack_2_08": {
           "path": "assets/characters/xuanyan/attack_2_08.png",
@@ -719,7 +719,7 @@
             768,
             640
           ],
-          "sha256": "2357959471152239f049f5c7e072964c9e57699ef5327a6d1c75e4fa009fb515"
+          "sha256": "2f1b80174e8dee3290911caea4ef82ed9364906a9d40c4aa3af3ab6f010efa87"
         },
         "attack_2_09": {
           "path": "assets/characters/xuanyan/attack_2_09.png",
@@ -727,7 +727,7 @@
             768,
             640
           ],
-          "sha256": "b53ad15be44eed363b29999d53ac57bb89b1f28d0416d936eebff40d422d6d27"
+          "sha256": "a8cf4b8cfa58b07024494b27319019aebd9c5fa9d06a1c0ccd310cfd00504b9c"
         },
         "attack_2_10": {
           "path": "assets/characters/xuanyan/attack_2_10.png",
@@ -735,7 +735,7 @@
             768,
             640
           ],
-          "sha256": "268d4d3d1e740b513b3b3a3b1cd25ba9a6d1a6ec9edadca44f1eeb8d7d002a5b"
+          "sha256": "6b1aae4002e2e4a1d7849ac5a03a6d46b82565a547594dda69bc1ee42afe3532"
         },
         "attack_2_11": {
           "path": "assets/characters/xuanyan/attack_2_11.png",
@@ -743,7 +743,7 @@
             768,
             640
           ],
-          "sha256": "5fa053a78cdc1f2f1e2e12ffee666093f31c87384b4657292b47aa938c49c254"
+          "sha256": "60a9472cd7ffae7f40b8f8402f090a473d9016603f3cffe3f251b3b3c8222a5a"
         },
         "attack_2_12": {
           "path": "assets/characters/xuanyan/attack_2_12.png",
@@ -751,7 +751,7 @@
             768,
             640
           ],
-          "sha256": "18c3d343eb58631cea3701c5637279338c27755d2583bf96b0500ba5c4623cfa"
+          "sha256": "4fdb944d7c5947fdd1fb2ac6f33f77359f603c12a2d6540d54c4bbb512b6c558"
         },
         "attack_3_01": {
           "path": "assets/characters/xuanyan/attack_3_01.png",
@@ -759,7 +759,7 @@
             768,
             640
           ],
-          "sha256": "18c3d343eb58631cea3701c5637279338c27755d2583bf96b0500ba5c4623cfa"
+          "sha256": "c3ee858792b7ffc51e81fdf3968f9c891ae0ac11a8fce65f85fe6d54a928c585"
         },
         "attack_3_02": {
           "path": "assets/characters/xuanyan/attack_3_02.png",
@@ -767,7 +767,7 @@
             768,
             640
           ],
-          "sha256": "5a0f6047004d8f2434ef1a47fc67357df75cf6c4edba35ba3cbc7cadfbf0e5d5"
+          "sha256": "dc86c5f053905dc0a1ef241cc1df8ddbc85c574303b399efd113f759f9cd36fa"
         },
         "attack_3_03": {
           "path": "assets/characters/xuanyan/attack_3_03.png",
@@ -775,7 +775,7 @@
             768,
             640
           ],
-          "sha256": "6cf25d7182c9466a13eb40c1f96d054a71e36d678279404be7896f2f09cdd22e"
+          "sha256": "fd75c3cf1e704072661477bccb804d11f5b8d0a84e76c2e9ed5fa0f54a4286f9"
         },
         "attack_3_04": {
           "path": "assets/characters/xuanyan/attack_3_04.png",
@@ -783,7 +783,7 @@
             768,
             640
           ],
-          "sha256": "7f55757f00dd99d848907296122373518624f052b5c02c678e6e927b15b5114c"
+          "sha256": "e3857127047e93a38ccbf2d9ecbba8c142051c76b61fa5895e16bca6716a4d4e"
         },
         "attack_3_05": {
           "path": "assets/characters/xuanyan/attack_3_05.png",
@@ -791,7 +791,7 @@
             768,
             640
           ],
-          "sha256": "5f9cddc9792dfb20647143e49c1bf3e2207ddd1519dd0e0da24402641acbc031"
+          "sha256": "e2feafe688396d3a877b19624b0bff1bd8dbf1731831ea2ab5a7e0d186d7abc0"
         },
         "attack_3_06": {
           "path": "assets/characters/xuanyan/attack_3_06.png",
@@ -799,7 +799,7 @@
             768,
             640
           ],
-          "sha256": "d2550890f549b168d2ed4a80a7ac258bc1a22df4e9e7629acfc2d41a7c965745"
+          "sha256": "b80cbe58ec8b7207e1f4a1e4391165dac4278d7c91e683e6e939cc9899acea6f"
         },
         "attack_3_07": {
           "path": "assets/characters/xuanyan/attack_3_07.png",
@@ -807,7 +807,7 @@
             768,
             640
           ],
-          "sha256": "03f3a73d15232abf730e1c7113cb39a9bad052fd37e848e342b12c7effad6f66"
+          "sha256": "b4ec131c4db60f3f6d8d4b01a2cfb99332fd66d2b3dd2aae8ccb3ba86e5aaaf5"
         },
         "attack_3_08": {
           "path": "assets/characters/xuanyan/attack_3_08.png",
@@ -815,7 +815,7 @@
             768,
             640
           ],
-          "sha256": "aa9b96a4f9fd4d421b248e1d8233d6bb49bcfb9f2da00c1f018e3a3dd5ace826"
+          "sha256": "e7711f6f08245347335fd531eb3c4fab1e1155a801cc9c75fd0c381c944414fb"
         },
         "attack_3_09": {
           "path": "assets/characters/xuanyan/attack_3_09.png",
@@ -823,7 +823,7 @@
             768,
             640
           ],
-          "sha256": "4eefcd77832ca0a847ca28782d3154a458a98191972c48c658ee8f084f5dbf34"
+          "sha256": "2f359dda5a3d5da389158780b22487c03b269552d87e611e4e2f823c95402d2d"
         },
         "attack_3_10": {
           "path": "assets/characters/xuanyan/attack_3_10.png",
@@ -831,7 +831,7 @@
             768,
             640
           ],
-          "sha256": "417006eab3611037667116191829976902f8b7acb2023cf1bd468766fc0d3aa3"
+          "sha256": "6b3d68585b527b479ac9291ef793c7f4d18011bb294162eef6f2ddfeb1282b96"
         },
         "attack_3_11": {
           "path": "assets/characters/xuanyan/attack_3_11.png",
@@ -839,7 +839,7 @@
             768,
             640
           ],
-          "sha256": "22731673206271bdd90441b72fe1f94c47d1dff8f1cef9801272e111c562def8"
+          "sha256": "055225d6b49c2aa5b1165417a383f9ef77d540cd832b034aaf6fd8e80e5a1589"
         },
         "attack_3_12": {
           "path": "assets/characters/xuanyan/attack_3_12.png",
@@ -847,7 +847,7 @@
             768,
             640
           ],
-          "sha256": "18d9271a92e6994f2bd16da7a7f77438d4014b7c9530a6f557d2e80f1c8f751a"
+          "sha256": "c0972fc5ff000f9562b3f7ab6e328568f284395e7093de858ddd7a84113c50b0"
         },
         "attack_air_01": {
           "path": "assets/characters/xuanyan/attack_air_01.png",

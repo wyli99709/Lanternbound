@@ -1,26 +1,26 @@
 {
-  "verified_at": "2026-11-30T12:29:10+08:00",
+  "verified_at": "2026-12-01T08:40:37+08:00",
   "engine": "Godot 4.7.2",
-  "project_version": "0.2.2-dev.20261130",
+  "project_version": "0.2.3-dev.20261201",
   "status": "passed",
   "suites": {
     "xuanyan": {
-      "checks": 129,
+      "checks": 40,
       "failures": 0,
       "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\xuanyan.log",
-      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796012756_27852\\evidence\\report.json"
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796085557_25048\\evidence\\report.json"
     },
     "restart": {
-      "checks": 8,
+      "checks": 4,
       "failures": 0,
       "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\restart.log",
-      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796012756_27852\\evidence\\report.json"
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796085557_25048\\evidence\\report.json"
     },
     "visible": {
-      "checks": 147,
+      "checks": 42,
       "failures": 0,
       "log": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\visible.log",
-      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796012782_16520\\evidence\\report.json"
+      "report": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\runs\\1796085577_16884\\evidence\\report.json"
     }
   },
   "cold_import": {
@@ -32,31 +32,19 @@
     "unreachable_scripts": [],
     "original_save_files": 2,
     "changed_original_saves": [],
-    "xuanyan_frames_verified": 116,
+    "v3_attack_frames_verified": 36,
     "real_save_sha256": {
-      "slot_01.json": "7e6746e8388a351ea348962ebd4e717298df1a7c8ec7c0577d7f3e79315df0ce",
-      "slot_02.json": "fac78b07ab65a7b9cc75c62e8822c0ab2a1ca60ee61e7f1590b81db681808605"
+      "slot_01.json": "cc0c2ec4ba845713a1bf010caf596b10198ce2ad116e70a69c5bf9eb8a8bee4b",
+      "slot_02.json": "74984352d26f4782b78b3ca9851366f8f8dc5d6e553724d8983b51c31bd9e43d"
     },
     "real_save_sha256_before_equals_after": true,
     "qa_appdata_sandbox": "C:\\Users\\liwen\\Desktop\\Lanternbound\\.backups\\xuanyan-qa-20261130\\qa\\appdata"
   },
-  "cleanup": {
-    "jianghe_files_removed": [
-      "data/jianghe_animation.json",
-      "data/jianghe_combat.json",
-      "assets/characters/jianghe/ (134 frames + import caches)",
-      "scripts/sword_player.gd",
-      "scripts/sword_character_motion.gd",
-      "docs/JIANGHE_DEVELOPMENT.md"
-    ],
-    "jianghe_references_remaining_in_runtime_files": 0,
-    "unused_asset_candidates_kept_outside_project": "../角色素材候选/ (刀客_20261128、玄砚_动作重制_20261128 未采用，原样保留)"
-  },
+  "change_scope": "v3 normal-attack redo for Xuanyan (two-hand overhead chop / one-hand level half-circle / stepping full-circle spin). 36 frames replaced (attack_1/2/3), animation timings and combat parameters (active frames, hitboxes, multipliers 1.0/1.15/1.45, knockback 30/26/60) updated; attack_air and all other 80 frames unchanged; no code or save-schema changes.",
   "rollback": {
-    "git_tag": "backup/pre-xuanyan-20261130",
-    "git_commit": "088402b",
-    "note": "该标签包含绛禾最后完整状态；旧 QA 与回退包在 .backups/pre-jianghe-cleanup-20261128/ 未改动"
+    "previous_commit": "a487887",
+    "note": "v3 改动前状态；绛禾移除前的原始回退点为标签 backup/pre-xuanyan-20261130（088402b）。旧 v1 全量验收档案随 .backups 清理移除，本轮 QA 为重建后的精简回归。"
   },
-  "scope": "Character select limited to Ashuo/Xuanyan, Xuanyan opening branch, shared character/bag/skills/camp/tasks/achievements/shop/codex pages with placeholder content, three-chapter movement with start/stop run bridges, actual collision damage, ground/air hurt, mechanisms, retry, boss-finisher/results, independent per-slot saves and cross-process persistence. Staged fixtures and 1-HP boss finishing checks; not a natural basic-attack-only difficulty clear.",
-  "manual_entry": "Start the game with F5: slot 1 remains 阿烁-等级10; empty slots offer 选择阿烁/选择玄砚. Existing production slot_01 Ashuo and slot_02 saves were not changed (SHA256 verified)."
+  "scope": "Character select, Xuanyan save creation without Ashuo gear/skills, run start/stop bridges, three-hit combo damage 12/14/17 with attack_1/2/3 clips, low/high/run recover hand-offs, air slash once per flight, hurt branches, level-1 boss finisher and quest reward, Ashuo slot compatibility, cross-process persistence, real-save SHA256 protection, 36-frame SHA256 verification.",
+  "manual_entry": "Start the game with F5: slot 1 remains untouched; create or continue a Xuanyan save and play level 1 to feel the new three-hit combo. Existing production slot_01 Ashuo and slot_02 saves were not changed (SHA256 verified)."
 }
