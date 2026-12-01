@@ -112,6 +112,43 @@
         ],
         "lock_direction_during_windup": true,
         "stop_at_wall": true
+      },
+      "mortar": {
+        "windup": 0.95,
+        "active": 0.58,
+        "recovery": 0.95,
+        "cooldown": 7.5,
+        "damage": 18,
+        "flight_time": 1.15,
+        "gravity": 1200,
+        "hitbox_size": [
+          168,
+          128
+        ],
+        "lock_direction_during_windup": true
+      },
+      "slam": {
+        "windup": 0.78,
+        "active": 0.24,
+        "recovery": 0.95,
+        "cooldown": 7.0,
+        "damage": 16,
+        "hitbox_size": [
+          145,
+          76
+        ],
+        "hitbox_offset": [
+          95,
+          -38
+        ],
+        "spike_damage": 14,
+        "spike_distances": [
+          135,
+          250,
+          365
+        ],
+        "spike_step_delay": 0.13,
+        "lock_direction_during_windup": true
       }
     }
   ]

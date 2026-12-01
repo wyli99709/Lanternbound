@@ -212,7 +212,7 @@
       "hitbox_radius": 36
     },
     "tidal_spin": {
-      "name": "回潮旋舞",
+      "name": "回潮舞",
       "learn_level": 4,
       "cooldown": 7.5,
       "duration": 0.55,

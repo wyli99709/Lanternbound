@@ -4,6 +4,7 @@ const Enemy = preload("res://scripts/enemy.gd")
 const MountainTerrain = preload("res://scripts/mountain_terrain.gd")
 const Projectile = preload("res://scripts/projectile.gd")
 const SandPickup = preload("res://scripts/sand_pickup.gd")
+const ProceduralHitVFX = preload("res://scripts/procedural_hit_vfx.gd")
 signal died
 signal finished
 signal notice(text: String)
@@ -15,6 +16,8 @@ var player
 var camera: Camera2D
 var actors: Node2D
 var shots: Node2D
+var procedural_hit_vfx: ProceduralHitVFX
+var combat_hud_fx: Node2D
 var gates: Node2D
 var terrain: MountainTerrain
 var cleared: Array = []
@@ -56,6 +59,7 @@ var water_notice_shown := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
+	ensure_procedural_hit_vfx()
 	world_width = float(DB.level.world_size[0])
 	safe_shrine_x = float(DB.level.checkpoint.position[0])
 	restored_shrine_x = float(DB.level.restored_shrine.position[0])
@@ -120,6 +124,13 @@ func create_active_player() -> bool:
 		return false
 	player.arena = self
 	return true
+
+func ensure_procedural_hit_vfx() -> void:
+	if is_instance_valid(procedural_hit_vfx):
+		return
+	procedural_hit_vfx = ProceduralHitVFX.new()
+	procedural_hit_vfx.name = "ProceduralHitVFX"
+	add_child(procedural_hit_vfx)
 
 func wall(pos: Vector2, size: Vector2, parent: Node) -> StaticBody2D:
 	var body = StaticBody2D.new()

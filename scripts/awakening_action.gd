@@ -15,8 +15,6 @@ var strike_started := 0.0
 var strike_hand := Vector2.ZERO
 var made_contact := false
 
-const PITCHES := [1.0, 0.92, 1.12, 0.86, 0.96]
-
 
 func begin(hero) -> void:
 	released = 0
@@ -25,7 +23,7 @@ func begin(hero) -> void:
 	view.name = "GoldenAvatar"
 	view.z_index = 1
 	hero.add_child(view)
-	GameAudio.play_sfx(&"avatar_summon")
+	GameAudio.play_sfx(&"golden_avatar")
 
 
 func update(hero) -> void:
@@ -55,7 +53,6 @@ func release(hero, profile: Dictionary, heavy: bool, time: float) -> void:
 	made_contact = false
 	attack.next_pass()
 	Effect.emit(hero.arena, strike_origin, strike_facing, profile, strike_hand, heavy)
-	GameAudio.play_sfx(&"avatar_finisher" if heavy else &"avatar_punch", PITCHES[released])
 	hero.arena.shake = maxf(hero.arena.shake, 5.0 if heavy else 1.65)
 	released += 1
 
@@ -69,14 +66,15 @@ func strike(hero, profile: Dictionary, elapsed: float, heavy: bool) -> void:
 	var pass_hit = attack
 	pass_hit.shape.size = Vector2(maxf(1.0, leading.x - near), height)
 	for target in pass_hit.targets(hero, strike_origin + center):
-		if hero.deal_hit(target, float(profile.damage), true, false, pass_hit,
-				165.0 if heavy else 36.0, strike_facing):
+		var landed: bool = hero.deal_hit(target, float(profile.damage), true, false, pass_hit,
+			165.0 if heavy else 36.0, strike_facing)
+		if landed and not is_instance_valid(hero.arena.procedural_hit_vfx):
 			var spot: Vector2 = target.global_position
 			spot.y -= 16.0 if target.group == "moth" else 73.0
 			Effect.emit_hit(hero.arena, spot, strike_facing, heavy)
-			if not made_contact:
-				hero.arena.shake = maxf(hero.arena.shake, 8.1 if heavy else 3.55)
-				made_contact = true
+		if landed and not made_contact:
+			hero.arena.shake = maxf(hero.arena.shake, 8.1 if heavy else 3.55)
+			made_contact = true
 
 
 func update_view(hero, config: Dictionary, time: float) -> void:

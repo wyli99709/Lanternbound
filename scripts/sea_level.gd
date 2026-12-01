@@ -23,6 +23,7 @@ var navigation_gates = -1
 
 func _ready() -> void:
 	world_width = float(DB.level.world_size[0])
+	ensure_procedural_hit_vfx()
 	boss_left = float(DB.level.boss.bounds[0])
 	boss_right = float(DB.level.boss.bounds[1])
 	boss_camera_x = (boss_left+boss_right)*0.5
@@ -284,7 +285,7 @@ func enemy_defeated(enemy) -> void:
 		player.hp = mini(Session.stats().hp,player.hp+hp_gain)
 		popup(enemy.position+Vector2(0,-170),"灵砂 +%d" % enemy.config.sand,Color("e6d58a"))
 		if Session.profile.level>old:
-			var tip := "四级可免费学习 O 回潮旋舞，V 打开技能修习。" if Session.character_id() == "ashuo" else ""
+			var tip := "四级可免费学习 O 回潮舞，V 打开技能修习。" if Session.character_id() == "ashuo" else ""
 			message("升至%d级！%s" % [Session.profile.level, tip])
 	if living.is_empty(): finish_stage.call_deferred()
 

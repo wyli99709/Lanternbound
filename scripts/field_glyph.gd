@@ -10,7 +10,7 @@ const TECHNIQUES := [
 		"description": "掷出灯轮，去程与回程皆可命中。", "color": Color("96cfac"),
 	},
 	{
-		"id": "tidal_spin", "key": "O", "title": "回潮旋舞", "role": "双侧横扫",
+		"id": "tidal_spin", "key": "O", "title": "回潮舞", "role": "双侧横扫",
 		"description": "旋身挥击，同时打击左右两侧。", "color": Color("9bd6df"),
 	},
 	{

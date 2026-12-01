@@ -21,6 +21,7 @@ var patrol_side := 1
 var orbit_side := 1
 var locked := Vector2.ZERO
 var aim := Vector2.LEFT
+var jump_cooldown := 0.0
 
 func _ready() -> void:
 	config = MOBS[kind]
@@ -40,6 +41,7 @@ func _physics_process(delta: float) -> void:
 	if dead or arena.player.dead or arena.cutscene_active:
 		return
 	advance_feedback(delta)
+	jump_cooldown = maxf(0.0, jump_cooldown - delta)
 	timer -= delta
 	var hero: Vector2 = arena.player.position
 	if state != "seek" and timer <= 0.0:
@@ -55,6 +57,20 @@ func update_ground(hero: Vector2, delta: float) -> void:
 	var dx := hero.x - position.x
 	var dy := hero.y - position.y
 	var speed := 0.0
+	if state == "seek" and footing != null and jump_cooldown <= 0.0:
+		var target_platform = arena.floor_platform(arena.player)
+		var target_is_grounded: bool = target_platform != null
+		var target_is_different_platform: bool = target_is_grounded and target_platform != footing
+		var at_edge: bool = position.x <= footing.left() + 28.0 or position.x >= footing.right() - 28.0
+		var target_is_lower: bool = target_is_different_platform and target_platform.position.y > footing.position.y + 24.0
+		var target_is_upper: bool = target_is_different_platform and target_platform.position.y < footing.position.y - 24.0
+		if target_is_grounded and (target_is_upper or (at_edge and target_is_lower and absf(dx) > 34.0)):
+			facing = 1 if dx >= 0.0 else -1
+			velocity.y = -560.0
+			velocity.x = facing * 210.0
+			jump_cooldown = 0.9
+			move_and_slide()
+			return
 	match state:
 		"seek":
 			if footing != null:
@@ -200,6 +216,20 @@ func _draw() -> void:
 		return
 	if hp < max_hp:
 		var height := -128.0 if kind == "banner" else -110.0
-		draw_rect(Rect2(-26, height, 52, 5), Color("34273f"))
-		draw_rect(Rect2(-25, height + 1.0, 50.0 * display_hp / max_hp, 3), Color("f4d599"))
-		draw_rect(Rect2(-25, height + 1.0, 50.0 * hp / max_hp, 3), Color("eda669"))
+		draw_segmented_bar(display_hp, height)
+
+func draw_segmented_bar(trail_value: float, height: float) -> void:
+	var rect := Rect2(-38.0, height, 76.0, 7.0)
+	var inner := rect.grow(-1.0)
+	var filled := roundf(inner.size.x * clampf(float(hp) / max_hp, 0.0, 1.0))
+	var trailing := roundf(inner.size.x * clampf(trail_value / max_hp, 0.0, 1.0))
+	draw_rect(rect, Color("544161"))
+	draw_rect(inner, Color("151221"))
+	if trailing > filled:
+		draw_rect(Rect2(inner.position + Vector2(filled, 0), Vector2(trailing - filled, inner.size.y)), Color("ffc8ab"))
+	if filled > 0:
+		draw_rect(Rect2(inner.position, Vector2(filled, inner.size.y)), Color("e04351"))
+		draw_rect(Rect2(inner.position, Vector2(filled, 1)), Color("ffadb4"))
+	for cell in range(1, 10):
+		var divider := roundf(inner.size.x * cell / 10.0)
+		draw_rect(Rect2(inner.position + Vector2(divider, 0), Vector2(1, inner.size.y)), Color("170d19"))

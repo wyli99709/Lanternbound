@@ -248,6 +248,8 @@ func start_action(kind: String, config: Dictionary) -> void:
 	wheel_catch_remaining = 0.0
 	if kind == "attack":
 		GameAudio.play_sfx(StringName("swing_%d" % (combo + 1)))
+	elif kind == "air":
+		GameAudio.play_sfx(&"swing_1")
 	elif kind in ["dash", "lantern_wheel", "tidal_spin"]:
 		GameAudio.play_sfx(StringName(kind))
 	if config.has("hitbox_size"):
@@ -337,9 +339,17 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 	var landed = target.hp<before_hp
 	if landed:
 		Session.note_hit()
+		if is_instance_valid(arena.combat_hud_fx):
+			var popup_at: Vector2 = target.global_position + Vector2(0, -38 if target.group == "moth" else -105)
+			if arena.combat_hud_fx.record_hit(popup_at, before_hp - target.hp, cooldowns, direction):
+				GameAudio.play_sfx(&"cooldown_ready")
 		if state == "attack" and not skill:
 			GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
-		if burst or not has_own_impact:
+		elif state == "air" and not skill:
+			GameAudio.play_sfx(&"hit_1")
+		if is_instance_valid(arena.procedural_hit_vfx) and (skill or state in ["attack", "air"]):
+			arena.procedural_hit_vfx.emit(target, direction, skill or (state == "attack" and combo == 2))
+		elif burst or not has_own_impact:
 			var point = Vector2(clampf(global_position.x,target.global_position.x-32,target.global_position.x+32),target.global_position.y+(-20 if target.group=="moth" else -75))
 			if burst: point.x = target.global_position.x
 			VFX.emit(arena,point,"burst" if burst else "impact",direction,1.25 if mark else 0.8)

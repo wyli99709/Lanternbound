@@ -100,6 +100,7 @@ func _ready() -> void:
 	body.position.y = -shape.size.y/2
 	add_child(body)
 	var hurtbox = Area2D.new()
+	hurtbox.name = "HurtBox"
 	hurtbox.collision_layer = 16
 	hurtbox.collision_mask = 0
 	var hurt_shape = CollisionShape2D.new()
@@ -675,7 +676,8 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 			stagger_cooldown = 1.75
 			velocity.x = direction*120.0
 			set_mob_state("stagger", 0.26)
-	arena.popup(position+Vector2(-20,-140),str(amount),Color("fff2bb"))
+	if not is_instance_valid(arena.combat_hud_fx):
+		arena.popup(position+Vector2(-20,-140),str(amount),Color("fff2bb"))
 	if hp<=0:
 		dead = true
 		if is_instance_valid(cast_fx): cast_fx.hide()
@@ -706,6 +708,20 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO,48 if kind=="dragon" else 35,Color(0.01,0.07,0.1,alpha))
 		draw_set_transform(Vector2.ZERO)
 	if hp<max_hp and kind!="dragon":
-		draw_rect(Rect2(-30,-150,60,5),Color("142f39"))
-		draw_rect(Rect2(-30,-150,60*float(display_hp)/max_hp,5),Color("e5b970"))
-		draw_rect(Rect2(-30,-150,60*float(hp)/max_hp,5),Color("96d7cd"))
+		draw_segmented_bar(display_hp)
+
+func draw_segmented_bar(trail_value: float) -> void:
+	var rect := Rect2(-38.0, -150.0, 76.0, 7.0)
+	var inner := rect.grow(-1.0)
+	var filled := roundf(inner.size.x * clampf(float(hp) / max_hp, 0.0, 1.0))
+	var trailing := roundf(inner.size.x * clampf(trail_value / max_hp, 0.0, 1.0))
+	draw_rect(rect, Color("544161"))
+	draw_rect(inner, Color("151221"))
+	if trailing > filled:
+		draw_rect(Rect2(inner.position + Vector2(filled, 0), Vector2(trailing - filled, inner.size.y)), Color("ffc8ab"))
+	if filled > 0:
+		draw_rect(Rect2(inner.position, Vector2(filled, inner.size.y)), Color("e04351"))
+		draw_rect(Rect2(inner.position, Vector2(filled, 1)), Color("ffadb4"))
+	for cell in range(1, 10):
+		var divider := roundf(inner.size.x * cell / 10.0)
+		draw_rect(Rect2(inner.position + Vector2(divider, 0), Vector2(1, inner.size.y)), Color("170d19"))

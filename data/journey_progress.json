@@ -20,7 +20,7 @@
     {"id":"a_03","category":"战斗","title":"踏云逐光","description":"云顶归灯取得甲或至尊评级。","points":15,"condition":"grade","level":"level_03"},
     {"id":"supreme","category":"战斗","title":"灯火无双","description":"任意一关取得至尊评级。","points":25,"condition":"supreme"},
     {"id":"no_death","category":"战斗","title":"一路无恙","description":"任意一关从入口到通关，全程没有倒下。","points":15,"condition":"no_death"},
-    {"id":"four_skills","category":"成长","title":"四技融通","description":"学会踏灯击、回灯轮、回潮旋舞和坠日斩。","points":10,"condition":"skills"},
+    {"id":"four_skills","category":"成长","title":"四技融通","description":"学会踏灯击、回灯轮、回潮舞和坠日斩。","points":10,"condition":"skills"},
     {"id":"awakening","category":"成长","title":"心灯初醒","description":"累计十点觉醒，解锁归灯金身。","points":20,"condition":"awakening"},
     {"id":"three_armors","category":"收藏","title":"山海行装","description":"拥有铜纹护甲、流云银甲和归明金甲。","points":15,"condition":"armors"}
   ],
