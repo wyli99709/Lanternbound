@@ -67,7 +67,8 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	if clock<warning:
-		queue_redraw()
+		if not boss_attack:
+			queue_redraw()
 		return
 	if not activated:
 		activated = true
@@ -120,7 +121,8 @@ func _physics_process(delta: float) -> void:
 			play_hit_sound()
 			if is_instance_valid(visual_fx): visual_fx.impact(hurt.intersection(attack).get_center())
 			if kind in ["pearl","spear"]: queue_free()
-	queue_redraw()
+	if not boss_attack:
+		queue_redraw()
 
 func damage_rect() -> Rect2:
 	if boss_attack:

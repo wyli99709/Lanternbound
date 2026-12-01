@@ -43,7 +43,7 @@ func _physics_process(_delta: float) -> void:
 			subject.arena.shake = maxf(subject.arena.shake,2.2)
 	if ready_ and subject.kind in ["pearl","wave"]:
 		history.append(subject.position)
-		if history.size()>22: history.pop_front()
+		if history.size()>14: history.pop_front()
 	refresh()
 	queue_redraw()
 
@@ -94,11 +94,11 @@ func _draw() -> void:
 					var offset = Vector2(0,-lane*6)
 					draw_line(a+offset,b+offset,Color(cyan,p*0.38),2.6-lane,true)
 			else:
-				draw_line(a,b,Color(0.20,0.14,0.85,p*p*0.40),p*55+1,true)
-				draw_line(a,b,Color(cyan,p*p*0.70),p*29+1,true)
+				draw_line(a,b,Color(0.20,0.14,0.85,p*p*0.40),p*55+1,false)
+				draw_line(a,b,Color(cyan,p*p*0.70),p*29+1,false)
 				var offset_a = Vector2(0,sin(t*18+(i-1)*0.6)*p*4)
 				var offset_b = Vector2(0,sin(t*18+i*0.6)*p*4)
-				draw_line(a+offset_a,b+offset_b,Color(0.85,1,1,p*0.9),p*7+0.5,true)
+				draw_line(a+offset_a,b+offset_b,Color(0.85,1,1,p*0.9),p*7+0.5,false)
 	if subject.kind=="column" and not ready_:
 		var p = clampf(t/maxf(subject.warning,0.001),0,1)
 		for i in 9:

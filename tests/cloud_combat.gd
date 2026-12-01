@@ -220,6 +220,7 @@ func beat_stag() -> bool:
 	if not is_instance_valid(boss):
 		check(false, "the summit encounter spawns")
 		return false
+	check(game.boss_title.text == "曜角云鹿", "top UI boss title shows Stag for stage 3")
 	var moves_before: Dictionary = {}
 	var damage_taken: Dictionary = {}
 	var hp_before: int = hero.hp

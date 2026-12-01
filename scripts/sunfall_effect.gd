@@ -31,7 +31,7 @@ var lifetime: float
 
 
 static func emit(arena: Node2D, world_at: Vector2, effect: Kind, direction: int, index := 0) -> void:
-	var fx = load("res://scripts/sunfall_effect.gd").new()
+	var fx = new()
 	fx.kind = effect
 	fx.facing = direction
 	fx.cut = index

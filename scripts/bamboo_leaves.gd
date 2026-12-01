@@ -1,5 +1,9 @@
 extends Control
 
+static var leaf_poly := PackedVector2Array([
+	Vector2(-0.6, 0.0), Vector2(-0.18, -0.15), Vector2(0.3, -0.12),
+	Vector2(0.65, 0.0), Vector2(0.1, 0.14), Vector2(-0.35, 0.08),
+])
 var leaves: Array = []
 var elapsed = 0.0
 var wind_strength = 0.85
@@ -34,9 +38,9 @@ func _draw() -> void:
 		var angle = leaf.phase+elapsed*leaf.turn+sin(elapsed*0.8+leaf.phase)*0.6
 		var length = float(leaf.length)
 		var color = Color(0.37,0.52,0.23,leaf.alpha)
-		draw_set_transform(p,angle,Vector2(0.35+0.65*absf(sin(elapsed*1.4+leaf.phase)),1))
-		draw_colored_polygon(PackedVector2Array([Vector2(-0.6*length,0),Vector2(-0.18*length,-0.15*length),Vector2(0.3*length,-0.12*length),Vector2(0.65*length,0),Vector2(0.1*length,0.14*length),Vector2(-0.35*length,0.08*length)]),color)
-		draw_line(Vector2(-length*0.45,0),Vector2(length*0.45,0),Color(0.7,0.73,0.39,leaf.alpha*0.5),0.7,true)
+		draw_set_transform(p,angle,Vector2((0.35+0.65*absf(sin(elapsed*1.4+leaf.phase)))*length,length))
+		draw_colored_polygon(leaf_poly,color)
+		draw_line(Vector2(-0.45,0),Vector2(0.45,0),Color(0.7,0.73,0.39,leaf.alpha*0.5),0.7/length,true)
 	draw_set_transform(Vector2.ZERO)
 
 func draw_canopy() -> void:

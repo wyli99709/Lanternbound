@@ -2,6 +2,7 @@ extends CharacterBody2D
 
 const Art = preload("res://scripts/cloud_art.gd")
 const Hit = preload("res://scripts/hit.gd")
+const PixelHpBar = preload("res://scripts/pixel_hp_bar.gd")
 
 var arena
 var kind: String
@@ -18,6 +19,8 @@ var hurtbox: Area2D
 var clock := 0.0
 var flash := 0.0
 var display_hp: float = 0.0
+var bar_hit_age := 1.0
+var bar_trail_start := 0.0
 
 func build(body_size: Vector2, hurt_size: Vector2, world_collision: bool) -> void:
 	max_hp = hp
@@ -50,7 +53,11 @@ func advance_feedback(delta: float) -> void:
 	clock += delta
 	mark_time = maxf(0, mark_time - delta)
 	flash = maxf(0, flash - delta)
-	display_hp = move_toward(display_hp,float(hp),delta*maxf(40.0,float(max_hp)*3.0))
+	if is_instance_valid(arena.combat_hud_fx):
+		bar_hit_age += delta
+		display_hp = lerpf(bar_trail_start, float(hp), smoothstep(0.42, 0.85, bar_hit_age))
+	else:
+		display_hp = move_toward(display_hp, float(hp), delta * maxf(40.0, float(max_hp) * 3.0))
 
 func present(pose: String, authored_facing: int) -> void:
 	Art.pose(sprite, kind, pose)
@@ -65,7 +72,12 @@ func take_damage(amount: int, direction: int = 1, knock: float = 0.0, burst: boo
 	var damage := damage_received(amount)
 	if damage <= 0:
 		return false
+	var previous_hp := hp
 	hp = maxi(0, hp - damage)
+	if hp < previous_hp and is_instance_valid(arena.combat_hud_fx):
+		bar_trail_start = maxf(display_hp, float(previous_hp))
+		display_hp = bar_trail_start
+		bar_hit_age = 0.0
 	flash = 0.12
 	var text_height := -261.0 if group == "boss" else -136.0
 	if not is_instance_valid(arena.combat_hud_fx):
@@ -80,7 +92,11 @@ func take_damage(amount: int, direction: int = 1, knock: float = 0.0, burst: boo
 		fade.chain().tween_callback(queue_free)
 	else:
 		react_to_hit(direction, knock, burst)
+	queue_redraw()
 	return true
+
+func draw_segmented_bar(bar_size: Vector2, height: float, opacity: float = 1.0) -> void:
+	PixelHpBar.draw(self, bar_size, height, float(hp), display_hp, float(max_hp), bar_hit_age, opacity)
 
 func damage_received(amount: int) -> int:
 	return amount

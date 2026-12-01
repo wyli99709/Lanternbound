@@ -88,12 +88,13 @@ func update_slot(id: String, learned: bool, locked: String, seconds: float, tota
 		slot.icon.modulate = Color.WHITE if learned else Color("afb6b8d4")
 		slot.lock.visible = not learned
 		slot.status.add_theme_color_override("font_color", slot.accent if learned else LOCKED)
-	if learned:
-		slot.status.text = "冷却 %.1fs" % seconds if seconds > 0.0 else "就绪"
-	else:
-		slot.status.text = locked
+	var next_status := ("冷却 %.1fs" % seconds if seconds > 0.0 else "就绪") if learned else locked
+	if slot.status.text != next_status:
+		slot.status.text = next_status
 	var fraction := 1.0 - seconds / total if learned and seconds > 0.0 else float(learned)
-	slot.fill.size.x = TRACK_WIDTH * clampf(fraction, 0.0, 1.0)
+	var next_width := TRACK_WIDTH * clampf(fraction, 0.0, 1.0)
+	if absf(slot.fill.size.x - next_width) > 0.25:
+		slot.fill.size.x = next_width
 
 
 func keycap(parent: Node, caption: String, at: Vector2) -> void:

@@ -5,14 +5,23 @@ const ROOT = "res://assets/sea/dragon/vfx_v2/"
 static var white: GradientTexture2D
 static var sheets: Dictionary = {}
 
-static func quad(parent: Node, pos: Vector2, size: Vector2) -> Sprite2D:
-	if white==null:
+static func ensure_white() -> void:
+	if white == null:
 		white = GradientTexture2D.new()
 		white.width = 2
 		white.height = 2
 		var gradient = Gradient.new()
-		gradient.colors = PackedColorArray([Color.WHITE,Color.WHITE])
+		gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE])
 		white.gradient = gradient
+
+static func warm_up() -> void:
+	ensure_white()
+	for kind in ["pearl", "jet", "wave", "column", "pool", "splash", "burst"]:
+		if not sheets.has(kind):
+			sheets[kind] = load(ROOT + kind + ".png")
+
+static func quad(parent: Node, pos: Vector2, size: Vector2) -> Sprite2D:
+	ensure_white()
 	var sprite = Sprite2D.new()
 	sprite.texture = white
 	sprite.position = pos

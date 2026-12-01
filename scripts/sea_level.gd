@@ -254,6 +254,8 @@ func start_boss() -> void:
 	lock_bounds(Vector2(boss_left,boss_right))
 	player.hp = Session.stats().hp
 	player.velocity = Vector2.ZERO
+	SeaEnemy.Motion.warm_up()
+	SeaEnemy.DragonFx.Art.warm_up()
 	boss_dialogue_pending = true
 	dialogue_requested.emit(DB.level.boss.dialogue)
 
@@ -329,13 +331,13 @@ func _draw() -> void:
 	var draw_started = Time.get_ticks_usec()
 	var visible_range = 700.0 / camera.zoom.x if camera != null else INF
 	var opacity = 0.22 * lerpf(0.45, 1.0, background_motion.activity)
-	for i in 130:
-		var y = fposmod(i * 73 - elapsed * (12 + i % 5 * 6), 1000.0)
+	for i in 72:
+		var y = fposmod(i * 131 - elapsed * (12 + i % 5 * 6), 1000.0)
 		var drift = (1000.0 - y) * 0.095 + sin(elapsed * 0.68 + i * 0.71) * 7.0
-		var x = fposmod(i * 127 + drift, world_width)
+		var x = fposmod(i * 227 + drift, world_width)
 		if camera != null and absf(x - camera.position.x) > visible_range:
 			continue
 		var fade = smoothstep(0.0, 55.0, minf(y, 1000.0 - y))
-		draw_arc(Vector2(x, y), 2 + i % 4, 0, TAU, 12, Color(0.7, 0.95, 1, opacity * fade), 1, true)
+		draw_arc(Vector2(x, y), 2 + i % 4, 0, TAU, 8, Color(0.7, 0.95, 1, opacity * fade), 1, false)
 	last_draw_usec = Time.get_ticks_usec()-draw_started
 	redraw_count+=1

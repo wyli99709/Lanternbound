@@ -279,6 +279,8 @@ func _ready() -> void:
 	level.active = {"id":"test"}
 	level.boss = level.spawn_sea_enemy("dragon",Vector2(14970,620))
 	level.boss.set_physics_process(false)
+	await frames(2)
+	check(game.boss_title.text == "沉灯螭龙", "top UI boss title shows Dragon for stage 2")
 	level.boss.state = "windup"
 	level.player.cooldowns.tidal_spin = 0
 	level.player.try_skill("tidal_spin")

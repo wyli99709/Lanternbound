@@ -8,6 +8,7 @@ var ground: Sprite2D
 var progress = 0.0
 var charge_glow: Sprite2D
 var charge_alpha = 0.0
+var was_drawing := false
 
 func _ready() -> void:
 	z_index = 3
@@ -41,7 +42,10 @@ func refresh() -> void:
 		ground.material.set_shader_parameter("age",subject.clock)
 		ground.material.set_shader_parameter("progress",progress)
 		ground.material.set_shader_parameter("opacity",0.55+progress*0.45)
-	queue_redraw()
+	var active_draw: bool = charge.visible or subject.phase == 2
+	if active_draw or was_drawing:
+		queue_redraw()
+	was_drawing = active_draw
 
 func _draw() -> void:
 	if subject.dead: return

@@ -216,20 +216,4 @@ func _draw() -> void:
 		return
 	if hp < max_hp:
 		var height := -128.0 if kind == "banner" else -110.0
-		draw_segmented_bar(display_hp, height)
-
-func draw_segmented_bar(trail_value: float, height: float) -> void:
-	var rect := Rect2(-38.0, height, 76.0, 7.0)
-	var inner := rect.grow(-1.0)
-	var filled := roundf(inner.size.x * clampf(float(hp) / max_hp, 0.0, 1.0))
-	var trailing := roundf(inner.size.x * clampf(trail_value / max_hp, 0.0, 1.0))
-	draw_rect(rect, Color("544161"))
-	draw_rect(inner, Color("151221"))
-	if trailing > filled:
-		draw_rect(Rect2(inner.position + Vector2(filled, 0), Vector2(trailing - filled, inner.size.y)), Color("ffc8ab"))
-	if filled > 0:
-		draw_rect(Rect2(inner.position, Vector2(filled, inner.size.y)), Color("e04351"))
-		draw_rect(Rect2(inner.position, Vector2(filled, 1)), Color("ffadb4"))
-	for cell in range(1, 10):
-		var divider := roundf(inner.size.x * cell / 10.0)
-		draw_rect(Rect2(inner.position + Vector2(divider, 0), Vector2(1, inner.size.y)), Color("170d19"))
+		draw_segmented_bar(Vector2(76, 7), height)

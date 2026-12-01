@@ -170,7 +170,7 @@ func is_validation_launch() -> bool:
 	if "--audio-test" in OS.get_cmdline_user_args(): return true
 	if "--opening-boot-test" in OS.get_cmdline_user_args(): return false
 	for arg in OS.get_cmdline_user_args():
-		if arg in ["--performance-probe","--vfx-test","--sunfall-test","--awakening-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--boss-wisp-test","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
+		if arg in ["--performance-probe","--vfx-test","--sunfall-test","--awakening-test","--sea-test","--sea-preview","--journal-test","--test-drive","--rules","--boss-wisp-test","--boss-skills-test","--feedback-test","--anim-preview","--shop-test","--ending-test","--weapon-test","--ui-smoke"]: return true
 	return false
 
 func show_opening(allow_skip: bool) -> void:
@@ -557,7 +557,8 @@ func build_hud() -> void:
 	feedback.arena = level
 	hud.add_child(feedback)
 	level.combat_hud_fx = feedback
-	var boss_name: String = "沉灯螭龙" if current_level_id == "level_02" else DB.level.boss.get("name", "曜角云鹿")
+	var default_boss_name: String = ["竹甲守卫", "沉灯螭龙", "曜角云鹿"][chapter_index()]
+	var boss_name: String = str(DB.level.get("boss", {}).get("name", default_boss_name))
 	boss_title = text(hud, boss_name, Vector2(420,111), 23)
 	boss_title.size.x = 440
 	boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -589,14 +590,22 @@ func _process(delta: float) -> void:
 		return
 	var p = Session.profile
 	var st = Session.stats()
-	hud_text.text = "阿烁      灵砂 %d" % p.materials.spirit_sand
-	portrait_level.text = str(p.level)
-	hp_text.text = "HP   %d / %d" % [level.player.hp,st.hp]
+	var next_hud_text := "阿烁      灵砂 %d" % p.materials.spirit_sand
+	if hud_text.text != next_hud_text:
+		hud_text.text = next_hud_text
+	var next_lvl := str(p.level)
+	if portrait_level.text != next_lvl:
+		portrait_level.text = next_lvl
+	var next_hp_text := "HP   %d / %d" % [level.player.hp,st.hp]
+	if hp_text.text != next_hp_text:
+		hp_text.text = next_hp_text
 	hp_bar.max_value = st.hp
 	hp_bar.value = level.player.hp
 	xp_bar.max_value = DB.growth.xp_to_next_level.get(str(int(p.level)),1)
 	xp_bar.value = p.xp
-	xp_text.text = "EXP   %d / %d" % [p.xp,int(xp_bar.max_value)] if p.level<DB.growth.max_level else "EXP   已达最高等级"
+	var next_xp_text := "EXP   %d / %d" % [p.xp,int(xp_bar.max_value)] if p.level<DB.growth.max_level else "EXP   已达最高等级"
+	if xp_text.text != next_xp_text:
+		xp_text.text = next_xp_text
 	var learned = 0
 	var ready = 0
 	var skill_states: Array = []
@@ -615,9 +624,14 @@ func _process(delta: float) -> void:
 	learned += int(avatar_unlocked)
 	ready += int(avatar_ready)
 	status_frame.update_skills(skill_states)
-	readiness_text.text = "技能就绪  %d / %d" % [ready,learned]
-	readiness_text.tooltip_text = "已学技能中，冷却完成并可使用的数量；每个技能的冷却见底部图标。"
-	objective.text = current_objective()
+	var next_readiness := "技能就绪  %d / %d" % [ready,learned]
+	if readiness_text.text != next_readiness:
+		readiness_text.text = next_readiness
+	if readiness_text.tooltip_text.is_empty():
+		readiness_text.tooltip_text = "已学技能中，冷却完成并可使用的数量；每个技能的冷却见底部图标。"
+	var next_obj := current_objective()
+	if objective.text != next_obj:
+		objective.text = next_obj
 	var avatar_remaining := 0.0
 	if level.player.state == "golden_avatar":
 		avatar_remaining = maxf(0.0, float(DB.combat.awakening.duration) - level.player.action_time)

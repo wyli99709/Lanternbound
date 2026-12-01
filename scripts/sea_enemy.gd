@@ -8,6 +8,7 @@ const CastFx = preload("res://scripts/dragon_cast_fx.gd")
 const CastLayout = preload("res://scripts/dragon_cast_layout.gd")
 const MobPose = preload("res://scripts/sea_enemy_pose.gd")
 const Navigation = preload("res://scripts/sea_navigation.gd")
+const PixelHpBar = preload("res://scripts/pixel_hp_bar.gd")
 const MOBS = {
 	"crab": {"hp": 192, "damage": 16, "xp": 32, "sand": 6, "windup": 0.56, "strike": 0.25, "recover": 0.80, "notice_y": 72.0},
 	"shrimp": {"hp": 144, "damage": 14, "xp": 34, "sand": 7, "windup": 0.62, "strike": 0.22, "recover": 0.74, "notice_y": 104.0},
@@ -62,6 +63,9 @@ var stagger_cooldown = 0.0
 var tide_cooldown = 0.0
 var shadow_drop = 0.0
 var display_hp: float = 0.0
+var bar_hit_age := 1.0
+var bar_trail_start := 0.0
+var hurtbox: Area2D
 
 func _ready() -> void:
 	spawned_frame = Engine.get_physics_frames()
@@ -88,7 +92,7 @@ func _ready() -> void:
 	body.shape = shape
 	body.position.y = -shape.size.y/2
 	add_child(body)
-	var hurtbox = Area2D.new()
+	hurtbox = Area2D.new()
 	hurtbox.name = "HurtBox"
 	hurtbox.collision_layer = 16
 	hurtbox.collision_mask = 0
@@ -98,8 +102,13 @@ func _ready() -> void:
 	hurtbox.add_child(hurt_shape)
 	add_child(hurtbox)
 	if kind=="dragon":
+		Motion.warm_up()
+		DragonFx.Art.warm_up()
 		sprite = Sprite2D.new()
 		sprite.texture = Art.texture(kind)
+		var waterline := ShaderMaterial.new()
+		waterline.shader = Motion.SUBMERGE
+		sprite.set_meta("waterline", waterline)
 		add_child(sprite)
 		cast_fx = CastFx.new()
 		cast_fx.subject = self
@@ -117,7 +126,11 @@ func _physics_process(delta: float) -> void:
 	timer-=delta
 	mark_time = maxf(0,mark_time-delta)
 	flash = maxf(0,flash-delta)
-	display_hp = move_toward(display_hp,float(hp),delta*maxf(40.0,float(max_hp)*3.0))
+	if is_instance_valid(arena.combat_hud_fx):
+		bar_hit_age += delta
+		display_hp = lerpf(bar_trail_start, float(hp), smoothstep(0.42, 0.85, bar_hit_age))
+	else:
+		display_hp = move_toward(display_hp,float(hp),delta*maxf(40.0,float(max_hp)*3.0))
 	var previous_x = position.x
 	if kind=="dragon":
 		update_dragon(delta)
@@ -542,7 +555,12 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 	if dead or state=="dive": return false
 	if kind=="crab" and state in ["idle", "windup"] and direction==-facing and not burst: amount = maxi(1,roundi(amount*0.65))
 	if kind=="dragon" and state=="recover": amount = roundi(amount*1.2)
+	var previous_hp: int = int(hp)
 	hp = maxi(0,hp-amount)
+	if hp < previous_hp and is_instance_valid(arena.combat_hud_fx):
+		bar_trail_start = maxf(display_hp, float(previous_hp))
+		display_hp = bar_trail_start
+		bar_hit_age = 0.0
 	recent_damage+=amount
 	flash = 0.12
 	if kind!="dragon":
@@ -560,11 +578,14 @@ func take_damage(amount: int, direction: int=1, knock: float=0, burst: bool=fals
 		dead = true
 		if is_instance_valid(cast_fx): cast_fx.hide()
 		collision_layer = 0
+		if is_instance_valid(hurtbox):
+			hurtbox.set_deferred("collision_layer", 0)
 		arena.enemy_defeated(self)
 		var visual: CanvasItem = sprite if kind=="dragon" else mob_pose
 		var tween = create_tween()
 		tween.tween_property(visual,"modulate:a",0,0.35)
 		tween.tween_callback(queue_free)
+	queue_redraw()
 	return true
 
 func countered() -> void:
@@ -585,21 +606,17 @@ func _draw() -> void:
 		draw_set_transform(Vector2(0,shadow_drop),0,Vector2(1,0.2))
 		draw_circle(Vector2.ZERO,48 if kind=="dragon" else 35,Color(0.01,0.07,0.1,alpha))
 		draw_set_transform(Vector2.ZERO)
-	if hp<max_hp and kind!="dragon":
+	if kind=="dragon":
+		var bar_alpha := 1.0
+		if state=="dive":
+			bar_alpha = 1.0 - smoothstep(0.0, 0.22, action_clock)
+		elif state=="recover" and move_name=="dive":
+			bar_alpha = smoothstep(0.0, 0.25, action_clock)
+		draw_segmented_bar(display_hp, bar_alpha)
+	elif hp<max_hp:
 		draw_segmented_bar(display_hp)
 
-func draw_segmented_bar(trail_value: float) -> void:
-	var rect := Rect2(-38.0, -150.0, 76.0, 7.0)
-	var inner := rect.grow(-1.0)
-	var filled := roundf(inner.size.x * clampf(float(hp) / max_hp, 0.0, 1.0))
-	var trailing := roundf(inner.size.x * clampf(trail_value / max_hp, 0.0, 1.0))
-	draw_rect(rect, Color("544161"))
-	draw_rect(inner, Color("151221"))
-	if trailing > filled:
-		draw_rect(Rect2(inner.position + Vector2(filled, 0), Vector2(trailing - filled, inner.size.y)), Color("ffc8ab"))
-	if filled > 0:
-		draw_rect(Rect2(inner.position, Vector2(filled, inner.size.y)), Color("e04351"))
-		draw_rect(Rect2(inner.position, Vector2(filled, 1)), Color("ffadb4"))
-	for cell in range(1, 10):
-		var divider := roundf(inner.size.x * cell / 10.0)
-		draw_rect(Rect2(inner.position + Vector2(divider, 0), Vector2(1, inner.size.y)), Color("170d19"))
+func draw_segmented_bar(trail_value: float, opacity: float = 1.0) -> void:
+	var bar_size := Vector2(120, 10) if kind == "dragon" else Vector2(76, 7)
+	var height := -240.0 if kind == "dragon" else -150.0
+	PixelHpBar.draw(self, bar_size, height, float(hp), trail_value, float(max_hp), bar_hit_age, opacity)

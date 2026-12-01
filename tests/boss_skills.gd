@@ -47,6 +47,7 @@ func run() -> void:
 	await frames(4)
 
 	# 1. Skill 1: Wisp Cast (sigil + pose + wisps + pop)
+	check(game.boss_title.text == "竹甲守卫", "top UI boss title shows Bamboo Guardian for stage 1")
 	boss.take_damage(180)
 	check(boss.phase == "wisp_cast", "wisp cast triggers at 20% threshold")
 	check(get_tree().get_nodes_in_group("boss_sigil_vfx").size() == 1, "ground sigil spawns beneath boss")

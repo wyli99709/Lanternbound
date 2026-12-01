@@ -46,6 +46,12 @@ func _ready() -> void:
 	if "--audio-test" in OS.get_cmdline_user_args():
 		save_path = "res://validation/audio/save.json"
 		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/audio"))
+	elif "--boss-wisp-test" in OS.get_cmdline_user_args():
+		save_path = "res://validation/boss_wisp/save.json"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/boss_wisp"))
+	elif "--boss-skills-test" in OS.get_cmdline_user_args():
+		save_path = "res://validation/boss_skills/save.json"
+		DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path("res://validation/boss_skills"))
 	load_game()
 	if save_path!="user://journey.json": presentation_path = save_path.get_basename()+"_presentation.json"
 	load_presentation()
