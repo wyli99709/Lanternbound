@@ -3,6 +3,7 @@ extends Node2D
 const Hit = preload("res://scripts/hit.gd")
 const Brush = preload("res://scripts/brush_trail.gd")
 const Ornament = preload("res://scripts/combat_ornaments.gd")
+const BambooEnemyVFX = preload("res://scripts/bamboo_enemy_vfx.gd")
 const WHEEL_GOLD := Color("ffaf48")
 const WHEEL_JADE := Color("58cbbb")
 const WHEEL_CORE := Color("fff3cd")
@@ -17,6 +18,8 @@ var hit
 const VFX = preload("res://scripts/vfx_art.gd")
 var trail_points := PackedVector2Array()
 var wheel_clock := 0.0
+var orb_clock := 0.0
+var orb_radius := 10.0
 var turn_flash := 0.0
 
 func _ready() -> void:
@@ -27,6 +30,7 @@ func _ready() -> void:
 		z_index = 2
 	else:
 		lifetime = owner_actor.config.projectile_lifetime
+		orb_radius = float(owner_actor.config.projectile_radius)
 		hit = Hit.new(Vector2.ONE*owner_actor.config.projectile_radius*2,8)
 
 func _physics_process(delta: float) -> void:
@@ -49,6 +53,7 @@ func _physics_process(delta: float) -> void:
 		next = global_position+direction*DB.combat.skills.lantern_wheel.speed*delta
 		distance_travelled += next.distance_to(global_position)
 	else:
+		orb_clock += delta
 		next = global_position+direction*owner_actor.config.projectile_speed*delta
 	var ray = PhysicsRayQueryParameters2D.create(global_position,next,1)
 	var wall = get_world_2d().direct_space_state.intersect_ray(ray)
@@ -86,9 +91,7 @@ func _draw() -> void:
 	if wheel:
 		draw_wheel()
 	else:
-		draw_circle(Vector2.ZERO,16,Color(0.96,0.68,0.27,0.15))
-		draw_circle(Vector2.ZERO,9,Color("f6a04d"))
-		draw_circle(Vector2(-2,-2),4,Color("f5e9c7"))
+		BambooEnemyVFX.draw_moth_orb(self, direction, orb_radius, orb_clock)
 
 func draw_wheel() -> void:
 	var wake := PackedVector2Array()

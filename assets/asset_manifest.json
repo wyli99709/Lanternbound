@@ -259,6 +259,14 @@
         456
       ],
       "world_scale": 0.36,
+      "walk_cycle": {
+        "path": "assets/characters/melee/walk_cycle.png",
+        "cell_px": [512, 512],
+        "columns": 4,
+        "start_frame": 3,
+        "distance_px": 60.5,
+        "frame_distances_px": [0.0, 4.0, 8.2, 11.1, 15.8, 24.2, 29.7, 33.1, 40.4, 44.9, 52.6, 56.3]
+      },
       "frames": {
         "idle": {
           "path": "assets/characters/melee/idle.png",

@@ -248,6 +248,7 @@
   "boss": {
     "encounter_id": "boss_01",
     "type": "bamboo_guardian",
+    "name": "竹甲守卫",
     "trigger_x": 7880,
     "bounds": [
       7810,
