@@ -22,9 +22,14 @@ var returning = false
 var distance_travelled = 0.0
 var hit
 const VFX = preload("res://scripts/vfx_art.gd")
+const TEX_INK_WAVE := preload("res://assets/vfx/xuanyan_ink_wave.png")
+const TEX_INK_WAVE_CORE := preload("res://assets/vfx/xuanyan_ink_wave_core.png")
+const INK_WAVE_FLOW := preload("res://scripts/ink_wave_flow.gdshader")
 var trail_points := PackedVector2Array()
 var wheel_clock := 0.0
 var turn_flash := 0.0
+var wave_body: Node2D
+var wave_drop_clock := 0.0
 
 func _ready() -> void:
 	if wheel:
@@ -34,9 +39,16 @@ func _ready() -> void:
 		z_index = 2
 	elif blade_wave:
 		lifetime = maxf(0.18, wave_range / maxf(100.0, wave_speed))
-		hit = Hit.new(Vector2(66.0, 118.0) * wave_scale, 16)
+		hit = Hit.new(Vector2(76.0, 134.0) * wave_scale, 16)
 		trail_points.append(global_position)
 		z_index = 3
+		wave_body = Node2D.new()
+		wave_body.name = "WaveShaderBody"
+		var mat := ShaderMaterial.new()
+		mat.shader = INK_WAVE_FLOW
+		wave_body.material = mat
+		wave_body.draw.connect(_draw_wave_body)
+		add_child(wave_body)
 	else:
 		lifetime = owner_actor.config.projectile_lifetime
 		hit = Hit.new(Vector2.ONE*owner_actor.config.projectile_radius*2,8)
@@ -64,6 +76,12 @@ func _physics_process(delta: float) -> void:
 		wheel_clock += delta
 		next = global_position + direction * wave_speed * delta
 		distance_travelled += next.distance_to(global_position)
+		wave_drop_clock -= delta
+		if wave_drop_clock <= 0.0:
+			wave_drop_clock = 0.038
+			var sfx_dir = _stage_fx()
+			if sfx_dir != null:
+				sfx_dir.spawn_debris(global_position + Vector2(-direction.x * 26.0, 18.0), 1, Vector2(30.0, 90.0), wave_color)
 	else:
 		next = global_position+direction*owner_actor.config.projectile_speed*delta
 	var ray = PhysicsRayQueryParameters2D.create(global_position,next,1)
@@ -72,6 +90,8 @@ func _physics_process(delta: float) -> void:
 		if wheel and not returning:
 			turn_back()
 			return
+		if blade_wave:
+			_emit_blade_scatter(wall.position)
 		queue_free()
 		return
 	global_position = next
@@ -84,7 +104,8 @@ func _physics_process(delta: float) -> void:
 			var wheel_damage = float(DB.combat.skills.lantern_wheel.damage_multiplier_per_pass)*Session.skill_damage_multiplier("lantern_wheel")
 			owner_actor.deal_hit(target,wheel_damage,true,false,hit)
 		elif blade_wave:
-			owner_actor.deal_hit(target, wave_damage, true, false, hit, 55.0, 1 if direction.x >= 0.0 else -1)
+			if owner_actor.deal_hit(target, wave_damage, true, false, hit, 55.0, 1 if direction.x >= 0.0 else -1):
+				_emit_blade_scatter(target.global_position + Vector2(0.0, -68.0))
 		else:
 			if target.take_damage(int(owner_actor.config.projectile_damage),1 if direction.x>0 else -1):
 				GameAudio.play_sfx(&"mob_hit")
@@ -92,9 +113,25 @@ func _physics_process(delta: float) -> void:
 	if wheel and not returning and distance_travelled>=DB.combat.skills.lantern_wheel.max_range:
 		turn_back()
 	elif blade_wave and distance_travelled >= wave_range:
+		_emit_blade_scatter(global_position)
 		queue_free()
 		return
+	if blade_wave and is_instance_valid(wave_body):
+		var progress := clampf(distance_travelled / maxf(1.0, wave_range), 0.0, 1.0)
+		var mat := wave_body.material as ShaderMaterial
+		if mat != null:
+			mat.set_shader_parameter("phase", wheel_clock)
+			mat.set_shader_parameter("erode", smoothstep(0.62, 1.0, progress))
+		wave_body.queue_redraw()
 	queue_redraw()
+
+func _stage_fx():
+	return arena.get_node_or_null("XuanyanStageFX") if is_instance_valid(arena) else null
+
+func _emit_blade_scatter(at: Vector2) -> void:
+	var sfx_dir = _stage_fx()
+	if sfx_dir != null:
+		sfx_dir.emit_wave_scatter(at, 1 if direction.x >= 0.0 else -1, wave_color, wave_core, wave_scale)
 
 func turn_back() -> void:
 	returning = true
@@ -115,20 +152,35 @@ func _draw() -> void:
 
 func draw_blade_wave() -> void:
 	var face := 1.0 if direction.x >= 0.0 else -1.0
-	var fade := clampf(1.0 - distance_travelled / maxf(1.0, wave_range), 0.15, 1.0)
-	var crescent := PackedVector2Array()
-	for i in 15:
-		var u := (float(i) / 14.0) * 2.0 - 1.0
-		var ang := u * 1.15
-		crescent.append(Vector2(cos(ang) * 34.0 * face * wave_scale, sin(ang) * 58.0 * wave_scale))
+	var progress := clampf(distance_travelled / maxf(1.0, wave_range), 0.0, 1.0)
+	var fade := clampf(1.0 - progress * 0.85, 0.2, 1.0)
 	if trail_points.size() >= 2:
 		var wake := PackedVector2Array()
 		for p in trail_points:
 			wake.append(to_local(p))
-		Brush.stroke(self, wake, 18.0 * wave_scale * fade, wave_color.darkened(0.35), wave_color, 0.36 * fade)
-	Brush.stroke(self, crescent, 22.0 * wave_scale * fade, wave_color.darkened(0.25), wave_color, 0.72 * fade)
-	Brush.stroke(self, crescent, 8.0 * wave_scale * fade, wave_color, wave_core, 0.94 * fade)
-	Brush.glint(self, Vector2(34.0 * face * wave_scale, 0.0), 18.0 * wave_scale * fade, 0.0, wave_core, fade)
+		Brush.stroke(self, wake, 30.0 * wave_scale * fade, Color("0d0b12"), wave_color, 0.66 * fade)
+		Brush.stroke(self, wake, 10.0 * wave_scale * fade, wave_color, wave_core, 0.86 * fade)
+	Brush.glint(self, Vector2(22.0 * face * wave_scale, 0.0), 22.0 * wave_scale * fade, 0.0, wave_core, fade)
+
+func _draw_wave_body() -> void:
+	if not is_instance_valid(wave_body):
+		return
+	var face := 1.0 if direction.x >= 0.0 else -1.0
+	var progress := clampf(distance_travelled / maxf(1.0, wave_range), 0.0, 1.0)
+	var fade := clampf(1.0 - progress * 0.85, 0.2, 1.0)
+	var cell_idx := 0 if distance_travelled < 48.0 else 1
+	var tw := float(TEX_INK_WAVE.get_width()) * 0.5
+	var th := float(TEX_INK_WAVE.get_height())
+	var src := Rect2(float(cell_idx) * tw, 0.0, tw, th)
+	var draw_size := Vector2(182.0, 182.0) * wave_scale * lerpf(0.92, 1.14, minf(1.0, distance_travelled / 110.0))
+	var draw_rect := Rect2(Vector2(-draw_size.x * 0.72, -draw_size.y * 0.5), draw_size)
+	wave_body.draw_set_transform(Vector2.ZERO, 0.0, Vector2(face, 1.0))
+	wave_body.draw_texture_rect_region(TEX_INK_WAVE, draw_rect, src, Color(1.0, 1.0, 1.0, 0.96 * fade))
+	wave_body.draw_texture_rect_region(TEX_INK_WAVE_CORE, draw_rect, src, Color(wave_color, 0.98 * fade))
+	var core_size := draw_size * Vector2(0.86, 0.92)
+	var core_rect := Rect2(Vector2(-core_size.x * 0.71, -core_size.y * 0.5), core_size)
+	wave_body.draw_texture_rect_region(TEX_INK_WAVE_CORE, core_rect, src, Color(wave_core, 0.88 * fade))
+	wave_body.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 func draw_wheel() -> void:
 	var wake := PackedVector2Array()

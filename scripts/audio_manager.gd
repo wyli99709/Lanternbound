@@ -40,6 +40,18 @@ const SOUNDS := {
 	&"golden_avatar": preload("res://assets/audio/sfx/voice_l_f.wav"),
 	&"sunfall_cut": preload("res://assets/audio/sfx/sunfall_cut.wav"),
 	&"avatar_summon": preload("res://assets/audio/sfx/avatar_summon.wav"),
+	&"xy_j_1": preload("res://assets/audio/xuanyan/j_attack_1.wav"),
+	&"xy_j_2": preload("res://assets/audio/xuanyan/j_attack_2.wav"),
+	&"xy_j_3": preload("res://assets/audio/xuanyan/j_attack_3.wav"),
+	&"xy_j_hit_light": preload("res://assets/audio/xuanyan/j_hit_light.wav"),
+	&"xy_hit_heavy": preload("res://assets/audio/xuanyan/j_hit_heavy.wav"),
+	&"xy_u_charge": preload("res://assets/audio/xuanyan/u_charge.wav"),
+	&"xy_u_thrust": preload("res://assets/audio/xuanyan/u_thrust.wav"),
+	&"xy_l_sprint": preload("res://assets/audio/xuanyan/l_sprint.wav"),
+	&"xy_l_finisher": preload("res://assets/audio/xuanyan/l_finisher.wav"),
+	&"xy_o_fall": preload("res://assets/audio/xuanyan/o_fall.wav"),
+	&"xy_h_start": preload("res://assets/audio/xuanyan/h_start.wav"),
+	&"xy_h_wave": preload("res://assets/audio/xuanyan/h_wave.wav"),
 }
 const MUSIC := {
 	&"menu": preload("res://assets/audio/bgm/menu.mp3"),
@@ -57,6 +69,11 @@ var shutting_down := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	for stream in SOUNDS.values():
+		if stream is AudioStreamWAV:
+			stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+		elif stream is AudioStreamMP3:
+			stream.loop = false
 	music_player = make_player("Music", Node.PROCESS_MODE_ALWAYS)
 	for i in 16:
 		sfx_players.append(make_player("SFX", Node.PROCESS_MODE_PAUSABLE))
@@ -116,6 +133,14 @@ func play_music(id: StringName) -> void:
 	music_player.stream = stream
 	current_music = id
 	music_player.play()
+
+func stop_sfx(id: StringName) -> void:
+	if not SOUNDS.has(id):
+		return
+	var target: AudioStream = SOUNDS[id]
+	for player in sfx_players + ui_players:
+		if player.playing and player.stream == target:
+			player.stop()
 
 func stop_gameplay_sfx() -> void:
 	for player in sfx_players:
