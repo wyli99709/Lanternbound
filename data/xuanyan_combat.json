@@ -1,87 +1,163 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "input_buffer_seconds": 0.14,
   "hurt_seconds": 0.24,
   "attacks": [
     {
       "clip": "attack_1",
       "damage_multiplier": 1.0,
-      "hitbox_size": [
-        130,
-        175
-      ],
-      "hitbox_offset": [
-        62,
-        -98
-      ],
-      "active_frames": [
-        5,
-        7
-      ],
-      "queue_window": [
-        0.14,
-        0.435
-      ],
-      "normal_enemy_knockback": 30
+      "hitbox_size": [140, 120],
+      "hitbox_offset": [74, -84],
+      "active_frames": [3, 5],
+      "queue_window": [0.11, 0.34],
+      "normal_enemy_knockback": 35
     },
     {
       "clip": "attack_2",
       "damage_multiplier": 1.15,
-      "hitbox_size": [
-        165,
-        115
-      ],
-      "hitbox_offset": [
-        68,
-        -86
-      ],
-      "active_frames": [
-        3,
-        6
-      ],
-      "queue_window": [
-        0.14,
-        0.455
-      ],
-      "normal_enemy_knockback": 26
+      "hitbox_size": [160, 130],
+      "hitbox_offset": [78, -86],
+      "active_frames": [3, 5],
+      "queue_window": [0.12, 0.36],
+      "normal_enemy_knockback": 42
     },
     {
       "clip": "attack_3",
-      "damage_multiplier": 1.45,
-      "hitbox_size": [
-        195,
-        165
-      ],
-      "hitbox_offset": [
-        45,
-        -95
-      ],
-      "active_frames": [
-        6,
-        9
-      ],
-      "queue_window": [
-        0.14,
-        0.455
-      ],
-      "normal_enemy_knockback": 60
+      "damage_multiplier": 1.5,
+      "hitbox_size": [195, 145],
+      "hitbox_offset": [88, -88],
+      "active_frames": [4, 7],
+      "queue_window": [0.16, 0.44],
+      "normal_enemy_knockback": 95,
+      "apply_lamp_mark": true
     }
   ],
   "air_attack": {
     "clip": "attack_air",
     "damage_multiplier": 1.1,
-    "hitbox_size": [
-      130,
-      160
-    ],
-    "hitbox_offset": [
-      55,
-      -100
-    ],
-    "active_frames": [
-      3,
-      5
-    ],
-    "normal_enemy_knockback": 30
+    "hitbox_size": [150, 140],
+    "hitbox_offset": [68, -82],
+    "active_frames": [3, 5],
+    "normal_enemy_knockback": 35
+  },
+  "skills": {
+    "dash": {
+      "name": "照影破",
+      "key": "U",
+      "role": "弹反突刺",
+      "description": "竖刀架势弹反正面来袭，随后疾刺破阵；弹反成功伤害提升。",
+      "icon": "assets/ui/xuanyan_skill_U.png",
+      "color": "e5ac67",
+      "learn_level": 1,
+      "initially_learned": true,
+      "cooldown": 4.5,
+      "clip": "skill_U",
+      "parry_window": [0.0, 0.21],
+      "parry_bonus_multiplier": 1.5,
+      "active_frames": [4, 6],
+      "move_frames": [4, 6],
+      "move_speed": 680,
+      "damage_multiplier": 1.75,
+      "hitbox_size": [175, 110],
+      "hitbox_offset": [88, -82],
+      "normal_enemy_knockback": 95,
+      "grants_invulnerability": false
+    },
+    "lantern_wheel": {
+      "name": "曜轮斩",
+      "key": "I",
+      "role": "旋斩刀波",
+      "description": "360° 满月旋斩兼顾前后并激射炽金刀气波，可弹回海渊潮珠。",
+      "icon": "assets/ui/xuanyan_skill_I.png",
+      "color": "f2c265",
+      "learn_level": 3,
+      "initially_learned": false,
+      "learn_cost": 0,
+      "cooldown": 6.0,
+      "clip": "skill_I",
+      "active_frames": [2, 8],
+      "wave_frame": 6,
+      "wave_speed": 560,
+      "wave_range": 420,
+      "wave_damage_multiplier": 1.25,
+      "damage_multiplier": 1.85,
+      "hitbox_size": [310, 145],
+      "hitbox_offset": [16, -82],
+      "normal_enemy_knockback": 80,
+      "grants_invulnerability": false
+    },
+    "tidal_spin": {
+      "name": "孤灯坠",
+      "key": "O",
+      "role": "腾空重劈",
+      "description": "腾空倒提蓄势，俯冲重劈砸地引爆震荡波，可弹回海渊潮珠。",
+      "icon": "assets/ui/xuanyan_skill_O.png",
+      "color": "ffd27d",
+      "learn_level": 4,
+      "initially_learned": false,
+      "learn_cost": 0,
+      "cooldown": 7.5,
+      "clip": "skill_O",
+      "launch_velocity": -520,
+      "hover_seconds": 0.16,
+      "dive_speed": 1080,
+      "max_dive_seconds": 0.9,
+      "recovery_seconds": 0.22,
+      "damage_multiplier": 1.45,
+      "impact_damage": 2.55,
+      "hitbox_size": [160, 140],
+      "hitbox_offset": [52, -70],
+      "impact_size": [360, 145],
+      "impact_offset": [24, -72],
+      "normal_enemy_knockback": 110,
+      "grants_invulnerability": false
+    },
+    "sunfall": {
+      "name": "灯影瞬步",
+      "key": "L",
+      "role": "无敌穿斩",
+      "description": "压低身形化作灯影无敌疾冲穿阵，瞬斩沿途所有敌人。",
+      "icon": "assets/ui/xuanyan_skill_L.png",
+      "color": "9bb4f2",
+      "learn_level": 6,
+      "initially_learned": false,
+      "learn_cost": 0,
+      "cooldown": 9.0,
+      "clip": "skill_L",
+      "move_frames": [1, 3],
+      "active_frames": [1, 4],
+      "move_speed": 1080,
+      "damage_multiplier": 2.65,
+      "hitbox_size": [175, 108],
+      "hitbox_offset": [55, -76],
+      "normal_enemy_knockback": 85,
+      "grants_invulnerability": true
+    }
+  },
+  "lamp_mark": {
+    "name": "烬灯印",
+    "description": "普攻第三击或照影破弹反留下烬灯印。\n任意灵技命中带印敌人时，引爆高额灼伤。",
+    "unlock_level": 2,
+    "automatic_learning": true,
+    "duration": 4.5,
+    "detonation_damage_multiplier": 1.1
+  },
+  "awakening": {
+    "name": "燃灯觉醒",
+    "key": "H",
+    "role": "炽焰形态",
+    "description": "以腰灯共鸣雁翎刀，爆气震敌并进入燃灯炽焰形态。\n持续期间攻击大幅提升且每刀激射炽金刀气。",
+    "icon": "assets/ui/wpn_yaodeng_dao.png",
+    "portrait": "assets/characters/xuanyan/skill_H_02.png",
+    "color": "ff9e5e",
+    "unlock_points": 10,
+    "cooldown": 30.0,
+    "clip": "skill_H",
+    "cast_duration": 0.42,
+    "duration": 6.5,
+    "burst_damage": 2.6,
+    "burst_size": [360, 180],
+    "damage_bonus": 1.35,
+    "wave_damage_multiplier": 0.55
   }
 }

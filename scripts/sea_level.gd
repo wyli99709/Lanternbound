@@ -287,7 +287,10 @@ func enemy_defeated(enemy) -> void:
 		player.hp = mini(Session.stats().hp,player.hp+hp_gain)
 		popup(enemy.position+Vector2(0,-170),"灵砂 +%d" % enemy.config.sand,Color("e6d58a"))
 		if Session.profile.level>old:
-			var tip := "四级可免费学习 O 回潮舞，V 打开技能修习。" if Session.character_id() == "ashuo" else ""
+			var tip := ""
+			var cid := Session.character_id()
+			if Session.supports_equipment() and Session.profile.level == 4:
+				tip = "四级可免费学习 O %s，按 V 打开技能修习。" % str(DB.skill_def(cid, "tidal_spin").get("name", "回潮舞"))
 			message("升至%d级！%s" % [Session.profile.level, tip])
 	if living.is_empty(): finish_stage.call_deferred()
 

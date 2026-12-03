@@ -22,8 +22,8 @@ func _ready() -> void:
 		entries[0].title = "射箭"
 		entries[0].role = "按住连射"
 	elif not basic:
-		entries.append_array(Glyph.TECHNIQUES)
-		entries.append(Glyph.AWAKENING)
+		entries.append_array(Glyph.techniques_for(Session.character_id()))
+		entries.append(Glyph.awakening_for(Session.character_id()))
 	for index in entries.size():
 		add_slot(entries[index], Vector2(23 + index * 122, 639))
 	access_button(1, "人物" if basic else "背包", "B", Vector2(875, 614), game.open_bag)
@@ -49,8 +49,13 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 		arrow.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		icon = arrow
 	else:
-		var image_id: String = "staff" if entry.id == "attack" else entry.id
-		icon = game.icon(tile, image_id, Vector2(7, 10), 35)
+		if entry.id == "attack" and Session.character_id() == "xuanyan":
+			var wpn_id: String = Session.profile.get("equipped", {}).get("weapon", "cantie_dao")
+			var wpn_path: String = DB.items.get(wpn_id, {}).get("icon", "assets/ui/wpn_cantie_dao.png")
+			icon = game.icon_path(tile, wpn_path, Vector2(7, 10), 35)
+		else:
+			var image_id: String = "staff" if entry.id == "attack" else entry.id
+			icon = game.icon(tile, image_id, Vector2(7, 10), 35)
 	var lock := Glyph.lock(tile, Rect2(29, 33, 12, 12), PARCHMENT)
 	lock.hide()
 	game.text(tile, entry.title, Vector2(42, 12), 12, PARCHMENT)
@@ -73,21 +78,23 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 func update_cooldowns(cooldowns: Dictionary, awakening_points: int, avatar_remaining: float) -> void:
 	if not slots.has("golden_avatar"):
 		return
-	for technique in Glyph.TECHNIQUES:
+	var cid := Session.character_id()
+	for technique in Glyph.techniques_for(cid):
 		var id: String = technique.id
 		var learned: bool = id in Session.profile.learned_skills
 		var seconds: float = cooldowns.get(id, 0.0)
-		var required := int(DB.combat.skills[id].learn_level)
+		var required := int(DB.skill_def(cid, id).learn_level)
 		var locked := "可修习" if Session.profile.level >= required else "%d级可学" % required
 		update_slot(id, learned, locked, seconds, Session.skill_cooldown(id))
-	var needed := int(DB.combat.awakening.unlock_points)
+	var aw := DB.awakening_def(cid)
+	var needed := int(aw.unlock_points)
 	var avatar_cd: float = cooldowns.get("golden_avatar", 0.0)
 	update_slot("golden_avatar", awakening_points >= needed, "觉醒 %d/%d" % [awakening_points, needed],
-		avatar_cd, float(DB.combat.awakening.cooldown))
+		avatar_cd, float(aw.cooldown))
 	if avatar_remaining > 0.0:
 		var slot: Dictionary = slots.golden_avatar
-		slot.status.text = "金身 %.1fs" % avatar_remaining
-		slot.fill.size.x = TRACK_WIDTH * clampf(avatar_remaining / float(DB.combat.awakening.duration), 0.0, 1.0)
+		slot.status.text = ("%s %.1fs" % ["燃灯" if cid == "xuanyan" else "金身", avatar_remaining])
+		slot.fill.size.x = TRACK_WIDTH * clampf(avatar_remaining / float(aw.duration), 0.0, 1.0)
 
 
 func update_slot(id: String, learned: bool, locked: String, seconds: float, total: float) -> void:

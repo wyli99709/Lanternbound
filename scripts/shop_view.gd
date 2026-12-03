@@ -23,6 +23,9 @@ func paper_trim(parent: Control) -> void:
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var items := Session.shop_items()
+	if not items.is_empty() and not selected_id in items:
+		selected_id = items[0]
 	rebuild()
 
 func label_at(parent: Node, value: String, rect: Rect2, font_size: int, color: Color) -> Label:
@@ -68,8 +71,11 @@ func rebuild() -> void:
 	for row in DB.equipment.slots.size():
 		label_at(content,EquipmentIcon.slot_name(DB.equipment.slots[row]),
 			Rect2(149,179+row*151,80,20),12,MUTED)
-	for index in DB.equipment.shop_items.size():
-		build_card(DB.equipment.shop_items[index],index)
+	var shop_list := Session.shop_items()
+	if not shop_list.is_empty() and not selected_id in shop_list:
+		selected_id = shop_list[0]
+	for index in shop_list.size():
+		build_card(shop_list[index], index)
 	build_detail()
 	var footer_note = label_at(content,note if not note.is_empty() else "掌柜：好东西不赊账，老朋友也一样。",Rect2(180,643,550,28),14,Color("ffe7b1"))
 	footer_note.add_theme_color_override("font_outline_color",Color("5b351f"))
@@ -130,7 +136,12 @@ func build_detail() -> void:
 	var previous = int(equipped.attack if item.slot=="weapon" else equipped.max_hp)
 	label_at(pane,("攻击力 +%d" if item.slot=="weapon" else "生命上限 +%d") % value,Rect2(26,337,336,28),20,INK)
 	var comparison = "相比当前装备：%+d" % (value-previous)
-	comparison += "   ·   局内显示穿戴" if item.slot=="armor" else "   ·   槽位强化保留"
+	if item.slot == "armor":
+		comparison += "   ·   局内显示穿戴"
+	elif item.slot == "weapon" and Session.character_id() == "xuanyan":
+		comparison += "   ·   局内换刀与刀光同步变化 · 强化保留"
+	else:
+		comparison += "   ·   槽位强化保留"
 	label_at(pane,comparison,Rect2(26,372,336,20),13,MUTED)
 	var owned: bool = selected_id in Session.profile.owned_equipment
 	var unlocked: bool = Session.shop_item_unlocked(selected_id)

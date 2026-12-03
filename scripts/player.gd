@@ -122,11 +122,14 @@ func _physics_process(delta: float) -> void:
 	elif hurt_lock > 0:
 		pose("hurt")
 		velocity.x = move_toward(velocity.x,0,delta*1000)
+	elif apply_custom_velocity(delta, current):
+		pass
 	elif state == "dash" and action_time < action.move_duration and action_time >= action.active[0]:
 		velocity.x = facing * action.move_speed
 	else:
 		velocity.x = current.x
 	velocity.y = minf(velocity.y + DB.combat.player.gravity * delta,DB.combat.player.max_fall_speed)
+	before_custom_move(delta)
 	if state == "sunfall":
 		sunfall.before_move(self)
 	var was_grounded = is_on_floor()
@@ -167,6 +170,17 @@ func read_combat_input(_delta: float) -> void:
 
 func can_jump() -> bool:
 	return state in ["idle", "air", "golden_avatar"]
+
+func apply_custom_velocity(_delta: float, _current: Vector2) -> bool:
+	return false
+
+func before_custom_move(_delta: float) -> void:
+	pass
+
+func awakening_time_left() -> float:
+	if state == "golden_avatar":
+		return maxf(0.0, float(DB.combat.awakening.duration) - action_time)
+	return 0.0
 
 func pose(frame: String) -> void:
 	if is_instance_valid(held_weapon) and not held_weapon.combat_frame.is_empty():
@@ -328,7 +342,7 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 	if burst:
 		target.mark_time = 0
 		attack.detonated[target.get_instance_id()] = true
-		amount += roundi(Session.stats().attack * DB.combat.lamp_mark.detonation_damage_multiplier)
+		amount += roundi(Session.stats().attack * float(DB.lamp_mark_def(Session.character_id()).detonation_damage_multiplier))
 		target.bursts += 1
 	var knock = float(action.get("normal_enemy_knockback",0)) if not skill else 70.0
 	if knock_override >= 0.0:
@@ -354,7 +368,7 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 			if burst: point.x = target.global_position.x
 			VFX.emit(arena,point,"burst" if burst else "impact",direction,1.25 if mark else 0.8)
 	if landed and mark and not target.dead and "lamp_mark" in Session.profile.learned_skills:
-		target.mark_time = DB.combat.lamp_mark.duration
+		target.mark_time = float(DB.lamp_mark_def(Session.character_id()).duration)
 		var sigil = target.get_node_or_null("LampMarkVFX")
 		if not is_instance_valid(sigil):
 			sigil = VFX.emit(target,Vector2(0,-145),"sigil")

@@ -11,6 +11,13 @@ var owner_actor
 var direction = Vector2.ZERO
 var lifetime = 0.0
 var wheel = false
+var blade_wave = false
+var wave_speed := 560.0
+var wave_range := 420.0
+var wave_damage := 1.25
+var wave_color := Color("ffb84d")
+var wave_core := Color("fff4d6")
+var wave_scale := 1.0
 var returning = false
 var distance_travelled = 0.0
 var hit
@@ -25,6 +32,11 @@ func _ready() -> void:
 		hit = Hit.new(Vector2.ONE*DB.combat.skills.lantern_wheel.hitbox_radius*2,16)
 		trail_points.append(global_position)
 		z_index = 2
+	elif blade_wave:
+		lifetime = maxf(0.18, wave_range / maxf(100.0, wave_speed))
+		hit = Hit.new(Vector2(66.0, 118.0) * wave_scale, 16)
+		trail_points.append(global_position)
+		z_index = 3
 	else:
 		lifetime = owner_actor.config.projectile_lifetime
 		hit = Hit.new(Vector2.ONE*owner_actor.config.projectile_radius*2,8)
@@ -48,6 +60,10 @@ func _physics_process(delta: float) -> void:
 				return
 		next = global_position+direction*DB.combat.skills.lantern_wheel.speed*delta
 		distance_travelled += next.distance_to(global_position)
+	elif blade_wave:
+		wheel_clock += delta
+		next = global_position + direction * wave_speed * delta
+		distance_travelled += next.distance_to(global_position)
 	else:
 		next = global_position+direction*owner_actor.config.projectile_speed*delta
 	var ray = PhysicsRayQueryParameters2D.create(global_position,next,1)
@@ -59,20 +75,25 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	global_position = next
-	if wheel:
+	if wheel or blade_wave:
 		trail_points.append(global_position)
-		if trail_points.size() > 17:
+		if trail_points.size() > (12 if blade_wave else 17):
 			trail_points.remove_at(0)
 	for target in hit.targets(self,global_position):
 		if wheel:
 			var wheel_damage = float(DB.combat.skills.lantern_wheel.damage_multiplier_per_pass)*Session.skill_damage_multiplier("lantern_wheel")
 			owner_actor.deal_hit(target,wheel_damage,true,false,hit)
+		elif blade_wave:
+			owner_actor.deal_hit(target, wave_damage, true, false, hit, 55.0, 1 if direction.x >= 0.0 else -1)
 		else:
 			if target.take_damage(int(owner_actor.config.projectile_damage),1 if direction.x>0 else -1):
 				GameAudio.play_sfx(&"mob_hit")
 			queue_free()
 	if wheel and not returning and distance_travelled>=DB.combat.skills.lantern_wheel.max_range:
 		turn_back()
+	elif blade_wave and distance_travelled >= wave_range:
+		queue_free()
+		return
 	queue_redraw()
 
 func turn_back() -> void:
@@ -85,10 +106,29 @@ func turn_back() -> void:
 func _draw() -> void:
 	if wheel:
 		draw_wheel()
+	elif blade_wave:
+		draw_blade_wave()
 	else:
 		draw_circle(Vector2.ZERO,16,Color(0.96,0.68,0.27,0.15))
 		draw_circle(Vector2.ZERO,9,Color("f6a04d"))
 		draw_circle(Vector2(-2,-2),4,Color("f5e9c7"))
+
+func draw_blade_wave() -> void:
+	var face := 1.0 if direction.x >= 0.0 else -1.0
+	var fade := clampf(1.0 - distance_travelled / maxf(1.0, wave_range), 0.15, 1.0)
+	var crescent := PackedVector2Array()
+	for i in 15:
+		var u := (float(i) / 14.0) * 2.0 - 1.0
+		var ang := u * 1.15
+		crescent.append(Vector2(cos(ang) * 34.0 * face * wave_scale, sin(ang) * 58.0 * wave_scale))
+	if trail_points.size() >= 2:
+		var wake := PackedVector2Array()
+		for p in trail_points:
+			wake.append(to_local(p))
+		Brush.stroke(self, wake, 18.0 * wave_scale * fade, wave_color.darkened(0.35), wave_color, 0.36 * fade)
+	Brush.stroke(self, crescent, 22.0 * wave_scale * fade, wave_color.darkened(0.25), wave_color, 0.72 * fade)
+	Brush.stroke(self, crescent, 8.0 * wave_scale * fade, wave_color, wave_core, 0.94 * fade)
+	Brush.glint(self, Vector2(34.0 * face * wave_scale, 0.0), 18.0 * wave_scale * fade, 0.0, wave_core, fade)
 
 func draw_wheel() -> void:
 	var wake := PackedVector2Array()

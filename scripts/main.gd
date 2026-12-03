@@ -208,6 +208,15 @@ func stat_chip(parent: Node, label: String, value: String, pos: Vector2, width: 
 	text(chip,value,Vector2(12,24),19,accent)
 
 func icon(parent: Node, id: String, pos: Vector2, side: float=52) -> TextureRect:
+	if Session.character_id() == "xuanyan":
+		if id == "golden_avatar":
+			var aw_icon: String = str(DB.awakening_def("xuanyan").get("icon", ""))
+			if not aw_icon.is_empty():
+				return icon_path(parent, aw_icon, pos, side)
+		var sdef := DB.skill_def("xuanyan", id)
+		var sicon: String = str(sdef.get("icon", ""))
+		if not sicon.is_empty():
+			return icon_path(parent, sicon, pos, side)
 	if id == "sunfall":
 		return texture_icon(parent, SunfallArt.detail(SunfallArt.Detail.ICON), pos, side)
 	if id == "golden_avatar":
@@ -688,7 +697,7 @@ func _process(delta: float) -> void:
 			skill_states.append(1 if off_cooldown else 0)
 		else: skill_states.append(-1)
 	var awakening_points := Session.awakening_points()
-	var avatar_unlocked := awakening_points >= int(DB.combat.awakening.unlock_points)
+	var avatar_unlocked := awakening_points >= int(DB.awakening_def(Session.character_id()).unlock_points)
 	var avatar_ready: bool = avatar_unlocked and level.player.cooldowns.get("golden_avatar", 0.0) <= 0.0
 	skill_states.append(int(avatar_ready) if avatar_unlocked else -1)
 	learned += int(avatar_unlocked)
@@ -703,9 +712,7 @@ func _process(delta: float) -> void:
 	var next_obj := current_objective()
 	if objective.text != next_obj:
 		objective.text = next_obj
-	var avatar_remaining := 0.0
-	if level.player.state == "golden_avatar":
-		avatar_remaining = maxf(0.0, float(DB.combat.awakening.duration) - level.player.action_time)
+	var avatar_remaining: float = level.player.awakening_time_left() if level.player.has_method("awakening_time_left") else 0.0
 	field_hud.update_cooldowns(level.player.cooldowns, awakening_points, avatar_remaining)
 	boss_title.visible = is_instance_valid(level.boss) and not level.boss.dead
 	boss_bar.visible = boss_title.visible
