@@ -392,3 +392,5 @@ func _draw() -> void:
 	if state == "arrival" or state == "storm":
 		var p := clampf(state_time / 0.95, 0.0, 1.0)
 		draw_texture_rect(Art.cut("mist"), Rect2(-186, -82 + p * 55, 370, 80), false, Color(1, 1, 1, sin(p * PI) * 0.8))
+	var bar_alpha := sprite.modulate.a if state == "arrival" else 1.0
+	draw_segmented_bar(Vector2(120, 10), -284.0, bar_alpha)

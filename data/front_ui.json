@@ -11,7 +11,7 @@
   },
   "characters": {
     "ashuo": {"region":[0,0,887,887], "flip":false, "title":"执棍 · 引灯", "description":"以长棍破障，以灯火修复归途。", "controls":"A / D 移动　 J 三段普攻　 K 跳跃与二段跳\n成长中逐步解锁灵技与装备。"},
-    "xuanyan": {"region":[887,0,887,887], "flip":false, "title":"负刀 · 寻灯", "description":"负一柄长刀，循微光走过山海。", "controls":"A / D 移动　 J 三段刀击　 K 跳跃与二段跳\n空中 J 挥刀；起跳可打断出招。"}
+    "xuanyan": {"region":[887,0,887,887], "flip":false, "title":"负刀 · 寻灯", "description":"负一柄长刀，循微光走过山海。", "controls":"A / D 移动　 J 三段刀击　 K 跳跃与二段跳\nU / I / O / L 刀客灵技　 H 燃灯觉醒"}
   },
   "cloud_regions": [[0,0,1536,341],[0,341,1536,342],[0,683,1536,341]]
 }

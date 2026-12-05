@@ -1,0 +1,2746 @@
+{
+  "schema_version": 1,
+  "character_id": "xuanyan",
+  "rendering": "full_body_frame_replacement",
+  "aliases": {
+    "attack_1_02": "attack_1_01",
+    "attack_1_04": "attack_1_03",
+    "attack_1_06": "attack_1_05",
+    "attack_1_08": "attack_1_07",
+    "recover_low_idle_01": "attack_1_07",
+    "recover_low_run_01": "attack_1_07",
+    "attack_2_02": "attack_2_01",
+    "attack_2_04": "attack_2_03",
+    "attack_2_06": "attack_2_05",
+    "attack_2_08": "attack_2_07",
+    "recover_high_idle_01": "attack_2_07",
+    "recover_high_run_01": "attack_2_07",
+    "attack_3_02": "attack_3_01",
+    "skill_H_01": "attack_3_01",
+    "attack_3_04": "attack_3_03",
+    "attack_3_05": "attack_3_03",
+    "attack_3_07": "attack_3_06",
+    "attack_3_08": "attack_3_06",
+    "attack_3_10": "attack_3_09",
+    "skill_L_05": "attack_3_09",
+    "attack_air_02": "attack_air_01",
+    "attack_air_04": "attack_air_03",
+    "attack_air_06": "attack_air_05",
+    "attack_air_08": "attack_air_07",
+    "hurt_air_03": "hurt_air_01",
+    "hurt_air_05": "hurt_air_04",
+    "hurt_ground_03": "hurt_ground_01",
+    "hurt_ground_05": "hurt_ground_04",
+    "start_run_01": "hurt_ground_06",
+    "stop_run_03": "hurt_ground_06",
+    "stop_run_02": "idle_03",
+    "jump_first_07": "jump_first_01",
+    "jump_second_07": "jump_first_01",
+    "jump_first_03": "jump_first_02",
+    "jump_first_05": "jump_first_04",
+    "jump_second_08": "jump_first_08",
+    "jump_second_03": "jump_second_02",
+    "jump_second_05": "jump_second_04",
+    "recover_low_idle_02": "recover_high_idle_02",
+    "recover_low_idle_03": "recover_high_idle_03",
+    "skill_H_06": "recover_high_idle_03",
+    "recover_low_run_02": "recover_high_run_02",
+    "skill_L_01": "recover_high_run_02",
+    "recover_low_run_03": "recover_high_run_03",
+    "start_run_02": "run_01",
+    "start_run_03": "run_02",
+    "stop_run_01": "run_12",
+    "skill_H_05": "skill_H_02",
+    "skill_L_03": "skill_L_02",
+    "skill_L_04": "skill_L_02",
+    "skill_O_08": "skill_O_07"
+  },
+  "items": {
+    "copper_armor": {
+      "frames": {
+        "attack_1_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_1_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              292.8,
+              442.4
+            ],
+            "direction": [
+              -0.7393,
+              -0.6734
+            ],
+            "foreshorten": 1.06,
+            "flip": true
+          }
+        },
+        "attack_1_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_1_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              451.1,
+              414.9
+            ],
+            "direction": [
+              0.992,
+              -0.125
+            ],
+            "flip": false,
+            "foreshorten": 1.06
+          }
+        },
+        "attack_1_05": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_1_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              455.0,
+              412.8
+            ],
+            "direction": [
+              0.992,
+              -0.125
+            ],
+            "flip": false,
+            "foreshorten": 1.06
+          }
+        },
+        "attack_1_07": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_1_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              411.4,
+              478.9
+            ],
+            "direction": [
+              0.9553,
+              0.2956
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_2_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_2_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              264.4,
+              453.8
+            ],
+            "direction": [
+              -0.8529,
+              0.522
+            ],
+            "foreshorten": 1.017,
+            "flip": true
+          }
+        },
+        "attack_2_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_2_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              445.6,
+              368.6
+            ],
+            "direction": [
+              0.7203,
+              -0.6936
+            ],
+            "flip": false,
+            "foreshorten": 1.04
+          }
+        },
+        "attack_2_05": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_2_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              309.2,
+              278.6
+            ],
+            "direction": [
+              0.939,
+              -0.344
+            ],
+            "foreshorten": 1.06,
+            "flip": true
+          }
+        },
+        "attack_2_07": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_2_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              338.1,
+              303.2
+            ],
+            "direction": [
+              0.9517,
+              -0.307
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_3_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              322.0,
+              481.0
+            ],
+            "direction": [
+              0.9597,
+              0.2809
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_3_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              492.6,
+              412.8
+            ]
+          }
+        },
+        "attack_3_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_3_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              453.8,
+              457.5
+            ],
+            "direction": [
+              0.9997,
+              -0.0226
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_09": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_3_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              351.7,
+              481.2
+            ],
+            "direction": [
+              0.9852,
+              0.1716
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_air_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              277.5,
+              298.1
+            ],
+            "direction": [
+              -0.7299,
+              -0.6835
+            ],
+            "foreshorten": 0.974,
+            "flip": false
+          }
+        },
+        "attack_air_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_air_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              441.0,
+              422.4
+            ],
+            "direction": [
+              0.8691,
+              0.4947
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_air_05": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_air_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              462.7,
+              398.9
+            ],
+            "direction": [
+              0.9846,
+              -0.1746
+            ],
+            "foreshorten": 0.863,
+            "flip": false
+          }
+        },
+        "attack_air_07": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/attack_air_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              448.6,
+              398.4
+            ],
+            "direction": [
+              0.7414,
+              -0.6711
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "hurt_air_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/hurt_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              182.7,
+              358.4
+            ]
+          }
+        },
+        "hurt_air_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/hurt_air_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              181.6,
+              358.6
+            ]
+          }
+        },
+        "hurt_air_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/hurt_air_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              160.7,
+              283.1
+            ]
+          }
+        },
+        "hurt_air_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/hurt_air_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              146.4,
+              268.8
+            ]
+          }
+        },
+        "hurt_ground_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/hurt_ground_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              183.5,
+              314.2
+            ]
+          }
+        },
+        "hurt_ground_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/hurt_ground_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              182.7,
+              314.8
+            ]
+          }
+        },
+        "hurt_ground_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/hurt_ground_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              137.2,
+              336.7
+            ]
+          }
+        },
+        "hurt_ground_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/hurt_ground_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.5,
+              337.6
+            ]
+          }
+        },
+        "idle_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/idle_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.9,
+              338.4
+            ]
+          }
+        },
+        "idle_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              188.8,
+              339.7
+            ]
+          }
+        },
+        "idle_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.9,
+              339.5
+            ]
+          }
+        },
+        "idle_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/idle_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.8,
+              339.6
+            ]
+          }
+        },
+        "jump_first_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_first_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.0,
+              329.8
+            ]
+          }
+        },
+        "jump_first_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_first_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.7,
+              284.4
+            ]
+          }
+        },
+        "jump_first_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_first_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              172.4,
+              305.8
+            ]
+          }
+        },
+        "jump_first_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_first_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              174.2,
+              265.6
+            ]
+          }
+        },
+        "jump_first_08": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_first_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.3,
+              308.8
+            ]
+          }
+        },
+        "jump_second_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_second_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              160.9,
+              300.9
+            ]
+          }
+        },
+        "jump_second_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_second_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              334.9,
+              203.4
+            ]
+          }
+        },
+        "jump_second_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_second_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              316.2,
+              292.1
+            ]
+          }
+        },
+        "jump_second_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/jump_second_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              142.2,
+              267.1
+            ]
+          }
+        },
+        "recover_high_idle_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/recover_high_idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              312.6,
+              458.8
+            ]
+          }
+        },
+        "recover_high_idle_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/recover_high_idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              314.6,
+              457.5
+            ]
+          }
+        },
+        "recover_high_run_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/recover_high_run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              276.7,
+              425.0
+            ]
+          }
+        },
+        "recover_high_run_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/recover_high_run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              274.5,
+              418.0
+            ]
+          }
+        },
+        "run_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              153.5,
+              305.6
+            ]
+          }
+        },
+        "run_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              154.4,
+              298.9
+            ]
+          }
+        },
+        "run_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              159.1,
+              301.4
+            ]
+          }
+        },
+        "run_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              165.7,
+              303.0
+            ]
+          }
+        },
+        "run_05": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              165.6,
+              294.7
+            ]
+          }
+        },
+        "run_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.7,
+              300.0
+            ]
+          }
+        },
+        "run_07": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.0,
+              308.0
+            ]
+          }
+        },
+        "run_08": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.6,
+              305.6
+            ]
+          }
+        },
+        "run_09": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              164.3,
+              305.2
+            ]
+          }
+        },
+        "run_10": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              168.7,
+              306.5
+            ]
+          }
+        },
+        "run_11": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_11.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              171.4,
+              298.4
+            ]
+          }
+        },
+        "run_12": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/run_12.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.8,
+              293.0
+            ]
+          }
+        },
+        "skill_H_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_H_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              305.9,
+              317.2
+            ]
+          }
+        },
+        "skill_H_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_H_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              306.5,
+              317.6
+            ]
+          }
+        },
+        "skill_H_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_H_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              305.4,
+              317.0
+            ]
+          }
+        },
+        "skill_I_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              456.0,
+              443.4
+            ]
+          }
+        },
+        "skill_I_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              450.4,
+              440.5
+            ]
+          }
+        },
+        "skill_I_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_03.png",
+          "unarmed": false
+        },
+        "skill_I_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_04.png",
+          "unarmed": false
+        },
+        "skill_I_05": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_05.png",
+          "unarmed": false
+        },
+        "skill_I_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_06.png",
+          "unarmed": false
+        },
+        "skill_I_07": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_07.png",
+          "unarmed": false
+        },
+        "skill_I_08": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_08.png",
+          "unarmed": false
+        },
+        "skill_I_09": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_09.png",
+          "unarmed": false
+        },
+        "skill_I_10": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_I_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              468.0,
+              447.4
+            ]
+          }
+        },
+        "skill_L_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_L_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              267.7,
+              428.4
+            ]
+          }
+        },
+        "skill_O_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_O_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              293.0,
+              349.5
+            ]
+          }
+        },
+        "skill_O_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_O_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              306.4,
+              276.9
+            ]
+          }
+        },
+        "skill_O_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_O_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              320.0,
+              262.7
+            ]
+          }
+        },
+        "skill_O_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_O_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              430.5,
+              325.7
+            ],
+            "direction": [
+              0.04,
+              -0.999
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_O_05": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_O_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              409.0,
+              494.3
+            ]
+          }
+        },
+        "skill_O_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_O_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              397.3,
+              491.0
+            ]
+          }
+        },
+        "skill_O_07": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_O_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              395.1,
+              452.7
+            ]
+          }
+        },
+        "skill_U_01": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_U_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              432.9,
+              422.7
+            ]
+          }
+        },
+        "skill_U_02": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_U_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              432.7,
+              423.1
+            ]
+          }
+        },
+        "skill_U_03": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_U_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              423.0,
+              444.0
+            ],
+            "direction": [
+              0.87,
+              -0.493
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_U_04": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_U_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              303.6,
+              349.2
+            ]
+          }
+        },
+        "skill_U_05": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_U_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              449.8,
+              377.9
+            ]
+          }
+        },
+        "skill_U_06": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_U_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              482.6,
+              425.4
+            ]
+          }
+        },
+        "skill_U_07": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_U_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              480.0,
+              418.8
+            ]
+          }
+        },
+        "skill_U_08": {
+          "path": "assets/characters/xuanyan/armor/copper_armor/skill_U_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              448.0,
+              421.0
+            ],
+            "direction": [
+              0.94,
+              -0.34
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        }
+      }
+    },
+    "silver_armor": {
+      "frames": {
+        "attack_1_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_1_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              297.4,
+              440.9
+            ],
+            "direction": [
+              -0.7363,
+              -0.6767
+            ],
+            "foreshorten": 1.06,
+            "flip": true
+          }
+        },
+        "attack_1_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_1_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              448.0,
+              412.0
+            ],
+            "direction": [
+              0.992,
+              -0.125
+            ],
+            "flip": false,
+            "foreshorten": 1.06
+          }
+        },
+        "attack_1_05": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_1_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              450.0,
+              412.0
+            ],
+            "direction": [
+              0.992,
+              -0.125
+            ],
+            "flip": false,
+            "foreshorten": 1.06
+          }
+        },
+        "attack_1_07": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_1_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              412.3,
+              482.3
+            ],
+            "direction": [
+              0.9543,
+              0.2989
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_2_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_2_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              264.7,
+              457.4
+            ],
+            "direction": [
+              -0.8598,
+              0.5106
+            ],
+            "foreshorten": 1.023,
+            "flip": true
+          }
+        },
+        "attack_2_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_2_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              436.1,
+              353.1
+            ],
+            "direction": [
+              0.7754,
+              -0.6315
+            ],
+            "flip": false,
+            "foreshorten": 1.04
+          }
+        },
+        "attack_2_05": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_2_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              308.4,
+              278.5
+            ],
+            "direction": [
+              0.9388,
+              -0.3444
+            ],
+            "foreshorten": 1.06,
+            "flip": true
+          }
+        },
+        "attack_2_07": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_2_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              338.1,
+              302.4
+            ],
+            "direction": [
+              0.9517,
+              -0.307
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_3_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              322.3,
+              481.7
+            ],
+            "direction": [
+              0.9597,
+              0.2809
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_3_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              505.0,
+              417.6
+            ]
+          }
+        },
+        "attack_3_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_3_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              458.9,
+              460.8
+            ],
+            "direction": [
+              0.9997,
+              -0.0237
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_09": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_3_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              348.9,
+              476.5
+            ],
+            "direction": [
+              0.9852,
+              0.1716
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_air_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              276.9,
+              298.8
+            ],
+            "direction": [
+              -0.7518,
+              -0.6593
+            ],
+            "foreshorten": 0.998,
+            "flip": false
+          }
+        },
+        "attack_air_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_air_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              458.1,
+              422.0
+            ],
+            "direction": [
+              0.8781,
+              0.4785
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_air_05": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_air_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              445.7,
+              418.2
+            ],
+            "direction": [
+              0.9879,
+              0.155
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_air_07": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/attack_air_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              447.6,
+              405.2
+            ],
+            "direction": [
+              0.8646,
+              -0.5025
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "hurt_air_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/hurt_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              183.2,
+              358.0
+            ]
+          }
+        },
+        "hurt_air_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/hurt_air_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              187.7,
+              355.4
+            ]
+          }
+        },
+        "hurt_air_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/hurt_air_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              157.3,
+              273.8
+            ]
+          }
+        },
+        "hurt_air_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/hurt_air_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              150.0,
+              266.2
+            ]
+          }
+        },
+        "hurt_ground_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/hurt_ground_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.2,
+              313.7
+            ]
+          }
+        },
+        "hurt_ground_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/hurt_ground_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              182.1,
+              311.7
+            ]
+          }
+        },
+        "hurt_ground_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/hurt_ground_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              136.5,
+              336.1
+            ]
+          }
+        },
+        "hurt_ground_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/hurt_ground_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.0,
+              338.8
+            ]
+          }
+        },
+        "idle_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/idle_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.0,
+              338.8
+            ]
+          }
+        },
+        "idle_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              188.7,
+              339.9
+            ]
+          }
+        },
+        "idle_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.1,
+              339.7
+            ]
+          }
+        },
+        "idle_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/idle_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.0,
+              340.2
+            ]
+          }
+        },
+        "jump_first_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_first_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.6,
+              334.1
+            ]
+          }
+        },
+        "jump_first_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_first_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.1,
+              286.9
+            ]
+          }
+        },
+        "jump_first_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_first_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              174.6,
+              311.1
+            ]
+          }
+        },
+        "jump_first_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_first_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              174.4,
+              266.6
+            ]
+          }
+        },
+        "jump_first_08": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_first_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.2,
+              309.8
+            ]
+          }
+        },
+        "jump_second_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_second_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              157.0,
+              307.0
+            ]
+          }
+        },
+        "jump_second_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_second_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              340.1,
+              206.0
+            ]
+          }
+        },
+        "jump_second_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_second_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              316.6,
+              293.2
+            ]
+          }
+        },
+        "jump_second_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/jump_second_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              141.9,
+              268.8
+            ]
+          }
+        },
+        "recover_high_idle_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/recover_high_idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              312.0,
+              460.4
+            ]
+          }
+        },
+        "recover_high_idle_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/recover_high_idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              314.6,
+              461.1
+            ]
+          }
+        },
+        "recover_high_run_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/recover_high_run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              278.1,
+              426.7
+            ]
+          }
+        },
+        "recover_high_run_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/recover_high_run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              273.5,
+              421.0
+            ]
+          }
+        },
+        "run_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              154.1,
+              304.1
+            ]
+          }
+        },
+        "run_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              153.4,
+              298.0
+            ]
+          }
+        },
+        "run_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              159.0,
+              299.4
+            ]
+          }
+        },
+        "run_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              165.3,
+              304.8
+            ]
+          }
+        },
+        "run_05": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              167.8,
+              296.0
+            ]
+          }
+        },
+        "run_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              164.2,
+              297.4
+            ]
+          }
+        },
+        "run_07": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.2,
+              311.2
+            ]
+          }
+        },
+        "run_08": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.9,
+              308.6
+            ]
+          }
+        },
+        "run_09": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              158.7,
+              307.8
+            ]
+          }
+        },
+        "run_10": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.9,
+              308.6
+            ]
+          }
+        },
+        "run_11": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_11.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              165.3,
+              298.8
+            ]
+          }
+        },
+        "run_12": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/run_12.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              155.2,
+              290.5
+            ]
+          }
+        },
+        "skill_H_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_H_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              304.8,
+              316.1
+            ]
+          }
+        },
+        "skill_H_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_H_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              305.8,
+              316.9
+            ]
+          }
+        },
+        "skill_H_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_H_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              305.3,
+              316.9
+            ]
+          }
+        },
+        "skill_I_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              459.7,
+              445.0
+            ]
+          }
+        },
+        "skill_I_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              458.4,
+              444.0
+            ]
+          }
+        },
+        "skill_I_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_03.png",
+          "unarmed": false
+        },
+        "skill_I_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_04.png",
+          "unarmed": false
+        },
+        "skill_I_05": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_05.png",
+          "unarmed": false
+        },
+        "skill_I_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_06.png",
+          "unarmed": false
+        },
+        "skill_I_07": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_07.png",
+          "unarmed": false
+        },
+        "skill_I_08": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_08.png",
+          "unarmed": false
+        },
+        "skill_I_09": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_09.png",
+          "unarmed": false
+        },
+        "skill_I_10": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_I_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              466.4,
+              448.0
+            ]
+          }
+        },
+        "skill_L_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_L_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              269.5,
+              428.1
+            ]
+          }
+        },
+        "skill_O_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_O_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              287.2,
+              362.4
+            ]
+          }
+        },
+        "skill_O_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_O_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              309.6,
+              269.3
+            ]
+          }
+        },
+        "skill_O_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_O_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              318.9,
+              261.9
+            ]
+          }
+        },
+        "skill_O_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_O_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              428.5,
+              328.4
+            ],
+            "direction": [
+              0.04,
+              -0.999
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_O_05": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_O_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              402.4,
+              494.3
+            ]
+          }
+        },
+        "skill_O_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_O_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              546.0,
+              540.0
+            ],
+            "direction": [
+              0.81,
+              -0.586
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_O_07": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_O_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              394.2,
+              453.5
+            ]
+          }
+        },
+        "skill_U_01": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_U_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              435.5,
+              427.2
+            ]
+          }
+        },
+        "skill_U_02": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_U_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              435.3,
+              427.8
+            ]
+          }
+        },
+        "skill_U_03": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_U_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              375.0,
+              448.0
+            ],
+            "direction": [
+              0.76,
+              -0.65
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_U_04": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_U_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              304.5,
+              350.2
+            ]
+          }
+        },
+        "skill_U_05": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_U_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              456.0,
+              390.0
+            ]
+          }
+        },
+        "skill_U_06": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_U_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              481.7,
+              425.4
+            ]
+          }
+        },
+        "skill_U_07": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_U_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              481.2,
+              420.2
+            ]
+          }
+        },
+        "skill_U_08": {
+          "path": "assets/characters/xuanyan/armor/silver_armor/skill_U_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              447.0,
+              431.0
+            ],
+            "direction": [
+              0.94,
+              -0.34
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        }
+      }
+    },
+    "gold_armor": {
+      "frames": {
+        "attack_1_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_1_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              291.5,
+              438.4
+            ],
+            "direction": [
+              -0.7481,
+              -0.6636
+            ],
+            "foreshorten": 1.06,
+            "flip": true
+          }
+        },
+        "attack_1_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_1_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              446.7,
+              419.1
+            ],
+            "direction": [
+              0.992,
+              -0.125
+            ],
+            "flip": false,
+            "foreshorten": 1.06
+          }
+        },
+        "attack_1_05": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_1_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              449.7,
+              416.2
+            ],
+            "direction": [
+              0.992,
+              -0.125
+            ],
+            "flip": false,
+            "foreshorten": 1.06
+          }
+        },
+        "attack_1_07": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_1_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              416.6,
+              476.6
+            ],
+            "direction": [
+              0.9484,
+              0.3172
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_2_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_2_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              265.0,
+              453.5
+            ],
+            "direction": [
+              -0.8506,
+              0.5258
+            ],
+            "foreshorten": 1.023,
+            "flip": true
+          }
+        },
+        "attack_2_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_2_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              444.3,
+              369.7
+            ],
+            "direction": [
+              0.7207,
+              -0.6933
+            ],
+            "flip": false,
+            "foreshorten": 1.04
+          }
+        },
+        "attack_2_05": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_2_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              309.3,
+              280.1
+            ],
+            "direction": [
+              0.9393,
+              -0.3432
+            ],
+            "foreshorten": 1.06,
+            "flip": true
+          }
+        },
+        "attack_2_07": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_2_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              338.0,
+              301.9
+            ],
+            "direction": [
+              0.9517,
+              -0.307
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_3_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              319.8,
+              481.2
+            ],
+            "direction": [
+              0.9597,
+              0.2809
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_3_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              493.4,
+              412.6
+            ]
+          }
+        },
+        "attack_3_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_3_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              453.2,
+              458.9
+            ],
+            "direction": [
+              0.9998,
+              -0.0197
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_3_09": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_3_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              350.2,
+              479.4
+            ],
+            "direction": [
+              0.9852,
+              0.1716
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_air_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              278.9,
+              297.6
+            ],
+            "direction": [
+              -0.7521,
+              -0.6591
+            ],
+            "foreshorten": 1.006,
+            "flip": false
+          }
+        },
+        "attack_air_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_air_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              456.0,
+              430.9
+            ],
+            "direction": [
+              0.896,
+              0.4441
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "attack_air_05": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_air_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              446.4,
+              411.4
+            ],
+            "direction": [
+              1.0,
+              -0.0019
+            ],
+            "foreshorten": 1.041,
+            "flip": false
+          }
+        },
+        "attack_air_07": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/attack_air_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              453.1,
+              394.2
+            ],
+            "direction": [
+              0.6224,
+              -0.7827
+            ],
+            "foreshorten": 1.06,
+            "flip": false
+          }
+        },
+        "hurt_air_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/hurt_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.1,
+              353.8
+            ]
+          }
+        },
+        "hurt_air_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/hurt_air_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              182.4,
+              358.3
+            ]
+          }
+        },
+        "hurt_air_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/hurt_air_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.6,
+              282.4
+            ]
+          }
+        },
+        "hurt_air_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/hurt_air_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              148.8,
+              267.3
+            ]
+          }
+        },
+        "hurt_ground_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/hurt_ground_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              181.5,
+              312.1
+            ]
+          }
+        },
+        "hurt_ground_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/hurt_ground_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              182.6,
+              313.4
+            ]
+          }
+        },
+        "hurt_ground_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/hurt_ground_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              138.4,
+              335.7
+            ]
+          }
+        },
+        "hurt_ground_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/hurt_ground_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              187.6,
+              338.7
+            ]
+          }
+        },
+        "idle_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/idle_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              187.6,
+              338.7
+            ]
+          }
+        },
+        "idle_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              190.3,
+              340.0
+            ]
+          }
+        },
+        "idle_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.5,
+              339.9
+            ]
+          }
+        },
+        "idle_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/idle_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.6,
+              340.2
+            ]
+          }
+        },
+        "jump_first_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_first_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.6,
+              329.9
+            ]
+          }
+        },
+        "jump_first_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_first_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              183.0,
+              285.3
+            ]
+          }
+        },
+        "jump_first_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_first_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              172.3,
+              304.0
+            ]
+          }
+        },
+        "jump_first_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_first_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              172.1,
+              265.4
+            ]
+          }
+        },
+        "jump_first_08": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_first_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              184.9,
+              309.1
+            ]
+          }
+        },
+        "jump_second_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_second_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              158.0,
+              305.3
+            ]
+          }
+        },
+        "jump_second_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_second_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              338.9,
+              203.6
+            ]
+          }
+        },
+        "jump_second_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_second_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              316.8,
+              291.8
+            ]
+          }
+        },
+        "jump_second_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/jump_second_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              141.8,
+              266.9
+            ]
+          }
+        },
+        "recover_high_idle_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/recover_high_idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              312.7,
+              459.8
+            ]
+          }
+        },
+        "recover_high_idle_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/recover_high_idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              315.1,
+              459.3
+            ]
+          }
+        },
+        "recover_high_run_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/recover_high_run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              274.7,
+              424.4
+            ]
+          }
+        },
+        "recover_high_run_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/recover_high_run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              277.4,
+              419.9
+            ]
+          }
+        },
+        "run_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              153.5,
+              303.9
+            ]
+          }
+        },
+        "run_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              154.2,
+              300.1
+            ]
+          }
+        },
+        "run_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              158.8,
+              300.4
+            ]
+          }
+        },
+        "run_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.2,
+              304.2
+            ]
+          }
+        },
+        "run_05": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              167.5,
+              297.9
+            ]
+          }
+        },
+        "run_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              164.2,
+              297.7
+            ]
+          }
+        },
+        "run_07": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.2,
+              309.6
+            ]
+          }
+        },
+        "run_08": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.0,
+              308.4
+            ]
+          }
+        },
+        "run_09": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              164.2,
+              304.2
+            ]
+          }
+        },
+        "run_10": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              166.7,
+              299.4
+            ]
+          }
+        },
+        "run_11": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_11.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              170.4,
+              297.3
+            ]
+          }
+        },
+        "run_12": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/run_12.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              162.2,
+              298.5
+            ]
+          }
+        },
+        "skill_H_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_H_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              305.0,
+              316.1
+            ]
+          }
+        },
+        "skill_H_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_H_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              305.9,
+              316.7
+            ]
+          }
+        },
+        "skill_H_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_H_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              305.3,
+              316.4
+            ]
+          }
+        },
+        "skill_I_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              455.5,
+              443.0
+            ]
+          }
+        },
+        "skill_I_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              452.5,
+              441.6
+            ]
+          }
+        },
+        "skill_I_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_03.png",
+          "unarmed": false
+        },
+        "skill_I_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_04.png",
+          "unarmed": false
+        },
+        "skill_I_05": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_05.png",
+          "unarmed": false
+        },
+        "skill_I_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_06.png",
+          "unarmed": false
+        },
+        "skill_I_07": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_07.png",
+          "unarmed": false
+        },
+        "skill_I_08": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_08.png",
+          "unarmed": false
+        },
+        "skill_I_09": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_09.png",
+          "unarmed": false
+        },
+        "skill_I_10": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_I_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              468.1,
+              449.0
+            ]
+          }
+        },
+        "skill_L_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_L_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              269.2,
+              428.0
+            ]
+          }
+        },
+        "skill_O_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_O_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              289.6,
+              352.7
+            ]
+          }
+        },
+        "skill_O_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_O_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              312.9,
+              274.1
+            ]
+          }
+        },
+        "skill_O_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_O_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              319.1,
+              263.1
+            ]
+          }
+        },
+        "skill_O_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_O_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              431.6,
+              322.7
+            ],
+            "direction": [
+              0.04,
+              -0.999
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_O_05": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_O_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              417.5,
+              494.6
+            ]
+          }
+        },
+        "skill_O_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_O_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              398.0,
+              489.7
+            ]
+          }
+        },
+        "skill_O_07": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_O_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              394.7,
+              453.2
+            ]
+          }
+        },
+        "skill_U_01": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_U_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              438.2,
+              422.8
+            ]
+          }
+        },
+        "skill_U_02": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_U_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              428.9,
+              412.7
+            ],
+            "direction": [
+              0.42,
+              -0.907
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_U_03": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_U_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              455.0,
+              392.0
+            ],
+            "direction": [
+              0.78,
+              -0.625
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_U_04": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_U_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              293.8,
+              438.8
+            ],
+            "direction": [
+              -0.67,
+              -0.742
+            ],
+            "flip": false,
+            "foreshorten": 1.0
+          }
+        },
+        "skill_U_05": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_U_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              465.6,
+              404.3
+            ]
+          }
+        },
+        "skill_U_06": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_U_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              482.1,
+              425.6
+            ]
+          }
+        },
+        "skill_U_07": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_U_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              479.2,
+              417.7
+            ]
+          }
+        },
+        "skill_U_08": {
+          "path": "assets/characters/xuanyan/armor/gold_armor/skill_U_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              475.3,
+              410.2
+            ],
+            "direction": [
+              0.88,
+              -0.475
+            ]
+          }
+        }
+      }
+    }
+  }
+}

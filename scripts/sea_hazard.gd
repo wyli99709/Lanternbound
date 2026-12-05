@@ -9,6 +9,7 @@ var cycle_hit = false
 var cycle_number = -1
 var state = "rest"
 var anchor_y = -210.0
+var rest_drawn := false
 
 func _ready() -> void:
 	position = Vector2(config.position[0],config.position[1])
@@ -73,6 +74,14 @@ func _physics_process(delta: float) -> void:
 				if hitbox.intersects(body) and hero.take_damage(int(config.damage),1 if hero.position.x>=position.x else -1): cycle_hit = true
 	if state=="impact" and previous_state!="impact":
 		Art.burst(arena.shots,position+Vector2(0,-8),"details",4,4,Vector2(146,96),Vector2(-73,-63))
+	if is_instance_valid(arena.camera) and absf(position.x - arena.camera.position.x) > 950.0:
+		return
+	if kind == "anchor" and state == "rest":
+		if not rest_drawn:
+			rest_drawn = true
+			queue_redraw()
+		return
+	rest_drawn = false
 	queue_redraw()
 
 func _draw() -> void:
@@ -85,12 +94,12 @@ func _draw() -> void:
 		draw_circle(Vector2.ZERO,19,Color(0.02,0.07,0.15,0.38 if active else 0.07))
 		for ring in 4:
 			var points = PackedVector2Array()
-			for i in 60:
-				var t = i/59.0
+			for i in 36:
+				var t = i/35.0
 				var angle = t*TAU*1.8-clock*(3 if active else 0.5)+ring*0.6
 				var radius = lerpf(10,104,t)
 				points.append(Vector2.from_angle(angle)*radius)
-			draw_polyline(points,Color(0.4,0.87,0.94,opacity*(0.5+ring*0.12)),2.5 if active else 1.5,true)
+			draw_polyline(points,Color(0.4,0.87,0.94,opacity*(0.5+ring*0.12)),2.5 if active else 1.5,false)
 		draw_set_transform(Vector2.ZERO)
 		if active:
 			for i in 8:

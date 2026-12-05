@@ -9,11 +9,22 @@ const BASELINES = {
 # Hand-authored mouth anchors in source pixels, relative to each cell.
 const MOUTHS = [Vector2(80,220),Vector2(80,252),Vector2(93,185),Vector2(94,185),Vector2(68,218),Vector2(62,220),Vector2(84,217),Vector2(80,232)]
 static var textures: Dictionary = {}
+static var sheets: Dictionary = {}
+
+static func warm_up() -> void:
+	Idle.animation()
+	for sheet in ["breath", "tide", "dive"]:
+		if not sheets.has(sheet):
+			sheets[sheet] = load("res://assets/sea/dragon/" + sheet + "_v1.png")
+		for i in 8:
+			frame_texture(sheet, i)
 
 static func frame_texture(sheet: String, frame: int) -> AtlasTexture:
 	var key = sheet+str(frame)
 	if not textures.has(key):
-		var atlas = load("res://assets/sea/dragon/"+sheet+"_v1.png")
+		if not sheets.has(sheet):
+			sheets[sheet] = load("res://assets/sea/dragon/" + sheet + "_v1.png")
+		var atlas: Texture2D = sheets[sheet]
 		var row = floorf(frame/4.0)
 		var x = roundf((frame%4)*atlas.get_width()/4.0)
 		var y = roundf(row*atlas.get_height()/2.0)

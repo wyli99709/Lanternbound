@@ -62,6 +62,44 @@ func pose(group: String, frame: String) -> Texture2D:
 func character_def(character_id: String) -> Dictionary:
 	return characters.get(character_id, {})
 
+func skill_def(character_id: String, skill_id: String) -> Dictionary:
+	if character_id == "xuanyan":
+		var skills: Dictionary = xuanyan_combat.get("skills", {})
+		if skills.has(skill_id):
+			return skills[skill_id]
+	return combat.skills.get(skill_id, {})
+
+func awakening_def(character_id: String) -> Dictionary:
+	if character_id == "xuanyan" and xuanyan_combat.has("awakening"):
+		return xuanyan_combat.awakening
+	return combat.awakening
+
+func lamp_mark_def(character_id: String) -> Dictionary:
+	if character_id == "xuanyan" and xuanyan_combat.has("lamp_mark"):
+		return xuanyan_combat.lamp_mark
+	return combat.lamp_mark
+
+func item_available_for(item_id: String, character_id: String) -> bool:
+	if not items.has(item_id):
+		return false
+	var owner: String = str(items[item_id].get("character_id", ""))
+	return owner.is_empty() or owner == character_id
+
+func shop_items_for(character_id: String) -> Array[String]:
+	var result: Array[String] = []
+	for id in equipment.shop_items:
+		if item_available_for(id, character_id):
+			result.append(id)
+	return result
+
+func initial_owned_for(character_id: String) -> Array:
+	var info := character_def(character_id)
+	return info.get("initial_owned", equipment.initial_owned).duplicate()
+
+func initial_equipped_for(character_id: String) -> Dictionary:
+	var info := character_def(character_id)
+	return info.get("initial_equipped", equipment.initial_equipped).duplicate()
+
 func selectable_character_ids() -> Array[String]:
 	var ids: Array[String] = []
 	for id in characters:

@@ -8,6 +8,7 @@ const SoulDrain = preload("res://scripts/soul_drain.gd")
 const BossSigilVfx = preload("res://scripts/boss_sigil_vfx.gd")
 const BossMortar = preload("res://scripts/boss_mortar.gd")
 const BossSpike = preload("res://scripts/boss_spike.gd")
+const PixelHpBar = preload("res://scripts/pixel_hp_bar.gd")
 const DECK_EDGE_INSET := 10.0
 const WISP_THRESHOLD_RATIO := 0.20
 const WISP_MISSING_HEAL_RATIO := 0.20
@@ -700,26 +701,9 @@ func draw_puppet_attack_fx() -> void:
 			BambooEnemyVFX.draw_puppet_chips(puppet_attack_fx, facing, offset, 1.0 + age / 0.08, 1.0 - age / 0.08)
 
 func draw_segmented_bar(value: float, trail_value: float, opacity := 1.0) -> void:
-	if opacity <= 0.0:
-		return
 	var bar_size := Vector2(120, 10) if group == "boss" else Vector2(76, 7)
 	var height := -252.0 if group == "boss" else (-64.0 if group == "moth" else -139.0)
-	var rect := Rect2(Vector2(-bar_size.x * 0.5, height), bar_size)
-	var inner := rect.grow(-1.0)
-	var filled := roundf(inner.size.x * clampf(value / max_hp, 0.0, 1.0))
-	var trailing := roundf(inner.size.x * clampf(trail_value / max_hp, 0.0, 1.0))
-	draw_rect(rect, Color(Color("544161"), opacity))
-	draw_rect(inner, Color(Color("151221"), opacity))
-	if trailing > filled:
-		var lost_color := Color("fff4ed") if bar_hit_age < 0.07 else Color("ffc8ab")
-		draw_rect(Rect2(inner.position + Vector2(filled, 0), Vector2(trailing - filled, inner.size.y)), Color(lost_color, opacity))
-	if filled > 0:
-		draw_rect(Rect2(inner.position, Vector2(filled, inner.size.y)), Color(Color("e04351"), opacity))
-		draw_rect(Rect2(inner.position, Vector2(filled, 1)), Color(Color("ffadb4"), opacity))
-		draw_rect(Rect2(inner.position + Vector2(0, inner.size.y - 1), Vector2(filled, 1)), Color(Color("b52a38"), opacity))
-	for cell in range(1, 10):
-		var divider := roundf(inner.size.x * cell / 10.0)
-		draw_rect(Rect2(inner.position + Vector2(divider, 0), Vector2(1, inner.size.y)), Color(Color("170d19"), opacity))
+	PixelHpBar.draw(self, bar_size, height, value, trail_value, float(max_hp), bar_hit_age, opacity)
 
 func draw_death_bar() -> void:
 	if death_bar_alpha<=0.0:

@@ -281,8 +281,16 @@ func enemy_defeated(enemy) -> void:
 	drop_effect(enemy.global_position)
 	if Session.profile.level>old_level:
 		var tip := ""
-		if Session.character_id() == "ashuo":
-			tip = "第三击留下灯印，再用技能引爆。" if Session.profile.level == 2 else "回灯轮已可学习，打开技能面板修习。"
+		var cid := Session.character_id()
+		if Session.supports_equipment():
+			if Session.profile.level == 2:
+				tip = "第三击留下%s，再用灵技引爆。" % str(DB.lamp_mark_def(cid).get("name", "灯印"))
+			elif Session.profile.level == 3:
+				tip = "%s已可学习，按 V 打开技能面板修习。" % str(DB.skill_def(cid, "lantern_wheel").get("name", "回灯轮"))
+			elif Session.profile.level == 4:
+				tip = "%s已可学习，按 V 打开技能面板修习。" % str(DB.skill_def(cid, "tidal_spin").get("name", "回潮舞"))
+			elif Session.profile.level == 6:
+				tip = "%s已可学习，按 V 打开技能面板修习。" % str(DB.skill_def(cid, "sunfall").get("name", "坠日斩"))
 		message("升至 %d 级！%s" % [Session.profile.level, tip])
 	if living.is_empty():
 		advance_wave.call_deferred()
