@@ -1,0 +1,33 @@
+{
+  "motion": {
+    "texture": "assets/cloud/stag_thunder/motion.png",
+    "cell": [418,418],
+    "columns": 3,
+    "scale": 0.8,
+    "anchors": [[208.10,362],[214.07,363],[224.80,363],[234.45,364],[219.64,363],[219.84,362],[235.38,368],[219.40,367]],
+    "lamps": [[214,121],[205,128],[198,123],[192,116],[190,123],[222,107],[205,122],[209,122]],
+    "horns": [[299,80],[290,83],[291,51],[280,49],[279,55],[336,133],[296,67],[290,58]],
+    "mouths": [[363,163],[365,169],[365,83],[345,60],[350,89],[356,218],[372,94],[359,120]]
+  },
+  "vfx": {
+    "atlas": "assets/vfx/boss/cloud_stag/thunder/atlas.png",
+    "bolts": "assets/vfx/boss/cloud_stag/thunder/bolts.png",
+    "vortex": "assets/vfx/boss/cloud_stag/thunder/vortex.png",
+    "regions": {
+      "cloud": [0,70,512,350],
+      "impact": [512,100,512,300],
+      "flash": [1030,10,500,488],
+      "shard": [140,550,245,440],
+      "ribbon": [512,550,512,430],
+      "spark": [1120,550,350,440]
+    },
+    "vortex_size": [760,230],
+    "vortex_height": -407,
+    "vortex_opacity": 0.91,
+    "vortex_sources": [[0.30,0.40],[0.70,0.40]],
+    "cloud_height": -434,
+    "bolt_spacing": 112,
+    "particle_budget": 210,
+    "recover_fade": 0.68
+  }
+}

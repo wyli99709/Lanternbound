@@ -1,0 +1,20 @@
+{
+  "canvas": [
+    832,
+    576
+  ],
+  "duration_seconds": 3.0,
+  "exhale_seconds": 1.75,
+  "foot_anchor": [
+    424,
+    533
+  ],
+  "fps": 24.0,
+  "frames": 72,
+  "inhale_seconds": 1.25,
+  "loop": true,
+  "max_antler_rigidity_error_source_px": 0.00018310546875,
+  "max_foot_motion_source_px": 0.0,
+  "method": "AI reference artwork, anatomically constrained regional animation, baked RGBA PNG frames; AnimatedSprite2D playback",
+  "name": "云鹿站立呼吸"
+}

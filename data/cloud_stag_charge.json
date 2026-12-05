@@ -1,0 +1,29 @@
+{
+  "motion": {
+    "scale": 0.65,
+    "stride_length": 310.0,
+    "gallop_anchor_y": [436, 436, 439, 437, 437, 437],
+    "preparation_anchors": [[268, 455], [268, 455], [268, 455], [270, 436], [268, 436], [280, 436]],
+    "gallop_lamps": [[300, 210], [296, 211], [300, 213], [302, 220], [295, 204], [299, 201]],
+    "preparation_lamps": [[270, 164], [277, 180], [455, 315], [456, 299], [297, 167], [298, 143]],
+    "gallop_heads": [[433, 228], [443, 227], [443, 234], [444, 251], [432, 220], [442, 213]],
+    "preparation_heads": [[408, 155], [427, 201], [446, 265], [453, 265], [443, 170], [439, 146]]
+  },
+  "vfx": {
+    "atlas": "assets/vfx/boss/cloud_stag/charge_atlas.png",
+    "regions": {
+      "crest": [120, 0, 610, 512],
+      "wake": [730, 60, 806, 420],
+      "burst": [80, 530, 620, 480],
+      "wisp": [730, 570, 806, 370]
+    },
+    "trail_spacing": 22.0,
+    "trail_lifetime": 0.48,
+    "ghost_spacing": 72.0,
+    "ghost_lifetime": 0.16,
+    "particle_budget": 140,
+    "launch_shake": 3.0,
+    "hit_shake": 4.5,
+    "brake_shake": 2.0
+  }
+}
