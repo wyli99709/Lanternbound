@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "approved_sweep_sha256": "3D3A834B3365482C27E736D8F471C184F53E7D4D2E30448AD50FB71E5C8E1063",
+  "sweep": {
+    "texture": "assets/vfx/boss/guardian_bamboo_sweep.png",
+    "size": [264, 132],
+    "offset": [18, -177],
+    "afterglow_seconds": 0.22
+  },
+  "dust": {
+    "texture": "assets/vfx/boss/guardian_charge_dust.png",
+    "cell_size": [512, 384],
+    "columns": 4,
+    "anchor": [448, 352],
+    "frame_ends": [0.04, 0.09, 0.15, 0.23, 0.33, 0.45, 0.59, 0.74],
+    "track_spacing": 43.0
+  },
+  "fragments": {
+    "texture": "assets/vfx/boss/guardian_natural_fragments.png",
+    "cell_size": 128,
+    "leaf": 0,
+    "wood": 1,
+    "stones": [2, 3, 4]
+  }
+}

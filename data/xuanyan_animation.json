@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
   "character_id": "xuanyan",
-  "frame_count": 116,
+  "frame_count": 133,
   "run_cycle_distance_world": 187.2,
   "portrait_region_px": [
-    358,
-    262,
-    118,
-    112
+    180,
+    130,
+    192,
+    192
   ],
   "clips": {
     "idle": {
@@ -15,28 +15,20 @@
         "idle_01",
         "idle_02",
         "idle_03",
-        "idle_04",
-        "idle_05",
-        "idle_06",
-        "idle_07",
-        "idle_08"
+        "idle_04"
       ],
       "frame_seconds": [
-        0.16,
-        0.16,
-        0.16,
-        0.16,
-        0.08,
-        0.08,
-        0.16,
-        0.16
+        0.22,
+        0.22,
+        0.22,
+        0.22
       ],
       "pivot_px": [
-        384,
-        576
+        256,
+        456
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "run": {
       "frames": [
@@ -54,65 +46,61 @@
         "run_12"
       ],
       "frame_seconds": [
-        0.07,
-        0.05,
-        0.06,
-        0.06,
-        0.05,
-        0.06,
-        0.07,
-        0.05,
-        0.06,
-        0.06,
-        0.05,
-        0.06
+        0.055,
+        0.055,
+        0.055,
+        0.055,
+        0.055,
+        0.055,
+        0.055,
+        0.055,
+        0.055,
+        0.055,
+        0.055,
+        0.055
       ],
       "pivot_px": [
-        384,
-        576
+        256,
+        456
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "start_run": {
       "frames": [
         "start_run_01",
         "start_run_02",
-        "start_run_03",
-        "start_run_04"
+        "start_run_03"
       ],
       "frame_seconds": [
         0.04,
-        0.04,
-        0.04,
+        0.05,
         0.04
       ],
       "pivot_px": [
-        384,
-        576
+        256,
+        456
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "stop_run": {
       "frames": [
         "stop_run_01",
         "stop_run_02",
-        "stop_run_03",
-        "stop_run_04"
+        "stop_run_03"
       ],
       "frame_seconds": [
         0.04,
-        0.04,
-        0.04,
-        0.04
+        0.055,
+        0.045
       ],
       "pivot_px": [
-        384,
-        576
+        256,
+        456
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "jump_first": {
       "frames": [
@@ -128,19 +116,19 @@
       "frame_seconds": [
         0.04,
         0.04,
-        0.15,
-        0.13,
+        0.14,
+        0.12,
         0.09,
         0.35,
-        0.08,
-        0.08
+        0.07,
+        0.07
       ],
       "pivot_px": [
-        384,
-        576
+        256,
+        456
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "jump_second": {
       "frames": [
@@ -156,155 +144,19 @@
       "frame_seconds": [
         0.04,
         0.04,
-        0.15,
-        0.13,
+        0.14,
+        0.12,
         0.09,
         0.35,
-        0.08,
-        0.08
+        0.07,
+        0.07
       ],
       "pivot_px": [
-        384,
-        576
+        256,
+        456
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
-    },
-    "attack_1": {
-      "frames": [
-        "attack_1_01",
-        "attack_1_02",
-        "attack_1_03",
-        "attack_1_04",
-        "attack_1_05",
-        "attack_1_06",
-        "attack_1_07",
-        "attack_1_08",
-        "attack_1_09",
-        "attack_1_10",
-        "attack_1_11",
-        "attack_1_12"
-      ],
-      "frame_seconds": [
-        0.04,
-        0.045,
-        0.045,
-        0.04,
-        0.03,
-        0.03,
-        0.02,
-        0.02,
-        0.02,
-        0.04,
-        0.05,
-        0.055
-      ],
-      "pivot_px": [
-        384,
-        576
-      ],
-      "world_scale": 0.5,
-      "source_revision": "v3_two_hand_chop_level_half_circle_full_circle_spin"
-    },
-    "attack_2": {
-      "frames": [
-        "attack_2_01",
-        "attack_2_02",
-        "attack_2_03",
-        "attack_2_04",
-        "attack_2_05",
-        "attack_2_06",
-        "attack_2_07",
-        "attack_2_08",
-        "attack_2_09",
-        "attack_2_10",
-        "attack_2_11",
-        "attack_2_12"
-      ],
-      "frame_seconds": [
-        0.045,
-        0.045,
-        0.04,
-        0.04,
-        0.025,
-        0.02,
-        0.02,
-        0.02,
-        0.035,
-        0.045,
-        0.055,
-        0.065
-      ],
-      "pivot_px": [
-        384,
-        576
-      ],
-      "world_scale": 0.5,
-      "source_revision": "v3_two_hand_chop_level_half_circle_full_circle_spin"
-    },
-    "attack_3": {
-      "frames": [
-        "attack_3_01",
-        "attack_3_02",
-        "attack_3_03",
-        "attack_3_04",
-        "attack_3_05",
-        "attack_3_06",
-        "attack_3_07",
-        "attack_3_08",
-        "attack_3_09",
-        "attack_3_10",
-        "attack_3_11",
-        "attack_3_12"
-      ],
-      "frame_seconds": [
-        0.045,
-        0.04,
-        0.035,
-        0.035,
-        0.035,
-        0.03,
-        0.03,
-        0.025,
-        0.02,
-        0.02,
-        0.04,
-        0.1
-      ],
-      "pivot_px": [
-        384,
-        576
-      ],
-      "world_scale": 0.5,
-      "source_revision": "v3_two_hand_chop_level_half_circle_full_circle_spin"
-    },
-    "attack_air": {
-      "frames": [
-        "attack_air_01",
-        "attack_air_02",
-        "attack_air_03",
-        "attack_air_04",
-        "attack_air_05",
-        "attack_air_06",
-        "attack_air_07",
-        "attack_air_08"
-      ],
-      "frame_seconds": [
-        0.03,
-        0.04,
-        0.04,
-        0.03,
-        0.04,
-        0.04,
-        0.05,
-        0.05
-      ],
-      "pivot_px": [
-        384,
-        576
-      ],
-      "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "hurt_ground": {
       "frames": [
@@ -324,11 +176,11 @@
         0.04
       ],
       "pivot_px": [
-        384,
-        576
+        256,
+        456
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "hurt_air": {
       "frames": [
@@ -348,91 +200,333 @@
         0.04
       ],
       "pivot_px": [
+        256,
+        456
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "attack_1": {
+      "frames": [
+        "attack_1_01",
+        "attack_1_02",
+        "attack_1_03",
+        "attack_1_04",
+        "attack_1_05",
+        "attack_1_06",
+        "attack_1_07",
+        "attack_1_08"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.035,
+        0.035,
+        0.03,
+        0.035,
+        0.045,
+        0.06,
+        0.06
+      ],
+      "pivot_px": [
         384,
         576
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "attack_2": {
+      "frames": [
+        "attack_2_01",
+        "attack_2_02",
+        "attack_2_03",
+        "attack_2_04",
+        "attack_2_05",
+        "attack_2_06",
+        "attack_2_07",
+        "attack_2_08"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.04,
+        0.035,
+        0.03,
+        0.035,
+        0.05,
+        0.065,
+        0.065
+      ],
+      "pivot_px": [
+        384,
+        576
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "attack_3": {
+      "frames": [
+        "attack_3_01",
+        "attack_3_02",
+        "attack_3_03",
+        "attack_3_04",
+        "attack_3_05",
+        "attack_3_06",
+        "attack_3_07",
+        "attack_3_08",
+        "attack_3_09",
+        "attack_3_10"
+      ],
+      "frame_seconds": [
+        0.04,
+        0.035,
+        0.035,
+        0.03,
+        0.03,
+        0.03,
+        0.035,
+        0.045,
+        0.075,
+        0.085
+      ],
+      "pivot_px": [
+        384,
+        576
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "attack_air": {
+      "frames": [
+        "attack_air_01",
+        "attack_air_02",
+        "attack_air_03",
+        "attack_air_04",
+        "attack_air_05",
+        "attack_air_06",
+        "attack_air_07",
+        "attack_air_08"
+      ],
+      "frame_seconds": [
+        0.035,
+        0.035,
+        0.03,
+        0.03,
+        0.035,
+        0.045,
+        0.055,
+        0.055
+      ],
+      "pivot_px": [
+        384,
+        576
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "recover_low_idle": {
       "frames": [
         "recover_low_idle_01",
         "recover_low_idle_02",
-        "recover_low_idle_03",
-        "recover_low_idle_04"
+        "recover_low_idle_03"
       ],
       "frame_seconds": [
-        0.03,
         0.04,
         0.04,
-        0.03
+        0.04
       ],
       "pivot_px": [
         384,
         576
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "recover_low_run": {
       "frames": [
         "recover_low_run_01",
         "recover_low_run_02",
-        "recover_low_run_03",
-        "recover_low_run_04"
+        "recover_low_run_03"
       ],
       "frame_seconds": [
-        0.03,
+        0.035,
         0.04,
-        0.04,
-        0.03
+        0.035
       ],
       "pivot_px": [
         384,
         576
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "recover_high_idle": {
       "frames": [
         "recover_high_idle_01",
         "recover_high_idle_02",
-        "recover_high_idle_03",
-        "recover_high_idle_04"
+        "recover_high_idle_03"
       ],
       "frame_seconds": [
-        0.03,
         0.04,
         0.04,
-        0.03
+        0.04
       ],
       "pivot_px": [
         384,
         576
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     },
     "recover_high_run": {
       "frames": [
         "recover_high_run_01",
         "recover_high_run_02",
-        "recover_high_run_03",
-        "recover_high_run_04"
+        "recover_high_run_03"
       ],
       "frame_seconds": [
-        0.03,
+        0.035,
         0.04,
-        0.04,
-        0.03
+        0.035
       ],
       "pivot_px": [
         384,
         576
       ],
       "world_scale": 0.5,
-      "source_revision": "v2_staff_matched_dao_full_body_combo"
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "skill_U": {
+      "frames": [
+        "skill_U_01",
+        "skill_U_02",
+        "skill_U_03",
+        "skill_U_04",
+        "skill_U_05",
+        "skill_U_06",
+        "skill_U_07",
+        "skill_U_08"
+      ],
+      "frame_seconds": [
+        0.07,
+        0.07,
+        0.06,
+        0.04,
+        0.04,
+        0.045,
+        0.075,
+        0.08
+      ],
+      "pivot_px": [
+        384,
+        576
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "skill_I": {
+      "frames": [
+        "skill_I_01",
+        "skill_I_02",
+        "skill_I_03",
+        "skill_I_04",
+        "skill_I_05",
+        "skill_I_06",
+        "skill_I_07",
+        "skill_I_08",
+        "skill_I_09",
+        "skill_I_10"
+      ],
+      "frame_seconds": [
+        0.05,
+        0.04,
+        0.035,
+        0.035,
+        0.035,
+        0.035,
+        0.035,
+        0.04,
+        0.055,
+        0.09
+      ],
+      "pivot_px": [
+        384,
+        576
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "skill_O": {
+      "frames": [
+        "skill_O_01",
+        "skill_O_02",
+        "skill_O_03",
+        "skill_O_04",
+        "skill_O_05",
+        "skill_O_06",
+        "skill_O_07",
+        "skill_O_08"
+      ],
+      "frame_seconds": [
+        0.06,
+        0.06,
+        0.05,
+        0.04,
+        0.05,
+        0.06,
+        0.08,
+        0.08
+      ],
+      "pivot_px": [
+        384,
+        576
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "skill_L": {
+      "frames": [
+        "skill_L_01",
+        "skill_L_02",
+        "skill_L_03",
+        "skill_L_04",
+        "skill_L_05"
+      ],
+      "frame_seconds": [
+        0.035,
+        0.055,
+        0.055,
+        0.055,
+        0.08
+      ],
+      "pivot_px": [
+        384,
+        576
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
+    },
+    "skill_H": {
+      "frames": [
+        "skill_H_01",
+        "skill_H_02",
+        "skill_H_03",
+        "skill_H_04",
+        "skill_H_05",
+        "skill_H_06"
+      ],
+      "frame_seconds": [
+        0.05,
+        0.07,
+        0.08,
+        0.08,
+        0.08,
+        0.06
+      ],
+      "pivot_px": [
+        384,
+        576
+      ],
+      "world_scale": 0.5,
+      "source_revision": "v5_chibi2head_dreamina_normalized_clean"
     }
   }
 }

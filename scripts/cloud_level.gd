@@ -7,6 +7,7 @@ const CloudEnemy = preload("res://scripts/cloud_enemy.gd")
 const CloudBoss = preload("res://scripts/cloud_boss.gd")
 const CloudShot = preload("res://scripts/cloud_shot.gd")
 const CloudStrike = preload("res://scripts/cloud_strike.gd")
+const CloudSpike = preload("res://scripts/cloud_spike.gd")
 const SummitBase = preload("res://scripts/cloud_summit_base.gd")
 const LanternArt = preload("res://scripts/lantern_art.gd")
 
@@ -42,6 +43,7 @@ func _ready() -> void:
 	bounds = Vector2(0, world_width)
 	scenery = CloudScenery.new()
 	scenery.floor_y = float(settings.floor_y)
+	scenery.world_width = world_width
 	add_child(scenery)
 	for id: String in settings.platforms:
 		var entry: Array = settings.platforms[id]
@@ -96,7 +98,7 @@ func _ready() -> void:
 	camera.position = camera_position()
 	camera.zoom = Vector2.ONE * 0.92
 	add_child(camera)
-	scenery.update_height(player.position, 0)
+	scenery.follow_camera(camera)
 	lantern = LanternArt.new()
 	lantern.index = 2
 	lantern.lit = boss_done
@@ -171,7 +173,6 @@ func _physics_process(delta: float) -> void:
 		update_progress(floor_)
 	camera.position = camera.position.lerp(camera_position(), 1.0 - exp(-delta * 7.8))
 	camera.zoom = camera.zoom.lerp(Vector2.ONE * (0.95 if boss_started else 0.92), 1.0 - exp(-delta * 5.0))
-	scenery.update_height(player.position, elapsed)
 	shake = maxf(0, shake - delta * 15.0)
 	camera.offset = Vector2(sin(elapsed * 84.0), cos(elapsed * 72.0)) * shake if shake_enabled else Vector2.ZERO
 
@@ -302,6 +303,21 @@ func place_strike(owner_actor: Node2D, kind: String, x: float, width: float, hei
 	strike.delay = warning
 	strike.damage = damage
 	shots.add_child(strike)
+
+func place_cloud_spike(owner_actor: Node2D, x: float, width: float, height: float, delay: float, damage: int, timing: Dictionary, wave_hits: Dictionary) -> void:
+	var spike := CloudSpike.new()
+	spike.arena = self
+	spike.owner_actor = owner_actor
+	spike.position = Vector2(x, summit.position.y)
+	spike.width = width
+	spike.height = height
+	spike.delay = delay
+	spike.damage = damage
+	spike.rise = float(timing.rise)
+	spike.hold = float(timing.hold)
+	spike.fall = float(timing.fall)
+	spike.wave_hits = wave_hits
+	shots.add_child(spike)
 
 func enemy_defeated(enemy) -> void:
 	living.erase(enemy)

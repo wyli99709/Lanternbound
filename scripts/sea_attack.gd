@@ -66,7 +66,6 @@ func _physics_process(delta: float) -> void:
 		queue_free()
 		return
 	if clock<warning:
-		queue_redraw()
 		return
 	if not activated:
 		activated = true
@@ -96,7 +95,12 @@ func _physics_process(delta: float) -> void:
 					queue_free()
 				return
 		position = next
-		if kind=="pearl" and not reflected and hero.state=="tidal_spin" and hero.action_time>=0.14 and hero.action_time<=0.36 and position.distance_to(hero.position+Vector2(0,-70))<200:
+		var can_reflect := false
+		if hero.has_method("can_reflect_pearl"):
+			can_reflect = hero.can_reflect_pearl()
+		else:
+			can_reflect = hero.state=="tidal_spin" and hero.action_time>=0.14 and hero.action_time<=0.36
+		if kind=="pearl" and not reflected and can_reflect and position.distance_to(hero.position+Vector2(0,-70))<200:
 			if is_instance_valid(visual_fx): visual_fx.reflect()
 			else: preload("res://scripts/vfx_art.gd").emit(arena,position,"reflection",hero.facing)
 			reflected = true
@@ -114,7 +118,6 @@ func _physics_process(delta: float) -> void:
 			play_hit_sound()
 			if is_instance_valid(visual_fx): visual_fx.impact(hurt.intersection(attack).get_center())
 			if kind in ["pearl","spear"]: queue_free()
-	queue_redraw()
 
 func damage_rect() -> Rect2:
 	if kind=="staff":

@@ -52,20 +52,37 @@
       "art_group": "xuanyan",
       "selectable": true,
       "selection_order": 1,
-      "selection_label": "近战 · 长刀",
+      "selection_label": "近战 · 雁翎刀",
       "accent": "7f95a8",
       "base_hp": 100,
       "base_attack": 12,
-      "supports_equipment": false,
-      "supports_awakening": false,
-      "supports_lamp_mark": false,
-      "skills": [],
-      "initial_skills": [],
-      "controls": "J 点按衔接三段刀击\nK 跳跃，再按一次可二段跳\n空中 J 挥刀，每次腾空一次\n起跳可打断出招。",
-      "profile_note": "玄砚使用固定长刀与服装。专属武器、防具与灵技将在后续开放。",
-      "hud_hint": "J 三段刀击   K 二段跳",
-      "field_hint": "A/D 移动，K 起跳与二段跳。J 衔接三段刀击，空中 J 挥刀。",
-      "combat_hint": "J 点按衔接三段刀击；空中 J 挥刀；K 可打断出招并二段跳。"
+      "supports_equipment": true,
+      "supports_awakening": true,
+      "supports_lamp_mark": true,
+      "skills": [
+        "dash",
+        "lantern_wheel",
+        "tidal_spin",
+        "sunfall"
+      ],
+      "initial_skills": [
+        "dash"
+      ],
+      "initial_owned": [
+        "cantie_dao",
+        "old_lamp_charm",
+        "travel_clothes"
+      ],
+      "initial_equipped": {
+        "weapon": "cantie_dao",
+        "charm": "old_lamp_charm",
+        "armor": "travel_clothes"
+      },
+      "controls": "J 三段刀击，空中 J 挥刀\nK 跳跃，再按二段跳\nU/I/O/L 刀客灵技，H 燃灯觉醒",
+      "profile_note": "玄砚持雁翎刀随行，可在灯市锻购四阶名刀并修习专属刀客灵技与燃灯觉醒。",
+      "hud_hint": "J 三段刀击   K 二段跳   U/I/O/L 灵技",
+      "field_hint": "A/D 移动，K 二段跳。J 衔接三段刀击，U 照影破，I 曜轮斩，O 孤灯坠，L 灯影瞬步。",
+      "combat_hint": "J 三段挂烬灯印；U 照影破可架刀弹反；I 曜轮斩与 O 孤灯坠可弹回海渊潮珠。"
     }
   }
 }

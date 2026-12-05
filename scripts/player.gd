@@ -102,9 +102,9 @@ func _physics_process(delta: float) -> void:
 		elif not is_on_floor() and jump_count<int(DB.combat.player.max_jumps):
 			perform_jump(true)
 	if can_walk() and hurt_lock <= 0:
-		var walk_scale := 1.0
+		var walk_scale := walk_speed_multiplier()
 		if is_on_floor() and velocity.y>=0 and arena.has_method("ground_walk_scale"):
-			walk_scale = arena.ground_walk_scale(global_position)
+			walk_scale *= arena.ground_walk_scale(global_position)
 		var target_speed = direction * DB.combat.player.move_speed * walk_scale + current.x
 		velocity.x = move_toward(velocity.x,target_speed,delta*(DB.combat.player.acceleration if direction!=0 else DB.combat.player.deceleration))
 		if direction != 0:
@@ -122,11 +122,14 @@ func _physics_process(delta: float) -> void:
 	elif hurt_lock > 0:
 		pose("hurt")
 		velocity.x = move_toward(velocity.x,0,delta*1000)
+	elif apply_custom_velocity(delta, current):
+		pass
 	elif state == "dash" and action_time < action.move_duration and action_time >= action.active[0]:
 		velocity.x = facing * action.move_speed
 	else:
 		velocity.x = current.x
 	velocity.y = minf(velocity.y + DB.combat.player.gravity * delta,DB.combat.player.max_fall_speed)
+	before_custom_move(delta)
 	if state == "sunfall":
 		sunfall.before_move(self)
 	var was_grounded = is_on_floor()
@@ -167,6 +170,17 @@ func read_combat_input(_delta: float) -> void:
 
 func can_jump() -> bool:
 	return state in ["idle", "air", "golden_avatar"]
+
+func apply_custom_velocity(_delta: float, _current: Vector2) -> bool:
+	return false
+
+func before_custom_move(_delta: float) -> void:
+	pass
+
+func awakening_time_left() -> float:
+	if state == "golden_avatar":
+		return maxf(0.0, float(DB.combat.awakening.duration) - action_time)
+	return 0.0
 
 func pose(frame: String) -> void:
 	if is_instance_valid(held_weapon) and not held_weapon.combat_frame.is_empty():
@@ -230,6 +244,9 @@ func _on_footstep(side: int) -> void:
 	puff.position = global_position+Vector2(-facing*(24 if side==0 else 10),-3)
 	arena.add_child(puff)
 
+func walk_speed_multiplier() -> float:
+	return 1.0
+
 func can_walk() -> bool:
 	return state == "idle" or state == "golden_avatar"
 
@@ -246,16 +263,19 @@ func start_action(kind: String, config: Dictionary) -> void:
 	buffer_time = 0
 	wheel_spawned = false
 	wheel_catch_remaining = 0.0
+	play_action_sfx(kind)
+	if config.has("hitbox_size"):
+		hit = Hit.new(Vector2(config.hitbox_size[0],config.hitbox_size[1]),16)
+	else:
+		hit = null
+
+func play_action_sfx(kind: String) -> void:
 	if kind == "attack":
 		GameAudio.play_sfx(StringName("swing_%d" % (combo + 1)))
 	elif kind == "air":
 		GameAudio.play_sfx(&"swing_1")
 	elif kind in ["dash", "lantern_wheel", "tidal_spin"]:
 		GameAudio.play_sfx(StringName(kind))
-	if config.has("hitbox_size"):
-		hit = Hit.new(Vector2(config.hitbox_size[0],config.hitbox_size[1]),16)
-	else:
-		hit = null
 
 func try_skill(skill: String) -> bool:
 	var skill_config: Dictionary = DB.combat.skills[skill]
@@ -321,15 +341,17 @@ func update_action() -> void:
 			clear_action()
 
 func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
-		knock_override := -1.0, direction_override := 0) -> bool:
-	var has_own_impact: bool = state in ["sunfall", "golden_avatar"]
+		knock_override := -1.0, direction_override := 0, non_lethal := false) -> bool:
+	var has_own_impact: bool = state in ["sunfall", "golden_avatar", "xy_step", "xy_awaken"]
 	var amount = maxi(1,roundi(Session.stats().attack * multiplier))
 	var burst = skill and target.mark_time > 0 and not attack.detonated.has(target.get_instance_id())
 	if burst:
 		target.mark_time = 0
 		attack.detonated[target.get_instance_id()] = true
-		amount += roundi(Session.stats().attack * DB.combat.lamp_mark.detonation_damage_multiplier)
+		amount += roundi(Session.stats().attack * float(DB.lamp_mark_def(Session.character_id()).detonation_damage_multiplier))
 		target.bursts += 1
+	if non_lethal and int(target.hp) > 1:
+		amount = clampi(amount, 1, int(target.hp) - 1)
 	var knock = float(action.get("normal_enemy_knockback",0)) if not skill else 70.0
 	if knock_override >= 0.0:
 		knock = knock_override
@@ -344,17 +366,22 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 			if arena.combat_hud_fx.record_hit(popup_at, before_hp - target.hp, cooldowns, direction):
 				GameAudio.play_sfx(&"cooldown_ready")
 		if state == "attack" and not skill:
-			GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
+			play_hit_sfx(false)
 		elif state == "air" and not skill:
-			GameAudio.play_sfx(&"hit_1")
+			play_hit_sfx(false)
+		elif skill:
+			play_hit_sfx(true)
 		if is_instance_valid(arena.procedural_hit_vfx) and (skill or state in ["attack", "air"]):
 			arena.procedural_hit_vfx.emit(target, direction, skill or (state == "attack" and combo == 2))
 		elif burst or not has_own_impact:
-			var point = Vector2(clampf(global_position.x,target.global_position.x-32,target.global_position.x+32),target.global_position.y+(-20 if target.group=="moth" else -75))
-			if burst: point.x = target.global_position.x
-			VFX.emit(arena,point,"burst" if burst else "impact",direction,1.25 if mark else 0.8)
+			if burst and emit_mark_burst_vfx(target, direction):
+				pass
+			else:
+				var point = Vector2(clampf(global_position.x,target.global_position.x-32,target.global_position.x+32),target.global_position.y+(-20 if target.group=="moth" else -75))
+				if burst: point.x = target.global_position.x
+				VFX.emit(arena,point,"burst" if burst else "impact",direction,1.25 if mark else 0.8)
 	if landed and mark and not target.dead and "lamp_mark" in Session.profile.learned_skills:
-		target.mark_time = DB.combat.lamp_mark.duration
+		target.mark_time = float(DB.lamp_mark_def(Session.character_id()).duration)
 		var sigil = target.get_node_or_null("LampMarkVFX")
 		if not is_instance_valid(sigil):
 			sigil = VFX.emit(target,Vector2(0,-145),"sigil")
@@ -364,6 +391,17 @@ func deal_hit(target, multiplier: float, skill: bool, mark: bool, attack,
 	if burst or mark:
 		arena.shake = 3.0
 	return landed
+
+func emit_mark_burst_vfx(_target: Node2D, _direction: int) -> bool:
+	return false
+
+func play_hit_sfx(skill: bool) -> void:
+	if skill:
+		return
+	if state == "attack":
+		GameAudio.play_sfx(StringName("hit_%d" % (combo + 1)))
+	elif state == "air":
+		GameAudio.play_sfx(&"hit_1")
 
 func receive_wheel() -> void:
 	if state == "idle" and is_on_floor() and hurt_lock <= 0.0 and absf(velocity.x) < 30.0:

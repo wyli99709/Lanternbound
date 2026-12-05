@@ -24,6 +24,38 @@ const AWAKENING := {
 	"color": Color("ffe193"),
 }
 
+static func techniques_for(character_id: String) -> Array:
+	if character_id != "xuanyan":
+		return TECHNIQUES
+	var out: Array = []
+	for base in TECHNIQUES:
+		var id: String = base.id
+		var cfg: Dictionary = DB.skill_def("xuanyan", id)
+		if cfg.is_empty():
+			out.append(base)
+		else:
+			out.append({
+				"id": id,
+				"key": str(cfg.get("key", base.key)),
+				"title": str(cfg.get("name", base.title)),
+				"role": str(cfg.get("role", base.role)),
+				"description": str(cfg.get("description", base.description)),
+				"color": Color(str(cfg.get("color", "e5ac67"))),
+			})
+	return out
+
+static func awakening_for(character_id: String) -> Dictionary:
+	if character_id != "xuanyan":
+		return AWAKENING
+	var cfg: Dictionary = DB.awakening_def("xuanyan")
+	return {
+		"id": "golden_avatar",
+		"key": str(cfg.get("key", "H")),
+		"title": str(cfg.get("name", "燃灯觉醒")),
+		"role": str(cfg.get("role", "炽焰形态")),
+		"color": Color(str(cfg.get("color", "ff9e5e"))),
+	}
+
 var ink := Color.WHITE
 
 

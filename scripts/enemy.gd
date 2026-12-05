@@ -1,11 +1,14 @@
 extends "res://scripts/actor.gd"
 
 const Hit = preload("res://scripts/hit.gd")
+const BambooEnemyVFX = preload("res://scripts/bamboo_enemy_vfx.gd")
+const BambooGuardianVFX = preload("res://scripts/bamboo_guardian_vfx.gd")
 const BossWisp = preload("res://scripts/boss_wisp.gd")
 const SoulDrain = preload("res://scripts/soul_drain.gd")
 const BossSigilVfx = preload("res://scripts/boss_sigil_vfx.gd")
 const BossMortar = preload("res://scripts/boss_mortar.gd")
 const BossSpike = preload("res://scripts/boss_spike.gd")
+const PixelHpBar = preload("res://scripts/pixel_hp_bar.gd")
 const DECK_EDGE_INSET := 10.0
 const WISP_THRESHOLD_RATIO := 0.20
 const WISP_MISSING_HEAL_RATIO := 0.20
@@ -14,6 +17,11 @@ const WISP_CAST_DURATION := 2.6
 const WISP_OFFSETS := [Vector2(-220, -48), Vector2(-145, -84), Vector2(145, -84), Vector2(220, -48)]
 var config: Dictionary
 @export var enemy_type = "wood_puppet"
+var puppet_attack_fx: Node2D
+static var puppet_walk_frames: Array[AtlasTexture] = []
+var puppet_walk_config: Dictionary
+var puppet_walk_distance := 0.0
+var puppet_walk_facing := 0
 var max_hp = 44
 var mark_time = 0.0
 var bursts = 0
@@ -59,6 +67,17 @@ func _ready() -> void:
 		build_actor(Vector2(config.body_size[0],config.body_size[1]),Vector2(config.body_center[0],config.body_center[1]),4,16)
 		if group == "boss":
 			phase_time = config.entry_wait
+	if enemy_type == "wood_puppet":
+		prepare_puppet_walk()
+		puppet_attack_fx = Node2D.new()
+		puppet_attack_fx.name = "PuppetAttackFX"
+		puppet_attack_fx.z_index = 3
+		puppet_attack_fx.draw.connect(draw_puppet_attack_fx)
+		add_child(puppet_attack_fx)
+	elif enemy_type == "bamboo_guardian":
+		var guardian_attack_fx := BambooGuardianVFX.new()
+		guardian_attack_fx.name = "GuardianAttackFX"
+		add_child(guardian_attack_fx)
 
 func _physics_process(delta: float) -> void:
 	# 死亡表演期间仍需刷新血条，直到扣到 0 并淡出。
@@ -86,11 +105,14 @@ func _physics_process(delta: float) -> void:
 	else:
 		ground_ai(delta)
 		animate_melee(delta)
+	var before_x := position.x
 	move_and_slide()
 	if position.x < arena.bounds.x+26:
 		position.x = arena.bounds.x+26
 	if position.x > arena.bounds.y-26:
 		position.x = arena.bounds.y-26
+	if enemy_type == "wood_puppet":
+		update_puppet_walk(absf(position.x - before_x))
 	queue_redraw()
 
 func ground_ai(delta: float) -> void:
@@ -121,7 +143,8 @@ func ground_ai(delta: float) -> void:
 			pose("walk_a")
 			return
 	if phase == "wait":
-		pose("idle")
+		if enemy_type != "wood_puppet":
+			pose("idle")
 		if phase_time <= 0:
 			facing = 1 if dx>=0 else -1
 			if group=="boss":
@@ -135,7 +158,7 @@ func ground_ai(delta: float) -> void:
 					var limit := guard_deck.end.x-DECK_EDGE_INSET if facing>0 else guard_deck.position.x+DECK_EDGE_INSET
 					speed = minf(speed,maxf(0.0,(limit-position.x)*facing/delta))
 				velocity.x = facing*speed
-				if speed>0:
+				if speed > 0 and enemy_type != "wood_puppet":
 					pose("walk_a" if int(clock*7)%2==0 else "walk_b")
 	elif phase == "windup":
 		if group == "boss":
@@ -211,23 +234,74 @@ func ground_ai(delta: float) -> void:
 func on_guard_deck() -> bool:
 	return guard_deck.has_area() and is_on_floor() and absf(position.y-guard_deck.position.y)<2.0
 
-## 竹木傀的整帧表演：走路做起伏和前后摇，攻击做蓄力后仰、
-## 出招前压并在身前画一道竹棍弧光。Boss 与灯蛾不走这里。
+func prepare_puppet_walk() -> void:
+	puppet_walk_config = DB.art.actors.melee.walk_cycle
+	puppet_walk_distance = float(puppet_walk_config.frame_distances_px[int(puppet_walk_config.start_frame)])
+	if not puppet_walk_frames.is_empty():
+		return
+	var atlas: Texture2D = DB.texture(puppet_walk_config.path)
+	var columns := int(puppet_walk_config.columns)
+	var cell := Vector2(puppet_walk_config.cell_px[0], puppet_walk_config.cell_px[1])
+	for index in puppet_walk_config.frame_distances_px.size():
+		var frame := AtlasTexture.new()
+		frame.atlas = atlas
+		@warning_ignore("integer_division")
+		frame.region = Rect2(Vector2(index % columns, index / columns) * cell, cell)
+		frame.filter_clip = true
+		puppet_walk_frames.append(frame)
+
+
+func update_puppet_walk(moved: float) -> void:
+	var steps: Array = puppet_walk_config.frame_distances_px
+	var entry := float(steps[int(puppet_walk_config.start_frame)])
+	if phase != "wait" or stagger > 0.0:
+		puppet_walk_distance = entry
+		return
+	if not is_on_floor():
+		pose("walk_a" if velocity.y < 0.0 else "walk_b")
+		return
+	if moved < 0.04:
+		puppet_walk_distance = entry
+		pose("idle")
+		return
+	# Advance on real ground travel rather than the chase timer, which also runs
+	# while a wall or platform edge has stopped the puppet.
+	if puppet_walk_facing != facing:
+		puppet_walk_facing = facing
+		puppet_walk_distance = entry
+	puppet_walk_distance = fposmod(puppet_walk_distance + moved, float(puppet_walk_config.distance_px))
+	var index := 0
+	for next in range(1, steps.size()):
+		if puppet_walk_distance < float(steps[next]):
+			break
+		index = next
+	var pose_id := "walk_cycle_%02d" % index
+	if current_pose != pose_id:
+		current_pose = pose_id
+		sprite.texture = puppet_walk_frames[index]
+	visual.position = Vector2.ZERO
+	visual.rotation = 0.0
+	visual.scale = Vector2(art_scale * facing, art_scale)
+
+
+## 待机和挥棍仍沿用原表演，地面行走的起伏已画在图集里。
 func animate_melee(delta: float) -> void:
 	if group != "melee":
 		return
+	if is_instance_valid(puppet_attack_fx):
+		puppet_attack_fx.queue_redraw()
 	var sx := 1.0
 	var sy := 1.0
 	var rot := 0.0
 	var offset := Vector2.ZERO
 	if phase == "wait":
-		if absf(velocity.x) > 1.0:
+		if absf(velocity.x) > 1.0 and enemy_type != "wood_puppet":
 			var step := sin(clock*8.0)
 			offset.y = -absf(step)*2.4
 			rot = 0.035*facing
 			sy = 1.0+step*0.012
 			sx = 1.0-step*0.008
-		else:
+		elif absf(velocity.x) <= 1.0:
 			offset.y = sin(clock*2.6)*0.8
 	elif phase == "windup":
 		var u := 1.0-clampf(phase_time/maxf(float(config.windup),0.001),0.0,1.0)
@@ -543,6 +617,8 @@ func update_death(delta: float) -> void:
 ## 再让血条淡出，同时身体向受击方向倒地并淡出。
 func start_death(previous_hp: int, direction: int, knock: float) -> void:
 	clear_wisp_waves()
+	if is_instance_valid(puppet_attack_fx):
+		puppet_attack_fx.hide()
 	if group == "boss" and is_instance_valid(arena):
 		arena.clear_shots()
 	dead = true
@@ -607,33 +683,27 @@ func _draw() -> void:
 		draw_style_box(bar_style(Color(0.05,0.16,0.13,0.8)),Rect2(-width/2,y,width,5))
 		draw_rect(Rect2(-width/2,y,width*float(display_hp)/max_hp,5),Color("e5b970"))
 		draw_rect(Rect2(-width/2,y,width*float(hp)/max_hp,5),Color("d96a55"))
-	if group=="melee" and phase=="active":
-		var start := -1.15 if facing>0 else PI-1.15
-		var finish := 1.15 if facing>0 else PI+1.15
-		draw_arc(Vector2(24*facing,-52),62,start,finish,24,Color(1,0.86,0.52,0.75),5,true)
-		draw_arc(Vector2(24*facing,-52),52,start+0.12,finish-0.12,20,Color(1,0.95,0.78,0.45),2,true)
+
+
+func draw_puppet_attack_fx() -> void:
+	if dead or dying:
+		return
+	var offset := Vector2(config.hitbox_offset[0], config.hitbox_offset[1])
+	if phase == "windup" and phase_time <= 0.12:
+		BambooEnemyVFX.draw_puppet_windup(puppet_attack_fx, facing, offset, 1.0 - phase_time / 0.12)
+	elif phase == "active":
+		var size := Vector2(config.hitbox_size[0], config.hitbox_size[1])
+		var progress := clampf(1.0 - phase_time / float(config.active), 0.0, 1.0)
+		BambooEnemyVFX.draw_puppet_sweep(puppet_attack_fx, facing, offset, size, progress)
+	elif phase == "recover":
+		var age := float(config.recovery) - float(phase_time)
+		if age < 0.08:
+			BambooEnemyVFX.draw_puppet_chips(puppet_attack_fx, facing, offset, 1.0 + age / 0.08, 1.0 - age / 0.08)
 
 func draw_segmented_bar(value: float, trail_value: float, opacity := 1.0) -> void:
-	if opacity <= 0.0:
-		return
 	var bar_size := Vector2(120, 10) if group == "boss" else Vector2(76, 7)
 	var height := -252.0 if group == "boss" else (-64.0 if group == "moth" else -139.0)
-	var rect := Rect2(Vector2(-bar_size.x * 0.5, height), bar_size)
-	var inner := rect.grow(-1.0)
-	var filled := roundf(inner.size.x * clampf(value / max_hp, 0.0, 1.0))
-	var trailing := roundf(inner.size.x * clampf(trail_value / max_hp, 0.0, 1.0))
-	draw_rect(rect, Color(Color("544161"), opacity))
-	draw_rect(inner, Color(Color("151221"), opacity))
-	if trailing > filled:
-		var lost_color := Color("fff4ed") if bar_hit_age < 0.07 else Color("ffc8ab")
-		draw_rect(Rect2(inner.position + Vector2(filled, 0), Vector2(trailing - filled, inner.size.y)), Color(lost_color, opacity))
-	if filled > 0:
-		draw_rect(Rect2(inner.position, Vector2(filled, inner.size.y)), Color(Color("e04351"), opacity))
-		draw_rect(Rect2(inner.position, Vector2(filled, 1)), Color(Color("ffadb4"), opacity))
-		draw_rect(Rect2(inner.position + Vector2(0, inner.size.y - 1), Vector2(filled, 1)), Color(Color("b52a38"), opacity))
-	for cell in range(1, 10):
-		var divider := roundf(inner.size.x * cell / 10.0)
-		draw_rect(Rect2(inner.position + Vector2(divider, 0), Vector2(1, inner.size.y)), Color(Color("170d19"), opacity))
+	PixelHpBar.draw(self, bar_size, height, value, trail_value, float(max_hp), bar_hit_age, opacity)
 
 func draw_death_bar() -> void:
 	if death_bar_alpha<=0.0:

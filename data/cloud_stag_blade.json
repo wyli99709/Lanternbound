@@ -1,0 +1,32 @@
+{
+  "motion": {
+    "texture": "assets/cloud/stag_blade/motion.png",
+    "cell": [418,418],
+    "columns": 3,
+    "scale": 0.84,
+    "anchors": [[218.89,356],[221.87,356],[203.32,356],[224.53,341],[224.70,341],[221.07,341],[221.50,351],[218.20,351]],
+    "lamps": [[232,120],[234,114],[237,122],[289,151],[231,128],[226,116],[221,105],[220,116]],
+    "horns": [[310,85],[307,90],[314,92],[356,132],[320,90],[307,70],[298,60],[299,73]]
+  },
+  "vfx": {
+    "atlas": "assets/vfx/boss/cloud_stag/blade/atlas.png",
+    "blades": "assets/vfx/boss/cloud_stag/blade/blades.png",
+    "blade_regions": [[0,144,1536,344],[0,604,1536,344]],
+    "core_rect": [-102,-21,209,42],
+    "regions": {
+      "tail": [0,145,512,210],
+      "wrap": [535,80,465,335],
+      "impact": [1024,85,512,330],
+      "shard": [145,520,367,450],
+      "gather": [512,520,512,440],
+      "spark": [1095,560,365,360]
+    },
+    "trail_spacing": 14.0,
+    "trail_lifetime": 0.32,
+    "trail_budget": 28,
+    "particle_budget": 90,
+    "impact_lifetime": 0.30,
+    "launch_lifetime": 0.28,
+    "fade_lifetime": 0.18
+  }
+}

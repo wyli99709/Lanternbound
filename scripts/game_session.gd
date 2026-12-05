@@ -92,8 +92,8 @@ func initial_profile(id: String = "ashuo") -> Dictionary:
 	var equipment := bool(info.get("supports_equipment", false))
 	var data := {"character_id":id, "level":int(DB.growth.initial_level), "xp":int(DB.growth.initial_xp),
 		"materials":{"spirit_sand":int(DB.growth.initial_materials)}, "learned_skills":info.get("initial_skills", []).duplicate(),
-		"skill_levels":{}, "owned_equipment":DB.equipment.initial_owned.duplicate() if equipment else [],
-		"equipped":DB.equipment.initial_equipped.duplicate() if equipment else {},
+		"skill_levels":{}, "owned_equipment":DB.initial_owned_for(id) if equipment else [],
+		"equipped":DB.initial_equipped_for(id) if equipment else {},
 		"enhancement_levels":{"weapon":0,"charm":0} if equipment else {},
 		"cleared_levels":[], "first_clear_claims":[], "shop_flags":[]}
 	prepare_profile(data)
@@ -117,11 +117,11 @@ func awakening_points() -> int:
 	return points
 
 func awakening_unlocked() -> bool:
-	return supports_awakening() and awakening_points() >= int(DB.combat.awakening.unlock_points)
+	return supports_awakening() and awakening_points() >= int(DB.awakening_def(character_id()).unlock_points)
 
 func skill_cooldown(skill: String) -> float:
 	var level = skill_level(skill)
-	var base = float(DB.combat.skills[skill].cooldown)
+	var base = float(DB.skill_def(character_id(), skill).get("cooldown", 4.0))
 	return maxf(1.0,base-float(maxi(0,level-1))*float(DB.growth.skill_upgrade.cooldown_reduction_per_level))
 
 func skill_damage_multiplier(skill: String) -> float:
@@ -246,8 +246,11 @@ func all_lamps_lit() -> bool:
 func shop_unlocked() -> bool:
 	return has_cleared("level_01")
 
+func shop_items() -> Array[String]:
+	return DB.shop_items_for(character_id())
+
 func shop_item_unlocked(id: String) -> bool:
-	if not shop_unlocked() or not id in DB.equipment.shop_items:
+	if not shop_unlocked() or not id in shop_items():
 		return false
 	return DB.items[id].get("rarity","") != "spirit" or "level_03_rest" in profile.get("shop_flags",[])
 
@@ -294,7 +297,8 @@ func learn_wheel(_safe: bool = true) -> bool:
 func learn_skill(skill: String) -> bool:
 	if not skill in available_skills():
 		return set_save_error("当前角色无法学习此技能。")
-	if not DB.combat.skills.has(skill) or profile.level<int(DB.combat.skills[skill].learn_level) or skill in profile.learned_skills:
+	var sdef := DB.skill_def(character_id(), skill)
+	if sdef.is_empty() or profile.level < int(sdef.learn_level) or skill in profile.learned_skills:
 		return false
 	profile.learned_skills.append(skill)
 	ensure_skill_levels()
@@ -418,8 +422,12 @@ func valid_equipment(p: Dictionary, info: Dictionary, legacy: bool) -> bool:
 		return false
 	if not info.get("supports_equipment", false):
 		return p.equipped.is_empty() and p.owned_equipment.is_empty() and p.enhancement_levels.is_empty()
+	var cid: String = str(p.get("character_id", "ashuo"))
+	# Allow seamless migration of pre-v4 Xuanyan saves created before equipment was enabled.
+	if cid == "xuanyan" and p.equipped.is_empty() and p.owned_equipment.is_empty() and p.enhancement_levels.is_empty():
+		return true
 	for item in p.owned_equipment:
-		if not DB.items.has(item):
+		if not DB.item_available_for(item, cid):
 			return false
 	for slot in DB.equipment.slots:
 		if slot == "armor" and legacy and not p.equipped.has(slot):
@@ -479,15 +487,27 @@ func prepare_profile(data: Dictionary) -> void:
 	data.level = int(data.level)
 	data.xp = int(data.xp)
 	data.materials.spirit_sand = int(data.materials.spirit_sand)
-	if data.character_id == "ashuo":
+	var info := DB.character_def(data.character_id)
+	if bool(info.get("supports_equipment", false)):
+		if data.equipped.is_empty() and data.owned_equipment.is_empty():
+			data.owned_equipment = DB.initial_owned_for(data.character_id)
+			data.equipped = DB.initial_equipped_for(data.character_id)
+		if data.enhancement_levels.is_empty():
+			data.enhancement_levels = {"weapon":0, "charm":0}
 		if not data.equipped.has("armor"):
-			data.equipped.armor = DB.equipment.initial_equipped.armor
-		if not DB.equipment.initial_equipped.armor in data.owned_equipment:
-			data.owned_equipment.append(DB.equipment.initial_equipped.armor)
+			var default_armor: String = DB.initial_equipped_for(data.character_id).armor
+			data.equipped.armor = default_armor
+			if not default_armor in data.owned_equipment:
+				data.owned_equipment.append(default_armor)
+	for init_skill in info.get("initial_skills", []):
+		if not init_skill in data.learned_skills:
+			data.learned_skills.append(init_skill)
+	if bool(info.get("supports_lamp_mark", false)) and data.level >= 2 and not "lamp_mark" in data.learned_skills:
+		data.learned_skills.append("lamp_mark")
 	for slot in data.enhancement_levels:
 		data.enhancement_levels[slot] = int(data.enhancement_levels[slot])
 	data.shop_flags = data.get("shop_flags", [])
-	prepare_skill_levels(data, DB.character_def(data.character_id).get("skills", []))
+	prepare_skill_levels(data, info.get("skills", []))
 	prepare_journey_progress(data)
 
 func prepare_skill_levels(data: Dictionary, skills: Array) -> void:

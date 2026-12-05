@@ -82,9 +82,26 @@ func _ready() -> void:
 	theme.set_stylebox("fill","ProgressBar",style(C_MINT,C_MINT))
 	ui.theme = theme
 	layer.add_child(ui)
-	if Session.uses_slots(): show_save_slots()
-	elif not Session.opening_seen(): show_opening(false)
-	else: show_menu()
+	show_title()
+
+func show_title() -> void:
+	remove_world_ceremony()
+	discard_level()
+	clear_ui()
+	mode = "title"
+	GameAudio.play_music(&"menu")
+	var view = preload("res://scripts/front_title_view.gd").new()
+	view.game = self
+	ui.add_child(view)
+
+func enter_journey() -> void:
+	if Session.uses_slots():
+		show_save_slots()
+	else:
+		show_menu()
+
+func _exit_tree() -> void:
+	preload("res://scripts/front_art.gd").release_fonts()
 
 func equipment_icon(parent: Node, id: String, pos: Vector2, side: float) -> void:
 	var image = preload("res://scripts/equipment_icon.gd").new()
@@ -100,7 +117,7 @@ func hero_portrait(parent: Node, pos: Vector2, side: float) -> Sprite2D:
 	parent.add_child(portrait)
 	return portrait
 
-func show_opening(allow_skip: bool) -> void:
+func show_opening(allow_skip: bool = true) -> void:
 	discard_level()
 	GameAudio.play_music(&"menu")
 	clear_ui()
@@ -108,9 +125,8 @@ func show_opening(allow_skip: bool) -> void:
 	opening_view = preload("res://scripts/opening_view.gd").new()
 	opening_view.game = self
 	opening_view.can_skip = allow_skip
-	opening_view.watched.connect(func():
-		if Session.mark_opening_seen(): opening_view.authorize_departure()
-		else: opening_view.save_failed(Session.save_error))
+	# Opening is tied to successful save creation, never to the legacy global seen flag.
+	opening_view.watched.connect(opening_view.authorize_departure)
 	opening_view.departed.connect(show_menu)
 	ui.add_child(opening_view)
 
@@ -208,6 +224,15 @@ func stat_chip(parent: Node, label: String, value: String, pos: Vector2, width: 
 	text(chip,value,Vector2(12,24),19,accent)
 
 func icon(parent: Node, id: String, pos: Vector2, side: float=52) -> TextureRect:
+	if Session.character_id() == "xuanyan":
+		if id == "golden_avatar":
+			var aw_icon: String = str(DB.awakening_def("xuanyan").get("icon", ""))
+			if not aw_icon.is_empty():
+				return icon_path(parent, aw_icon, pos, side)
+		var sdef := DB.skill_def("xuanyan", id)
+		var sicon: String = str(sdef.get("icon", ""))
+		if not sicon.is_empty():
+			return icon_path(parent, sicon, pos, side)
 	if id == "sunfall":
 		return texture_icon(parent, SunfallArt.detail(SunfallArt.Detail.ICON), pos, side)
 	if id == "golden_avatar":
@@ -432,7 +457,7 @@ func confirm_new() -> void:
 
 func new_game() -> void:
 	if Session.new_game():
-		show_opening(Session.opening_seen())
+		show_opening(true)
 	else:
 		show_error(Session.save_error)
 
@@ -458,7 +483,6 @@ func show_save_slots(message: String = "") -> void:
 	DB.select_level(current_level_id)
 	mode = "save_slots"
 	GameAudio.play_music(&"menu")
-	slot_backdrop()
 	var view = preload("res://scripts/save_select_view.gd").new()
 	view.game = self
 	view.message = message
@@ -479,7 +503,6 @@ func slot_backdrop() -> void:
 func show_character_select(slot_id: String, message: String = "") -> void:
 	clear_ui()
 	mode = "character_select"
-	slot_backdrop()
 	var view = preload("res://scripts/character_select_view.gd").new()
 	view.game = self
 	view.slot_id = slot_id
@@ -495,21 +518,19 @@ func activate_slot(slot_id: String) -> void:
 func create_character(slot_id: String, character_id: String) -> void:
 	if not Session.create_slot(slot_id, character_id):
 		show_character_select(slot_id, Session.save_error)
-	elif Session.opening_seen():
-		show_menu()
 	else:
-		show_opening(false)
+		show_opening(true)
 
 func confirm_delete_slot(slot: Dictionary) -> void:
-	var who: String = DB.character_def(slot.character_id).get("display_name", "损坏的存档")
-	var detail := "%s · %s" % [slot.slot_id.trim_prefix("slot_"), who]
-	if int(slot.level) > 0:
-		detail += " · Lv.%d" % slot.level
-	open_overlay("删除存档", "%s\n确认后将删除这个槽的旅程进度及其备份。" % detail)
-	action_button(overlay, "取消", Vector2(335,410), Vector2(275,54), show_save_slots, "secondary").grab_focus()
-	action_button(overlay, "确认删除", Vector2(630,410), Vector2(310,54), func():
-		var deleted: bool = Session.delete_slot(slot.slot_id)
-		show_save_slots("存档已删除。" if deleted else Session.save_error), "danger")
+	if is_instance_valid(overlay):
+		ui.remove_child(overlay)
+		overlay.queue_free()
+	var confirmation = preload("res://scripts/front_delete_view.gd").new()
+	confirmation.game = self
+	confirmation.slot = slot
+	overlay = confirmation
+	panel_open = true
+	ui.add_child(overlay)
 
 func discard_level() -> void:
 	get_tree().paused = false
@@ -625,7 +646,8 @@ func build_hud() -> void:
 	feedback.arena = level
 	hud.add_child(feedback)
 	level.combat_hud_fx = feedback
-	var boss_name: String = "沉灯螭龙" if current_level_id == "level_02" else DB.level.boss.get("name", "曜角云鹿")
+	var default_boss_name: String = ["竹甲守卫", "沉灯螭龙", "曜角云鹿"][chapter_index()]
+	var boss_name: String = str(DB.level.get("boss", {}).get("name", default_boss_name))
 	boss_title = text(hud, boss_name, Vector2(420,111), 23)
 	boss_title.size.x = 440
 	boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -659,14 +681,22 @@ func _process(delta: float) -> void:
 		Session.tick_run(delta)
 	var p = Session.profile
 	var st = Session.stats()
-	hud_text.text = "%s      灵砂 %d" % [Session.character_name(), p.materials.spirit_sand]
-	portrait_level.text = str(p.level)
-	hp_text.text = "HP   %d / %d" % [level.player.hp,st.hp]
+	var next_hud_text := "%s      灵砂 %d" % [Session.character_name(), p.materials.spirit_sand]
+	if hud_text.text != next_hud_text:
+		hud_text.text = next_hud_text
+	var next_lvl := str(p.level)
+	if portrait_level.text != next_lvl:
+		portrait_level.text = next_lvl
+	var next_hp_text := "HP   %d / %d" % [level.player.hp,st.hp]
+	if hp_text.text != next_hp_text:
+		hp_text.text = next_hp_text
 	hp_bar.max_value = st.hp
 	hp_bar.value = level.player.hp
 	xp_bar.max_value = DB.growth.xp_to_next_level.get(str(int(p.level)),1)
 	xp_bar.value = p.xp
-	xp_text.text = "EXP   %d / %d" % [p.xp,int(xp_bar.max_value)] if p.level<DB.growth.max_level else "EXP   已达最高等级"
+	var next_xp_text := "EXP   %d / %d" % [p.xp,int(xp_bar.max_value)] if p.level<DB.growth.max_level else "EXP   已达最高等级"
+	if xp_text.text != next_xp_text:
+		xp_text.text = next_xp_text
 	var learned = 0
 	var ready = 0
 	var skill_states: Array = []
@@ -679,18 +709,22 @@ func _process(delta: float) -> void:
 			skill_states.append(1 if off_cooldown else 0)
 		else: skill_states.append(-1)
 	var awakening_points := Session.awakening_points()
-	var avatar_unlocked := awakening_points >= int(DB.combat.awakening.unlock_points)
+	var avatar_unlocked := awakening_points >= int(DB.awakening_def(Session.character_id()).unlock_points)
 	var avatar_ready: bool = avatar_unlocked and level.player.cooldowns.get("golden_avatar", 0.0) <= 0.0
 	skill_states.append(int(avatar_ready) if avatar_unlocked else -1)
 	learned += int(avatar_unlocked)
 	ready += int(avatar_ready)
 	status_frame.update_skills(skill_states if Session.supports_equipment() else [])
-	readiness_text.text = "技能就绪  %d / %d" % [ready,learned] if Session.supports_equipment() else DB.character_def(Session.character_id()).get("hud_hint", "J 普攻   K 二段跳")
-	readiness_text.tooltip_text = "已学技能中，冷却完成并可使用的数量" if Session.supports_equipment() else ""
-	objective.text = current_objective()
-	var avatar_remaining := 0.0
-	if level.player.state == "golden_avatar":
-		avatar_remaining = maxf(0.0, float(DB.combat.awakening.duration) - level.player.action_time)
+	var next_readiness: String = "技能就绪  %d / %d" % [ready,learned] if Session.supports_equipment() else str(DB.character_def(Session.character_id()).get("hud_hint", "J 普攻   K 二段跳"))
+	if readiness_text.text != next_readiness:
+		readiness_text.text = next_readiness
+	var next_tooltip := "已学技能中，冷却完成并可使用的数量" if Session.supports_equipment() else ""
+	if readiness_text.tooltip_text != next_tooltip:
+		readiness_text.tooltip_text = next_tooltip
+	var next_obj := current_objective()
+	if objective.text != next_obj:
+		objective.text = next_obj
+	var avatar_remaining: float = level.player.awakening_time_left() if level.player.has_method("awakening_time_left") else 0.0
 	field_hud.update_cooldowns(level.player.cooldowns, awakening_points, avatar_remaining)
 	boss_title.visible = is_instance_valid(level.boss) and not level.boss.dead
 	boss_bar.visible = boss_title.visible
@@ -803,8 +837,15 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 	if mode=="opening":
-		if event is InputEventKey:
-			opening_view.handle_key(event)
+		if event is InputEventKey and opening_view.handle_key(event):
+			get_viewport().set_input_as_handled()
+		return
+	if mode in ["title","save_slots","character_select"]:
+		if event.is_action_pressed("pause") and not event.is_echo():
+			if mode == "character_select" or is_instance_valid(overlay):
+				show_save_slots()
+			elif mode == "save_slots":
+				show_title()
 			get_viewport().set_input_as_handled()
 		return
 	if dialogue_open:

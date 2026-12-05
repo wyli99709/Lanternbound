@@ -198,8 +198,9 @@ func skills() -> void:
 	skill_cover()
 
 	var in_awakening: bool = page == "awakening"
+	var cid := Session.character_id()
 	var points := Session.awakening_points()
-	var required := int(DB.combat.awakening.unlock_points)
+	var required := int(DB.awakening_def(cid).unlock_points)
 	var unlocked := points >= required
 	label("觉醒心法" if in_awakening else "灵技图谱", Vector2(495, 100), 30)
 	label("每次升阶获得 1 点" if in_awakening else "招式、修习阶位与消耗", Vector2(497, 143), 14, MUTED)
@@ -212,8 +213,9 @@ func skills() -> void:
 	if in_awakening:
 		awakening_page(points, required)
 	else:
-		for index in Glyph.TECHNIQUES.size():
-			skill_entry(Glyph.TECHNIQUES[index], 179 + index * 94)
+		var techniques := Glyph.techniques_for(cid)
+		for index in techniques.size():
+			skill_entry(techniques[index], 179 + index * 94)
 	ornament("rule", Rect2(495, 557, 609, 4))
 	if not Session.save_error.is_empty():
 		label(Session.save_error, Vector2(498, 583), 13, RED, 410)
@@ -240,15 +242,26 @@ func awakening_meter(points: int, required: int) -> void:
 
 func awakening_page(points: int, required: int) -> void:
 	var unlocked := points >= required
-	var config: Dictionary = DB.combat.awakening
+	var cid := Session.character_id()
+	var config: Dictionary = DB.awakening_def(cid)
 	skill_surface(Rect2(495, 179, 609, 368), Glyph.plate(Color("f7eacc"), Color("b79c6e")))
 	var portrait_plate := skill_surface(Rect2(505, 189, 289, 348), Glyph.plate(Color("1b302c"), Color("9f8854")))
 	portrait_plate.clip_contents = true
-	var portrait := GoldenAvatar.new()
-	portrait.position = Vector2(157, 309)
-	portrait.scale = Vector2.ONE * 0.79
-	portrait_plate.add_child(portrait)
-	portrait.display(GoldenArt.Pose.READY, 1, 1.0, 1.24, 0.0)
+	if cid == "xuanyan":
+		var pic := TextureRect.new()
+		pic.texture = DB.texture(str(config.get("portrait", "assets/characters/xuanyan/skill_H_02.png")))
+		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		pic.position = Vector2(-28, 22)
+		pic.size = Vector2(360, 310)
+		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		portrait_plate.add_child(pic)
+	else:
+		var portrait := GoldenAvatar.new()
+		portrait.position = Vector2(157, 309)
+		portrait.scale = Vector2.ONE * 0.79
+		portrait_plate.add_child(portrait)
+		portrait.display(GoldenArt.Pose.READY, 1, 1.0, 1.24, 0.0)
 
 	label(config.name, Vector2(812, 202), 31)
 	var badge_fill := Color("dbdfc3") if unlocked else Color("ecdcaf")
@@ -256,9 +269,14 @@ func awakening_page(points: int, required: int) -> void:
 	var status := label("已解锁" if unlocked else "还需 %d 点解锁" % (required - points),
 		Vector2(824, 260), 16, JADE if unlocked else GOLD)
 	status.name = "AwakeningStatus"
-	label("从随身提灯中唤出金身。\n随阿烁横移，向面前连出五拳。", Vector2(813, 305), 16)
-	awakening_control("H", "召出金身", 389)
-	awakening_control("A / D", "移动和回身", 434)
+	if cid == "xuanyan":
+		label(str(config.get("description", "")), Vector2(813, 300), 15, INK, 274)
+		awakening_control("H", "燃灯觉醒", 389)
+		awakening_control("J / 技", "炽焰刀气增伤", 434)
+	else:
+		label("从随身提灯中唤出金身。\n随阿烁横移，向面前连出五拳。", Vector2(813, 305), 16)
+		awakening_control("H", "召出金身", 389)
+		awakening_control("A / D", "移动和回身", 434)
 	label("基础冷却 %.0f 秒" % float(config.cooldown), Vector2(813, 491), 14, MUTED)
 
 
@@ -298,11 +316,12 @@ func skill_cover() -> void:
 	var brush := SystemFont.new()
 	brush.font_names = PackedStringArray(["KaiTi", "STKaiti", "Noto Serif CJK SC", "Microsoft YaHei UI", "sans-serif"])
 	heading.add_theme_font_override("font", brush)
+	var mark_def := DB.lamp_mark_def(Session.character_id())
 	skill_surface(Rect2(174, 402, 264, 132), Glyph.plate(Color("172a24"), Color("786c50")))
 	game.icon(self, "lamp_mark", Vector2(185, 411), 31)
-	label("灯印连携", Vector2(224, 412), 19, pale)
+	label(str(mark_def.get("name", "灯印连携")), Vector2(224, 412), 19, pale)
 	label("已习得" if "lamp_mark" in Session.profile.learned_skills else "角色 2 级自动习得", Vector2(224, 442), 13, gold)
-	label("普攻第三击留下灯印。\n灵技命中带印敌人时，引爆灯印。", Vector2(187, 477), 14, Color("d1ddce"))
+	label(str(mark_def.get("description", "普攻第三击留下灯印。\n灵技命中带印敌人时，引爆灯印。")), Vector2(187, 474), 13, Color("d1ddce"), 240)
 	button("打开背包", Vector2(174, 577), Vector2(264, 40), game.open_bag)
 
 
@@ -318,7 +337,8 @@ func skill_surface(rect: Rect2, style_box: StyleBoxFlat) -> Panel:
 
 func skill_entry(technique: Dictionary, y: int) -> void:
 	var id: String = technique.id
-	var data: Dictionary = DB.combat.skills[id]
+	var cid := Session.character_id()
+	var data: Dictionary = DB.skill_def(cid, id)
 	var learned: bool = id in Session.profile.learned_skills
 	var rank := Session.skill_level(id)
 	var max_rank := int(DB.growth.skill_upgrade.max_level)
@@ -337,8 +357,10 @@ func skill_entry(technique: Dictionary, y: int) -> void:
 	if learned:
 		var base := float(data.get("impact_damage", data.get("damage_multiplier", data.get("damage_multiplier_per_pass", 1.0))))
 		var multiplier := base * Session.skill_damage_multiplier(id)
-		var damage := "每程倍率" if id == "lantern_wheel" else "伤害倍率"
-		if id == "sunfall":
+		var damage := "伤害倍率"
+		if cid == "ashuo" and id == "lantern_wheel":
+			damage = "每程倍率"
+		elif (cid == "ashuo" and id == "sunfall") or (cid == "xuanyan" and id == "tidal_spin"):
 			damage = "落地倍率"
 		label("冷却 %.1f 秒  ·  %s %.2f" % [Session.skill_cooldown(id), damage, multiplier], Vector2(593, y + 57), 14, JADE)
 		label("修习 %d / %d" % [rank, max_rank], Vector2(926, y + 7), 13, GOLD)

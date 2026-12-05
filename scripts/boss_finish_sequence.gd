@@ -60,20 +60,27 @@ func take_snapshot(actor, petal_body: bool) -> Node2D:
 	var outfit = source.get_node_or_null("EquippedArmor")
 	if outfit != null and outfit.skin_texture != null:
 		texture = outfit.skin_texture
-	copy_sprite(source,texture,holder,petal_body)
+	var body_ghost := copy_sprite(source,texture,holder,petal_body)
+	var outfit_unarmed: bool = outfit != null and outfit.skin_texture != null and bool(outfit.pose_data.get("unarmed", true))
+	if body_ghost != null and actor == arena.player and is_instance_valid(actor.held_weapon) and actor.held_weapon.weapon_erase_active and not outfit_unarmed:
+		var mask = actor.held_weapon.body_material.get_shader_parameter("pose_mask")
+		if mask != null:
+			body_ghost.material.set_shader_parameter("erase_active",true)
+			body_ghost.material.set_shader_parameter("pose_mask",mask)
 	if actor == arena.player and is_instance_valid(actor.held_weapon) and actor.held_weapon.visible:
 		copy_sprite(actor.held_weapon.weapon,actor.held_weapon.weapon.texture,holder,false)
 	return holder
 
-func copy_sprite(source: Sprite2D, texture: Texture2D, parent: Node2D, petal_body: bool) -> void:
+func copy_sprite(source: Sprite2D, texture: Texture2D, parent: Node2D, petal_body: bool) -> Sprite2D:
 	if texture == null:
-		return
+		return null
 	var ghost = Sprite2D.new()
 	ghost.texture = texture
 	ghost.centered = source.centered
 	ghost.offset = source.offset
 	ghost.flip_h = source.flip_h
 	ghost.flip_v = source.flip_v
+	ghost.z_index = source.z_index
 	# Retain the exact last-hit pose and on-screen position; the Boss never tips.
 	ghost.transform = Transform2D(0,-parent.position)*source.get_global_transform_with_canvas()
 	var mat = ShaderMaterial.new()
@@ -85,6 +92,7 @@ func copy_sprite(source: Sprite2D, texture: Texture2D, parent: Node2D, petal_bod
 		parent.add_child(boss_petals)
 		var wind = -1.0 if parent.position.x > size.x*0.5 else 1.0
 		boss_petals.setup(ghost,wind)
+	return ghost
 
 func _process(delta: float) -> void:
 	age += delta

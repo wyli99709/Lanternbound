@@ -1,0 +1,35 @@
+{
+  "mend": {
+    "damage_threshold": 800,
+    "heal_amount": 300,
+    "windup": 1.0,
+    "recovery": 0.65
+  },
+  "stomp": {
+    "first": {
+      "windup": 1.1,
+      "recovery": 1.5,
+      "damage": 34,
+      "range": 520.0,
+      "first_center": 140.0,
+      "spacing": 110.0,
+      "width": 100.0,
+      "heights": [80.0, 120.0, 160.0, 200.0],
+      "interval": 0.18
+    },
+    "storm": {
+      "windup": 1.0,
+      "recovery": 1.5,
+      "damage": 40,
+      "range": 620.0,
+      "first_center": 130.0,
+      "spacing": 110.0,
+      "width": 100.0,
+      "heights": [80.0, 115.0, 150.0, 185.0, 220.0],
+      "interval": 0.15
+    },
+    "rise": 0.14,
+    "hold": 0.22,
+    "fall": 0.22
+  }
+}

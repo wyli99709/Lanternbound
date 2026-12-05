@@ -2,6 +2,7 @@ extends RefCounted
 static var regions: Dictionary = {}
 static var textures: Dictionary = {}
 const FX_SHADER = preload("res://scripts/combat_vfx.gdshader")
+const CombatEffect = preload("res://scripts/combat_effect.gd")
 
 static func texture(id: String) -> AtlasTexture:
 	if textures.has(id): return textures[id]
@@ -28,7 +29,7 @@ static func sprite(id: String, size: Vector2, half_layer: int=0) -> Sprite2D:
 	return s
 
 static func emit(parent: Node, pos: Vector2, kind: String, direction: int=1, strength: float=1.0):
-	var fx = load("res://scripts/combat_effect.gd").new()
+	var fx = CombatEffect.new()
 	fx.kind = kind
 	fx.direction = direction
 	fx.strength = strength
