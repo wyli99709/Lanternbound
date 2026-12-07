@@ -153,10 +153,11 @@ func quit_game(exit_code: int = 0) -> void:
 	var tree := get_tree()
 	stop_all_playback()
 	tree.paused = true
+	DB.cancel_queued_resources()
 	# The audio thread releases stopped streams after mixing. Use wall time even in fixed-FPS tests.
 	var drain_ms := maxi(160, ceili(AudioServer.get_output_latency() * 2000.0))
 	var deadline := Time.get_ticks_msec() + drain_ms
-	while Time.get_ticks_msec() < deadline:
+	while Time.get_ticks_msec() < deadline or DB.has_active_resource_loads():
 		await tree.process_frame
 	tree.quit(exit_code)
 

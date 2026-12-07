@@ -42,7 +42,7 @@ func setup(body: Sprite2D) -> void:
 
 
 func refresh_equipment() -> void:
-	item_id = Session.profile.equipped.get("armor", "travel_clothes")
+	item_id = Session.profile.get("equipped", {}).get("armor", "travel_clothes")
 	armor_texture = null
 	if item_id != "travel_clothes" and DB.items.has(item_id):
 		armor_texture = DB.texture(DB.items[item_id].icon)

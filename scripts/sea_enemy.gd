@@ -113,8 +113,6 @@ func _ready() -> void:
 	hurtbox.add_child(hurt_shape)
 	add_child(hurtbox)
 	if kind=="dragon":
-		Motion.warm_up()
-		DragonFx.Art.warm_up()
 		sprite = Sprite2D.new()
 		sprite.texture = Art.texture(kind)
 		var waterline := ShaderMaterial.new()

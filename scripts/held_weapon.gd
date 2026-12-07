@@ -7,6 +7,7 @@ const REPAIR_STAFF_RECT := Rect2(289, 320, 1596, 85)
 const REPAIR_STAFF := {"tip": [1584, 42], "butt": [12, 43], "grip": [655, 43], "length": 230, "width_ratio": 1.55}
 const CANTIE_DAO := {"tip": [227, 20], "butt": [44, 211], "grip": [72, 182], "length": 215, "width_ratio": 0.90}
 const SKILL_I_TINTS := {
+	"songyan_dao": Color(0.67, 0.79, 0.47),
 	"liuying_dao": Color(0.84, 0.72, 0.99),
 	"yaodeng_dao": Color(1.00, 0.94, 0.64),
 }
@@ -87,7 +88,7 @@ func refresh_pose() -> void:
 	var outfit = source.get_node_or_null("EquippedArmor")
 	var full_outfit: bool = outfit != null and outfit.skin_texture != null
 	var outfit_unarmed: bool = full_outfit and bool(outfit.pose_data.get("unarmed", true))
-	var starter_replacement: bool = full_outfit and ((outfit_unarmed and item_id == "repair_staff") or item_id == "cantie_dao")
+	var starter_replacement: bool = outfit_unarmed and item_id in ["repair_staff", "cantie_dao"]
 	var active: bool = definitions.poses.has(canonical_id) and (definitions.items.has(item_id) or starter_replacement)
 	visible = active
 	weapon_erase_active = active and (not full_outfit or not outfit_unarmed)
@@ -101,8 +102,9 @@ func refresh_pose() -> void:
 	var mask_size := Vector2i(source.texture.get_size())
 	if full_outfit:
 		grip_position = outfit.anchor("grip", grip_position)
-		if outfit_unarmed and pose_data.get("hands", []).is_empty():
-			use_outfit_hands(outfit, Vector2(18, 18))
+		var hand_size: Array = outfit.pose_data.get("hand_radius", [])
+		if outfit_unarmed and (not hand_size.is_empty() or pose_data.get("hands", []).is_empty()):
+			use_outfit_hands(outfit, point(hand_size) if not hand_size.is_empty() else Vector2(18, 18))
 		else:
 			var mask = get_pose_mask(canonical_id, pose_data, mask_size)
 			if not outfit_unarmed:
@@ -261,7 +263,7 @@ func place_weapon(item: Dictionary, direction: Vector2, flip: bool, foreshorten 
 	var axis = (tip - butt).normalized()
 	var across = Vector2(-axis.y, axis.x)
 	var target_across = Vector2(-direction.y, direction.x)
-	if flip:
+	if flip != bool(item.get("reverse_across", false)):
 		target_across *= -1
 	var base_scale = pose_scale * float(item.length) / (tip - butt).length()
 	var length_scale = base_scale * foreshorten

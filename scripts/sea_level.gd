@@ -259,10 +259,7 @@ func start_boss() -> void:
 	lock_bounds(Vector2(boss_left,boss_right))
 	player.hp = Session.stats().hp
 	player.velocity = Vector2.ZERO
-	SeaEnemy.Motion.warm_up()
-	SeaEnemy.DragonFx.Art.warm_up()
-	boss_dialogue_pending = true
-	dialogue_requested.emit(DB.level.boss.dialogue)
+	request_boss_dialogue()
 
 func begin_boss_fight() -> void:
 	if is_instance_valid(boss) or boss_done: return

@@ -55,6 +55,7 @@ func show_frame(animation: String, index: int) -> void:
 func update_view(_delta: float, travelled: float) -> void:
 	scale.x = -subject.facing
 	sprite.modulate = Color.WHITE.lerp(Color(1.0,0.68,0.57),subject.flash/0.12)
+	var had_glow: bool = cast_glow > 0.0
 	cast_glow = 0
 	var age: float = subject.action_clock
 	match subject.state:
@@ -82,7 +83,8 @@ func update_view(_delta: float, travelled: float) -> void:
 			if not subject.is_on_floor() and absf(subject.velocity.y)>15: show_jump_frame(age)
 			elif absf(travelled)>0.09: advance_walk(travelled,1.0)
 			else: show_frame("attack",0)
-	queue_redraw()
+	if subject.kind != "crab" and (had_glow or cast_glow > 0.0):
+		queue_redraw()
 
 func show_jump_frame(age: float) -> void:
 	var falling: float = subject.velocity.y

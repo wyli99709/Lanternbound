@@ -139,6 +139,7 @@ func show_selection(entry: Dictionary) -> void:
 	detail_status.text = status_for(entry, available)
 	enter_button.visible = available
 	if available:
+		game.preview_level(entry.id)
 		tile.focus_next = tile.get_path_to(enter_button)
 		tile.focus_neighbor_bottom = tile.focus_next
 		enter_button.focus_previous = enter_button.get_path_to(tile)

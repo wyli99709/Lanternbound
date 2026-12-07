@@ -2741,6 +2741,3252 @@
           }
         }
       }
+    },
+    "xuanyan_bamboo_armor": {
+      "frames": {
+        "idle_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              182.6,
+              341.6
+            ]
+          },
+          "hand_radius": [
+            20.4,
+            24.0
+          ]
+        },
+        "run_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              146.2,
+              300.9
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "run_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              155.7,
+              309.8
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "jump_first_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_first_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              180.8,
+              288.0
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "jump_second_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_second_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              335.1,
+              212.4
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            20.4
+          ]
+        },
+        "attack_2_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_2_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              291.6,
+              289.3
+            ]
+          },
+          "hand_radius": [
+            22.0,
+            24.0
+          ]
+        },
+        "skill_U_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_U_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              456.1,
+              389.2
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            20.9
+          ]
+        },
+        "skill_I_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_04.png",
+          "unarmed": false
+        },
+        "skill_O_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_O_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              313.7,
+              276.5
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "idle_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              183.1,
+              344.1
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            24.0
+          ]
+        },
+        "idle_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/idle_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              188.0,
+              342.9
+            ]
+          },
+          "hand_radius": [
+            19.2,
+            24.0
+          ]
+        },
+        "run_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              148.3,
+              306.8
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "run_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              156.9,
+              300.1
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "run_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.4,
+              303.3
+            ]
+          },
+          "hand_radius": [
+            23.1,
+            24.0
+          ]
+        },
+        "run_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.7,
+              298.7
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "run_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              156.6,
+              299.0
+            ]
+          },
+          "hand_radius": [
+            23.7,
+            24.0
+          ]
+        },
+        "run_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              157.1,
+              309.5
+            ]
+          },
+          "hand_radius": [
+            23.1,
+            24.0
+          ]
+        },
+        "run_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              157.1,
+              306.8
+            ]
+          },
+          "hand_radius": [
+            22.6,
+            24.0
+          ]
+        },
+        "run_10": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              172.1,
+              310.7
+            ]
+          },
+          "hand_radius": [
+            23.1,
+            24.0
+          ]
+        },
+        "run_11": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_11.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              169.0,
+              308.4
+            ]
+          },
+          "hand_radius": [
+            23.1,
+            24.0
+          ]
+        },
+        "run_12": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/run_12.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              167.5,
+              305.1
+            ]
+          },
+          "hand_radius": [
+            22.6,
+            24.0
+          ]
+        },
+        "hurt_ground_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/hurt_ground_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              188.9,
+              339.0
+            ]
+          },
+          "hand_radius": [
+            19.2,
+            24.0
+          ]
+        },
+        "jump_first_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_first_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              169.2,
+              334.0
+            ]
+          },
+          "hand_radius": [
+            21.5,
+            23.7
+          ]
+        },
+        "jump_first_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_first_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              174.8,
+              312.7
+            ]
+          },
+          "hand_radius": [
+            22.0,
+            24.0
+          ]
+        },
+        "jump_first_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_first_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              175.0,
+              273.2
+            ]
+          },
+          "hand_radius": [
+            22.6,
+            23.7
+          ]
+        },
+        "jump_first_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_first_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              183.7,
+              313.3
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            24.0
+          ]
+        },
+        "jump_second_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_second_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              153.6,
+              306.1
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "jump_second_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_second_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              312.7,
+              295.7
+            ]
+          },
+          "hand_radius": [
+            12.1,
+            10.0
+          ]
+        },
+        "jump_second_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/jump_second_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              139.7,
+              272.1
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "hurt_ground_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/hurt_ground_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              179.4,
+              318.1
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "hurt_ground_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/hurt_ground_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              180.3,
+              319.9
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "hurt_ground_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/hurt_ground_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              133.7,
+              339.3
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            22.0
+          ]
+        },
+        "hurt_air_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/hurt_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              177.2,
+              359.8
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "hurt_air_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/hurt_air_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              176.8,
+              359.2
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "hurt_air_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/hurt_air_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              155.9,
+              286.1
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            23.1
+          ]
+        },
+        "hurt_air_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/hurt_air_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              140.1,
+              273.2
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            23.1
+          ]
+        },
+        "attack_1_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_1_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              295.1,
+              441.2
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            19.8
+          ]
+        },
+        "attack_1_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_1_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              449.9,
+              422.2
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            14.9
+          ]
+        },
+        "attack_1_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_1_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              451.9,
+              421.1
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            15.4
+          ]
+        },
+        "attack_1_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_1_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              400.7,
+              473.2
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            23.1
+          ]
+        },
+        "attack_2_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_2_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              293.4,
+              458.1
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "attack_2_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_2_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              451.1,
+              367.4
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "attack_2_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_2_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              340.8,
+              312.1
+            ]
+          },
+          "hand_radius": [
+            23.7,
+            24.0
+          ]
+        },
+        "attack_3_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_3_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              340.8,
+              483.3
+            ]
+          },
+          "hand_radius": [
+            20.9,
+            24.0
+          ]
+        },
+        "attack_3_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_3_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              479.9,
+              413.5
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            16.0
+          ]
+        },
+        "attack_3_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_3_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              454.9,
+              460.9
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            19.2
+          ]
+        },
+        "attack_3_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_3_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              343.3,
+              473.7
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            24.0
+          ]
+        },
+        "attack_air_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              265.5,
+              293.9
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "attack_air_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_air_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              447.8,
+              442.7
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "attack_air_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_air_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              445.7,
+              417.0
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            21.5
+          ]
+        },
+        "attack_air_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/attack_air_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              431.1,
+              409.8
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            19.2
+          ]
+        },
+        "recover_high_idle_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/recover_high_idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              314.7,
+              463.0
+            ]
+          },
+          "hand_radius": [
+            21.5,
+            24.0
+          ]
+        },
+        "recover_high_idle_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/recover_high_idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              312.9,
+              462.5
+            ]
+          },
+          "hand_radius": [
+            20.9,
+            24.0
+          ]
+        },
+        "recover_high_run_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/recover_high_run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              273.0,
+              424.3
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "recover_high_run_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/recover_high_run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              275.1,
+              418.8
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_U_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_U_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              431.3,
+              423.4
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            17.1
+          ]
+        },
+        "skill_U_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_U_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              428.4,
+              423.6
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            17.1
+          ]
+        },
+        "skill_U_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_U_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              386.4,
+              464.1
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            18.2
+          ]
+        },
+        "skill_U_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_U_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              300.4,
+              349.4
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            16.0
+          ]
+        },
+        "skill_U_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_U_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              487.7,
+              423.7
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            20.4
+          ]
+        },
+        "skill_U_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_U_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              483.4,
+              417.5
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            18.7
+          ]
+        },
+        "skill_U_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_U_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              482.3,
+              417.6
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            18.7
+          ]
+        },
+        "skill_I_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              450.1,
+              444.5
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_I_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              446.1,
+              442.9
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            18.7
+          ]
+        },
+        "skill_I_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_03.png",
+          "unarmed": false
+        },
+        "skill_I_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_05.png",
+          "unarmed": false
+        },
+        "skill_I_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_06.png",
+          "unarmed": false
+        },
+        "skill_I_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_07.png",
+          "unarmed": false
+        },
+        "skill_I_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_08.png",
+          "unarmed": false
+        },
+        "skill_I_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_09.png",
+          "unarmed": false
+        },
+        "skill_I_10": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_I_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              469.2,
+              447.6
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            17.6
+          ]
+        },
+        "skill_O_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_O_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              301.3,
+              357.4
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_O_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_O_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              317.3,
+              277.7
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_O_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_O_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              441.0,
+              348.0
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_O_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_O_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              404.4,
+              486.0
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_O_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_O_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              405.0,
+              495.5
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_O_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_O_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              399.8,
+              454.7
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_L_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_L_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              265.9,
+              430.8
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            19.2
+          ]
+        },
+        "skill_H_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_H_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              301.3,
+              332.6
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_H_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_H_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              301.9,
+              332.8
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_H_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/skill_H_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              301.2,
+              332.8
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "idle_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_bamboo_armor/idle_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              184.6,
+              340.4
+            ]
+          },
+          "hand_radius": [
+            22.6,
+            24.0
+          ]
+        }
+      }
+    },
+    "xuanyan_tide_armor": {
+      "frames": {
+        "idle_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              191.0,
+              343.1
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            13.2
+          ]
+        },
+        "run_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              147.0,
+              302.9
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            16.0
+          ]
+        },
+        "run_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              162.2,
+              312.0
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            15.4
+          ]
+        },
+        "jump_first_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_first_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.3,
+              288.3
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.9
+          ]
+        },
+        "jump_second_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_second_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              344.4,
+              205.9
+            ]
+          },
+          "hand_radius": [
+            20.4,
+            18.7
+          ]
+        },
+        "attack_2_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_2_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              318.6,
+              280.7
+            ]
+          },
+          "hand_radius": [
+            19.8,
+            18.2
+          ]
+        },
+        "skill_U_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_U_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              455.6,
+              391.6
+            ]
+          },
+          "hand_radius": [
+            11.6,
+            16.5
+          ]
+        },
+        "skill_I_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_04.png",
+          "unarmed": false
+        },
+        "skill_O_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_O_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              321.2,
+              268.9
+            ]
+          },
+          "hand_radius": [
+            19.2,
+            19.2
+          ]
+        },
+        "idle_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              188.5,
+              342.7
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            12.7
+          ]
+        },
+        "idle_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/idle_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              188.4,
+              342.5
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            12.7
+          ]
+        },
+        "run_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              144.9,
+              309.0
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            15.4
+          ]
+        },
+        "run_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              153.9,
+              305.0
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            15.4
+          ]
+        },
+        "run_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.2,
+              305.1
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            16.0
+          ]
+        },
+        "run_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              163.3,
+              297.8
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            17.1
+          ]
+        },
+        "run_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              160.3,
+              300.8
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            16.5
+          ]
+        },
+        "run_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              154.8,
+              307.0
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            16.0
+          ]
+        },
+        "run_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              159.9,
+              305.5
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            16.0
+          ]
+        },
+        "run_10": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              162.4,
+              307.3
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            14.9
+          ]
+        },
+        "run_11": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_11.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              170.6,
+              304.6
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            15.4
+          ]
+        },
+        "run_12": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/run_12.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              160.7,
+              304.7
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            15.4
+          ]
+        },
+        "hurt_ground_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/hurt_ground_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.1,
+              345.7
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.3
+          ]
+        },
+        "jump_first_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_first_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              165.7,
+              332.8
+            ]
+          },
+          "hand_radius": [
+            14.3,
+            12.1
+          ]
+        },
+        "jump_first_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_first_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              175.2,
+              311.8
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            13.2
+          ]
+        },
+        "jump_first_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_first_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              169.0,
+              276.2
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            14.3
+          ]
+        },
+        "jump_first_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_first_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              190.4,
+              316.5
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.3
+          ]
+        },
+        "jump_second_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_second_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              153.8,
+              308.5
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            16.5
+          ]
+        },
+        "jump_second_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_second_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              318.2,
+              295.1
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.9
+          ]
+        },
+        "jump_second_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/jump_second_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              144.0,
+              270.7
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            17.6
+          ]
+        },
+        "hurt_ground_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/hurt_ground_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              180.1,
+              319.9
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            17.1
+          ]
+        },
+        "hurt_ground_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/hurt_ground_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              184.8,
+              320.5
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            17.1
+          ]
+        },
+        "hurt_ground_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/hurt_ground_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              167.2,
+              343.3
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            14.9
+          ]
+        },
+        "hurt_air_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/hurt_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              184.0,
+              360.2
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            16.5
+          ]
+        },
+        "hurt_air_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/hurt_air_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              181.9,
+              359.0
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.9
+          ]
+        },
+        "hurt_air_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/hurt_air_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              148.1,
+              288.2
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            14.9
+          ]
+        },
+        "hurt_air_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/hurt_air_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              141.5,
+              269.7
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            15.4
+          ]
+        },
+        "attack_1_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_1_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              289.5,
+              442.8
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            13.8
+          ]
+        },
+        "attack_1_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_1_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              453.0,
+              417.8
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            14.9
+          ]
+        },
+        "attack_1_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_1_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              465.1,
+              417.5
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            14.9
+          ]
+        },
+        "attack_1_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_1_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              416.9,
+              481.0
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.3
+          ]
+        },
+        "attack_2_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_2_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              294.0,
+              456.2
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.9
+          ]
+        },
+        "attack_2_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_2_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              452.5,
+              367.0
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "attack_2_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_2_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              338.7,
+              308.8
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            18.2
+          ]
+        },
+        "attack_3_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_3_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              310.2,
+              470.3
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            14.9
+          ]
+        },
+        "attack_3_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_3_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              477.4,
+              411.4
+            ]
+          },
+          "hand_radius": [
+            13.8,
+            12.1
+          ]
+        },
+        "attack_3_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_3_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              450.8,
+              454.4
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            14.9
+          ]
+        },
+        "attack_3_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_3_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              342.0,
+              480.1
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            13.8
+          ]
+        },
+        "attack_air_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              278.0,
+              294.7
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            19.8
+          ]
+        },
+        "attack_air_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_air_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              446.8,
+              442.8
+            ]
+          },
+          "hand_radius": [
+            20.4,
+            17.6
+          ]
+        },
+        "attack_air_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_air_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              450.0,
+              415.1
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            16.0
+          ]
+        },
+        "attack_air_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/attack_air_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              451.9,
+              399.9
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            16.5
+          ]
+        },
+        "recover_high_idle_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/recover_high_idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              313.2,
+              463.4
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            13.2
+          ]
+        },
+        "recover_high_idle_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/recover_high_idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              316.0,
+              462.4
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            13.2
+          ]
+        },
+        "recover_high_run_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/recover_high_run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              275.6,
+              421.5
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            14.9
+          ]
+        },
+        "recover_high_run_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/recover_high_run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              278.9,
+              417.7
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            17.1
+          ]
+        },
+        "skill_U_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_U_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              432.8,
+              424.8
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            14.3
+          ]
+        },
+        "skill_U_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_U_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              440.4,
+              425.6
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            15.4
+          ]
+        },
+        "skill_U_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_U_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              378.8,
+              469.8
+            ]
+          },
+          "hand_radius": [
+            22.6,
+            16.0
+          ]
+        },
+        "skill_U_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_U_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              301.8,
+              348.9
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            16.5
+          ]
+        },
+        "skill_U_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_U_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              489.2,
+              423.0
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            18.7
+          ]
+        },
+        "skill_U_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_U_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              480.7,
+              416.4
+            ]
+          },
+          "hand_radius": [
+            19.2,
+            18.2
+          ]
+        },
+        "skill_U_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_U_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              482.2,
+              418.3
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            18.2
+          ]
+        },
+        "skill_I_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              447.4,
+              443.7
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.9
+          ]
+        },
+        "skill_I_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              445.1,
+              446.6
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            17.6
+          ]
+        },
+        "skill_I_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_03.png",
+          "unarmed": false
+        },
+        "skill_I_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_05.png",
+          "unarmed": false
+        },
+        "skill_I_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_06.png",
+          "unarmed": false
+        },
+        "skill_I_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_07.png",
+          "unarmed": false
+        },
+        "skill_I_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_08.png",
+          "unarmed": false
+        },
+        "skill_I_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_09.png",
+          "unarmed": false
+        },
+        "skill_I_10": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_I_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              473.6,
+              448.2
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            17.1
+          ]
+        },
+        "skill_O_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_O_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              306.3,
+              352.6
+            ]
+          },
+          "hand_radius": [
+            22.0,
+            20.9
+          ]
+        },
+        "skill_O_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_O_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              318.3,
+              273.2
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "skill_O_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_O_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              455.1,
+              346.4
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            23.7
+          ]
+        },
+        "skill_O_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_O_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              407.6,
+              493.7
+            ]
+          },
+          "hand_radius": [
+            20.9,
+            17.6
+          ]
+        },
+        "skill_O_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_O_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              405.1,
+              497.0
+            ]
+          },
+          "hand_radius": [
+            20.9,
+            18.2
+          ]
+        },
+        "skill_O_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_O_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              409.0,
+              467.6
+            ]
+          },
+          "hand_radius": [
+            20.4,
+            17.1
+          ]
+        },
+        "skill_L_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_L_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              258.3,
+              434.9
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            15.4
+          ]
+        },
+        "skill_H_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_H_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              311.3,
+              322.7
+            ]
+          },
+          "hand_radius": [
+            20.4,
+            20.4
+          ]
+        },
+        "skill_H_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_H_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              315.0,
+              317.4
+            ]
+          },
+          "hand_radius": [
+            20.9,
+            21.5
+          ]
+        },
+        "skill_H_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/skill_H_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              314.5,
+              316.5
+            ]
+          },
+          "hand_radius": [
+            21.5,
+            21.5
+          ]
+        },
+        "idle_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_tide_armor/idle_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.2,
+              345.6
+            ]
+          },
+          "hand_radius": [
+            13.8,
+            11.6
+          ]
+        }
+      }
+    },
+    "xuanyan_dawn_armor": {
+      "frames": {
+        "idle_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              187.8,
+              344.7
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            14.3
+          ]
+        },
+        "run_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              150.0,
+              299.8
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            14.9
+          ]
+        },
+        "run_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              157.2,
+              311.3
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            14.3
+          ]
+        },
+        "jump_first_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_first_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              186.1,
+              290.6
+            ]
+          },
+          "hand_radius": [
+            14.3,
+            12.7
+          ]
+        },
+        "jump_second_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_second_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              343.1,
+              205.8
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            16.0
+          ]
+        },
+        "attack_2_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_2_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              309.2,
+              276.8
+            ]
+          },
+          "hand_radius": [
+            20.4,
+            20.9
+          ]
+        },
+        "skill_U_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_U_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              440.5,
+              389.5
+            ]
+          },
+          "hand_radius": [
+            10.5,
+            15.4
+          ]
+        },
+        "skill_I_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_04.png",
+          "unarmed": false
+        },
+        "skill_O_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_O_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              324.1,
+              259.4
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            17.6
+          ]
+        },
+        "idle_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              188.5,
+              345.2
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            14.9
+          ]
+        },
+        "idle_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/idle_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              189.1,
+              344.6
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            15.4
+          ]
+        },
+        "run_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              145.6,
+              306.8
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            16.5
+          ]
+        },
+        "run_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              147.5,
+              309.4
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            16.0
+          ]
+        },
+        "run_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              153.1,
+              311.7
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            16.0
+          ]
+        },
+        "run_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              162.0,
+              301.1
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            16.5
+          ]
+        },
+        "run_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              164.1,
+              297.9
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            16.5
+          ]
+        },
+        "run_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              159.6,
+              308.2
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            16.5
+          ]
+        },
+        "run_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              161.1,
+              305.1
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            17.1
+          ]
+        },
+        "run_10": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              168.1,
+              308.1
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            16.0
+          ]
+        },
+        "run_11": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_11.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              169.1,
+              304.1
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            16.5
+          ]
+        },
+        "run_12": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/run_12.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              155.7,
+              298.5
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            16.0
+          ]
+        },
+        "hurt_ground_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/hurt_ground_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              197.9,
+              342.8
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            14.9
+          ]
+        },
+        "jump_first_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_first_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              176.8,
+              331.7
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            14.3
+          ]
+        },
+        "jump_first_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_first_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              174.8,
+              309.1
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            15.4
+          ]
+        },
+        "jump_first_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_first_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              176.4,
+              271.7
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            15.4
+          ]
+        },
+        "jump_first_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_first_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              185.5,
+              313.9
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            14.9
+          ]
+        },
+        "jump_second_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_second_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              154.9,
+              307.5
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            17.1
+          ]
+        },
+        "jump_second_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_second_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              319.1,
+              299.5
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            14.3
+          ]
+        },
+        "jump_second_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/jump_second_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              141.4,
+              275.2
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            17.6
+          ]
+        },
+        "hurt_ground_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/hurt_ground_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              175.8,
+              322.8
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            16.5
+          ]
+        },
+        "hurt_ground_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/hurt_ground_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              179.3,
+              319.9
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            16.5
+          ]
+        },
+        "hurt_ground_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/hurt_ground_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              136.4,
+              341.5
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            16.5
+          ]
+        },
+        "hurt_air_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/hurt_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              181.7,
+              357.9
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            17.6
+          ]
+        },
+        "hurt_air_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/hurt_air_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              177.2,
+              355.0
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            17.1
+          ]
+        },
+        "hurt_air_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/hurt_air_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              166.2,
+              283.9
+            ]
+          },
+          "hand_radius": [
+            11.0,
+            13.8
+          ]
+        },
+        "hurt_air_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/hurt_air_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              136.9,
+              275.0
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            18.2
+          ]
+        },
+        "attack_1_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_1_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              282.7,
+              443.1
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            17.1
+          ]
+        },
+        "attack_1_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_1_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              442.9,
+              418.8
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            14.3
+          ]
+        },
+        "attack_1_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_1_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              461.4,
+              419.3
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            14.3
+          ]
+        },
+        "attack_1_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_1_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              416.4,
+              475.0
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            13.8
+          ]
+        },
+        "attack_2_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_2_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              292.4,
+              454.9
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            14.3
+          ]
+        },
+        "attack_2_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_2_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              443.6,
+              386.9
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            17.1
+          ]
+        },
+        "attack_2_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_2_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              325.4,
+              317.9
+            ]
+          },
+          "hand_radius": [
+            18.7,
+            17.6
+          ]
+        },
+        "attack_3_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_3_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              322.1,
+              480.0
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            15.4
+          ]
+        },
+        "attack_3_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_3_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              482.7,
+              412.3
+            ]
+          },
+          "hand_radius": [
+            10.0,
+            12.7
+          ]
+        },
+        "attack_3_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_3_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              455.3,
+              463.1
+            ]
+          },
+          "hand_radius": [
+            15.4,
+            14.3
+          ]
+        },
+        "attack_3_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_3_09.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              361.5,
+              474.5
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            24.0
+          ]
+        },
+        "attack_air_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_air_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              275.9,
+              302.1
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            16.5
+          ]
+        },
+        "attack_air_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_air_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              443.5,
+              444.1
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            14.9
+          ]
+        },
+        "attack_air_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_air_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              452.1,
+              416.0
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            15.4
+          ]
+        },
+        "attack_air_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/attack_air_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              450.9,
+              401.2
+            ]
+          },
+          "hand_radius": [
+            19.2,
+            16.5
+          ]
+        },
+        "recover_high_idle_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/recover_high_idle_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              320.5,
+              466.0
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            16.0
+          ]
+        },
+        "recover_high_idle_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/recover_high_idle_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              322.3,
+              464.8
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            16.0
+          ]
+        },
+        "recover_high_run_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/recover_high_run_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              273.0,
+              424.5
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            15.4
+          ]
+        },
+        "recover_high_run_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/recover_high_run_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              288.6,
+              424.7
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            16.0
+          ]
+        },
+        "skill_U_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_U_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              432.1,
+              424.0
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            13.8
+          ]
+        },
+        "skill_U_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_U_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              429.9,
+              424.4
+            ]
+          },
+          "hand_radius": [
+            14.3,
+            12.7
+          ]
+        },
+        "skill_U_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_U_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              370.7,
+              464.9
+            ]
+          },
+          "hand_radius": [
+            14.3,
+            13.8
+          ]
+        },
+        "skill_U_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_U_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              303.9,
+              348.9
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            16.0
+          ]
+        },
+        "skill_U_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_U_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              488.3,
+              419.7
+            ]
+          },
+          "hand_radius": [
+            16.0,
+            16.0
+          ]
+        },
+        "skill_U_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_U_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              482.0,
+              417.4
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            17.1
+          ]
+        },
+        "skill_U_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_U_08.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              479.9,
+              414.8
+            ]
+          },
+          "hand_radius": [
+            16.5,
+            16.5
+          ]
+        },
+        "skill_I_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              452.6,
+              448.6
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            17.6
+          ]
+        },
+        "skill_I_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              463.2,
+              443.3
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            18.2
+          ]
+        },
+        "skill_I_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_03.png",
+          "unarmed": false
+        },
+        "skill_I_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_05.png",
+          "unarmed": false
+        },
+        "skill_I_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_06.png",
+          "unarmed": false
+        },
+        "skill_I_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_07.png",
+          "unarmed": false
+        },
+        "skill_I_08": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_08.png",
+          "unarmed": false
+        },
+        "skill_I_09": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_09.png",
+          "unarmed": false
+        },
+        "skill_I_10": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_I_10.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              465.3,
+              448.3
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            17.6
+          ]
+        },
+        "skill_O_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_O_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              291.9,
+              363.5
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            17.6
+          ]
+        },
+        "skill_O_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_O_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              314.0,
+              278.7
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            19.2
+          ]
+        },
+        "skill_O_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_O_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              445.7,
+              341.2
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            20.4
+          ]
+        },
+        "skill_O_05": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_O_05.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              419.6,
+              494.4
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            20.9
+          ]
+        },
+        "skill_O_06": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_O_06.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              407.4,
+              497.5
+            ]
+          },
+          "hand_radius": [
+            24.0,
+            22.0
+          ]
+        },
+        "skill_O_07": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_O_07.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              412.8,
+              461.4
+            ]
+          },
+          "hand_radius": [
+            22.6,
+            18.7
+          ]
+        },
+        "skill_L_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_L_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              267.5,
+              429.3
+            ]
+          },
+          "hand_radius": [
+            14.9,
+            15.4
+          ]
+        },
+        "skill_H_02": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_H_02.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              297.1,
+              324.2
+            ]
+          },
+          "hand_radius": [
+            17.1,
+            18.7
+          ]
+        },
+        "skill_H_03": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_H_03.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              321.5,
+              319.3
+            ]
+          },
+          "hand_radius": [
+            18.2,
+            19.8
+          ]
+        },
+        "skill_H_04": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/skill_H_04.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              320.9,
+              318.6
+            ]
+          },
+          "hand_radius": [
+            17.6,
+            19.2
+          ]
+        },
+        "idle_01": {
+          "path": "assets/characters/xuanyan/armor/xuanyan_dawn_armor/idle_01.png",
+          "unarmed": true,
+          "anchors": {
+            "grip": [
+              188.9,
+              341.6
+            ]
+          },
+          "hand_radius": [
+            14.3,
+            14.3
+          ]
+        }
+      }
     }
   }
 }

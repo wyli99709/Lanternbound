@@ -36,6 +36,33 @@
       "skill_I_07": "assets/characters/xuanyan/skill_i_masks/gold_armor/skill_I_07.png",
       "skill_I_08": "assets/characters/xuanyan/skill_i_masks/gold_armor/skill_I_08.png",
       "skill_I_09": "assets/characters/xuanyan/skill_i_masks/gold_armor/skill_I_09.png"
+    },
+    "xuanyan_bamboo_armor": {
+      "skill_I_04": "assets/characters/xuanyan/skill_i_masks/xuanyan_bamboo_armor/skill_I_04.png",
+      "skill_I_03": "assets/characters/xuanyan/skill_i_masks/xuanyan_bamboo_armor/skill_I_03.png",
+      "skill_I_05": "assets/characters/xuanyan/skill_i_masks/xuanyan_bamboo_armor/skill_I_05.png",
+      "skill_I_06": "assets/characters/xuanyan/skill_i_masks/xuanyan_bamboo_armor/skill_I_06.png",
+      "skill_I_07": "assets/characters/xuanyan/skill_i_masks/xuanyan_bamboo_armor/skill_I_07.png",
+      "skill_I_08": "assets/characters/xuanyan/skill_i_masks/xuanyan_bamboo_armor/skill_I_08.png",
+      "skill_I_09": "assets/characters/xuanyan/skill_i_masks/xuanyan_bamboo_armor/skill_I_09.png"
+    },
+    "xuanyan_tide_armor": {
+      "skill_I_04": "assets/characters/xuanyan/skill_i_masks/xuanyan_tide_armor/skill_I_04.png",
+      "skill_I_03": "assets/characters/xuanyan/skill_i_masks/xuanyan_tide_armor/skill_I_03.png",
+      "skill_I_05": "assets/characters/xuanyan/skill_i_masks/xuanyan_tide_armor/skill_I_05.png",
+      "skill_I_06": "assets/characters/xuanyan/skill_i_masks/xuanyan_tide_armor/skill_I_06.png",
+      "skill_I_07": "assets/characters/xuanyan/skill_i_masks/xuanyan_tide_armor/skill_I_07.png",
+      "skill_I_08": "assets/characters/xuanyan/skill_i_masks/xuanyan_tide_armor/skill_I_08.png",
+      "skill_I_09": "assets/characters/xuanyan/skill_i_masks/xuanyan_tide_armor/skill_I_09.png"
+    },
+    "xuanyan_dawn_armor": {
+      "skill_I_04": "assets/characters/xuanyan/skill_i_masks/xuanyan_dawn_armor/skill_I_04.png",
+      "skill_I_03": "assets/characters/xuanyan/skill_i_masks/xuanyan_dawn_armor/skill_I_03.png",
+      "skill_I_05": "assets/characters/xuanyan/skill_i_masks/xuanyan_dawn_armor/skill_I_05.png",
+      "skill_I_06": "assets/characters/xuanyan/skill_i_masks/xuanyan_dawn_armor/skill_I_06.png",
+      "skill_I_07": "assets/characters/xuanyan/skill_i_masks/xuanyan_dawn_armor/skill_I_07.png",
+      "skill_I_08": "assets/characters/xuanyan/skill_i_masks/xuanyan_dawn_armor/skill_I_08.png",
+      "skill_I_09": "assets/characters/xuanyan/skill_i_masks/xuanyan_dawn_armor/skill_I_09.png"
     }
   }
 }

@@ -13,9 +13,7 @@ var hint: Label
 var field_hud: Control
 var hp_bar: ProgressBar
 var xp_bar: ProgressBar
-var boss_bar: ProgressBar
-var boss_bar_thresholds: Control
-var boss_title: Label
+var boss_health: BossHealth
 var status_frame: Control
 var hp_text: Label
 var xp_text: Label
@@ -27,18 +25,13 @@ var menu_buttons: Dictionary = {}
 var toast_text = ""
 var toast_time = 0.0
 var shake_enabled = true
-var dialogue_open = false
-var dialogue_lines: Array = []
-var dialogue_index = 0
-var dialogue_speaker: Label
-var dialogue_body: Label
-var dialogue_progress: Label
-var dialogue_accent: ColorRect
+var dialogue_view: BossDialogueView
 var victory_portal: Node2D
 var equipment_tooltip: Control
 var ending_view
 var world_ceremony
 var opening_view
+var loading_panel: ColorRect
 
 const C_INK := Color("102622")
 const C_PANEL := Color("183b34")
@@ -52,9 +45,17 @@ const C_SKY := Color("71b9d2")
 const C_CORAL := Color("df7867")
 const SunfallArt = preload("res://scripts/sunfall_art.gd")
 const GoldenArt = preload("res://scripts/golden_art.gd")
+const BossDialogueView = preload("res://scripts/boss_dialogue_view.gd")
+const BossHealth = preload("res://scripts/boss_health_hud.gd")
+const JourneyAssets = preload("res://scripts/journey_assets.gd")
+const ShaderWarmup = preload("res://scripts/field_shader_warmup.gd")
+const IllustratedMenu = preload("res://scripts/illustrated_menu_button.gd")
+var shader_warmup: ShaderWarmup
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+	shader_warmup = ShaderWarmup.new()
+	add_child(shader_warmup)
 	var layer = CanvasLayer.new()
 	layer.layer = 20
 	add_child(layer)
@@ -262,9 +263,11 @@ func clear_ui() -> void:
 		child.queue_free()
 	overlay = null
 	hud = null
+	dialogue_view = null
 	ending_view = null
 	world_ceremony = null
 	opening_view = null
+	loading_panel = null
 	panel_open = false
 
 func backdrop() -> void:
@@ -304,7 +307,7 @@ func show_menu() -> void:
 	get_tree().paused = false
 	clear_ui()
 	var background = TextureRect.new()
-	background.texture = DB.texture(DB.read_json("menu_ui").background)
+	background.texture = DB.texture(IllustratedMenu.artwork_data().background)
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -367,7 +370,7 @@ func show_menu() -> void:
 		actions[5][2] = "行囊与灵砂"
 	for index in actions.size():
 		var item = actions[index]
-		var b = preload("res://scripts/illustrated_menu_button.gd").new()
+		var b := IllustratedMenu.new()
 		b.name = "Menu_"+item[0]
 		b.menu_id = item[0]
 		b.text = item[1]
@@ -382,6 +385,13 @@ func show_menu() -> void:
 	menu_buttons["new"] = action_button(ui,slot_label,Vector2(672,48),Vector2(128,39),confirm_new,"secondary")
 	menu_buttons["quit"] = action_button(ui,"退出",Vector2(813,48),Vector2(126,39),GameAudio.quit_game,"secondary")
 	map_buttons.level_01.grab_focus()
+	var upcoming: String = DB.registry.start_level_id
+	for entry in DB.registry.levels:
+		if DB.level_enterable(entry.id, Session.profile):
+			upcoming = entry.id
+			if not Session.has_cleared(entry.id):
+				break
+	preview_level(upcoming)
 
 func show_shop() -> void:
 	if not Session.supports_equipment():
@@ -467,13 +477,6 @@ func show_save_slots(message: String = "") -> void:
 	clear_ui()
 	for action in InputMap.get_actions():
 		Input.action_release(action)
-	dialogue_open = false
-	dialogue_lines.clear()
-	dialogue_index = 0
-	dialogue_speaker = null
-	dialogue_body = null
-	dialogue_progress = null
-	dialogue_accent = null
 	field_hud = null
 	map_buttons.clear()
 	menu_buttons.clear()
@@ -490,7 +493,7 @@ func show_save_slots(message: String = "") -> void:
 
 func slot_backdrop() -> void:
 	var background := TextureRect.new()
-	background.texture = DB.texture(DB.read_json("menu_ui").background)
+	background.texture = DB.texture(IllustratedMenu.artwork_data().background)
 	background.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	background.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -561,20 +564,54 @@ func show_camp() -> void:
 func start_run(id: String = "level_01") -> void:
 	if not DB.level_enterable(id,Session.profile):
 		return
-	current_level_id = id
+	request_level(id, true)
+
+func preview_level(id: String) -> void:
+	DB.prefetch(JourneyAssets.entry_paths(id))
+	shader_warmup.prepare(id)
+
+func request_level(id: String, new_run: bool) -> void:
+	if GameAudio.shutting_down or is_instance_valid(loading_panel):
+		return
+	var required := JourneyAssets.entry_paths(id)
+	DB.prefetch(required)
+	shader_warmup.prepare(id)
+	if DB.resources_pending(required):
+		var panel := ColorRect.new()
+		panel.color = Color("0c181bb0")
+		panel.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		ui.add_child(panel)
+		var caption := text(panel, "正在准备 · " + str(DB.level_entry(id).title), Vector2(0, 328), 26, C_TEXT)
+		caption.size = Vector2(1280, 48)
+		caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		loading_panel = panel
+		while DB.resources_pending(required):
+			await get_tree().process_frame
+			if GameAudio.shutting_down or loading_panel != panel or not is_instance_valid(panel) or not panel.is_inside_tree():
+				return
+		loading_panel = null
+		panel.queue_free()
+	if not DB.failed_resource(required).is_empty():
+		show_error("关卡资源暂时无法加载，请重试。")
+		return
 	DB.select_level(id)
-	if Session.begin_run(id):
-		load_level()
-	else:
+	if new_run and not Session.begin_run(id):
 		show_error(Session.save_error)
+		return
+	current_level_id = id
+	load_level()
 
 func load_level() -> void:
+	var scene := DB.resource(DB.level_entry(current_level_id).scene_path) as PackedScene
+	if scene == null:
+		show_error("关卡场景暂时无法加载，请重试。")
+		return
 	discard_level()
 	GameAudio.play_music(StringName(current_level_id))
 	clear_ui()
 	mode = "play"
 	DB.select_level(current_level_id)
-	level = load(DB.level_entry(current_level_id).scene_path).instantiate()
+	level = scene.instantiate()
 	level.notice.connect(show_notice)
 	level.died.connect(show_death)
 	level.dialogue_requested.connect(show_dialogue)
@@ -589,6 +626,7 @@ func load_level() -> void:
 		show_error("无法创建当前角色，请返回旅程地图重试。")
 		return
 	build_hud()
+	DB.prefetch(JourneyAssets.combat_paths(current_level_id))
 	if level.boss_done:
 		if Session.run_result.is_empty():
 			Session.run_result = Session.chapter_record(current_level_id).get("last",{}).duplicate(true)
@@ -646,17 +684,13 @@ func build_hud() -> void:
 	feedback.arena = level
 	hud.add_child(feedback)
 	level.combat_hud_fx = feedback
+	boss_health = BossHealth.new()
+	boss_health.level_id = current_level_id
 	var default_boss_name: String = ["竹甲守卫", "沉灯螭龙", "曜角云鹿"][chapter_index()]
-	var boss_name: String = str(DB.level.get("boss", {}).get("name", default_boss_name))
-	boss_title = text(hud, boss_name, Vector2(420,111), 23)
-	boss_title.size.x = 440
-	boss_title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	boss_bar = progress(hud,Rect2(420,153,440,14),Color("d96a55"))
-	boss_bar_thresholds = preload("res://scripts/boss_bar_thresholds.gd").new()
-	boss_bar_thresholds.position = Vector2(420, 153)
-	boss_bar_thresholds.size = Vector2(440, 14)
-	boss_bar_thresholds.visible = false
-	hud.add_child(boss_bar_thresholds)
+	boss_health.boss_name = str(DB.level.get("boss", {}).get("name", default_boss_name))
+	boss_health.position = Vector2(384, 101)
+	boss_health.hide()
+	hud.add_child(boss_health)
 
 
 func progress(parent: Node, rect: Rect2, color: Color=Color("72bca3")) -> ProgressBar:
@@ -677,7 +711,9 @@ func progress(parent: Node, rect: Rect2, color: Color=Color("72bca3")) -> Progre
 func _process(delta: float) -> void:
 	if mode!="play" or not is_instance_valid(level) or not is_instance_valid(hud):
 		return
-	if not get_tree().paused and not dialogue_open and not level.player.dead and not level.cutscene_active and not level.victory_finished:
+	if is_instance_valid(dialogue_view):
+		return
+	if not get_tree().paused and not level.player.dead and not level.cutscene_active and not level.victory_finished:
 		Session.tick_run(delta)
 	var p = Session.profile
 	var st = Session.stats()
@@ -726,22 +762,17 @@ func _process(delta: float) -> void:
 		objective.text = next_obj
 	var avatar_remaining: float = level.player.awakening_time_left() if level.player.has_method("awakening_time_left") else 0.0
 	field_hud.update_cooldowns(level.player.cooldowns, awakening_points, avatar_remaining)
-	boss_title.visible = is_instance_valid(level.boss) and not level.boss.dead
-	boss_bar.visible = boss_title.visible
-	if is_instance_valid(boss_bar_thresholds):
-		boss_bar_thresholds.visible = boss_bar.visible
-	if boss_bar.visible:
-		boss_bar.max_value = level.boss.max_hp
-		boss_bar.value = level.boss.hp
-		if is_instance_valid(boss_bar_thresholds):
-			var ratios: Array[float] = []
-			if level.boss.has_method("wisp_threshold_ratios"):
-				ratios = level.boss.wisp_threshold_ratios()
-			var triggered := int(level.boss.wisp_thresholds_triggered) if "wisp_thresholds_triggered" in level.boss else 0
-			boss_bar_thresholds.update_markers(ratios, triggered)
+	boss_health.visible = is_instance_valid(level.boss) and not level.boss.dead
+	if boss_health.visible:
+		var thresholds: Array[float] = []
+		var consumed := 0
+		if level.boss.has_method("wisp_threshold_ratios"):
+			thresholds = level.boss.wisp_threshold_ratios()
+			consumed = level.boss.wisp_thresholds_triggered
+		boss_health.update_health(level.boss.hp, level.boss.max_hp, thresholds, consumed)
 	if not get_tree().paused:
 		toast_time = maxf(0,toast_time-delta)
-	if level.pending_victory or (Session.has_unsaved_growth() and not Session.save_error.is_empty()):
+	if level.pending_victory or (not Session.save_error.is_empty() and Session.has_unsaved_growth()):
 		hint.text = "存档失败，请检查写入权限。"
 		hint_panel.visible = true
 	elif toast_time>0:
@@ -765,72 +796,33 @@ func show_notice(value: String) -> void:
 	toast_time = 6
 
 func show_dialogue(lines: Array) -> void:
-	if dialogue_open:
+	if is_instance_valid(dialogue_view) or lines.is_empty():
 		return
-	if lines.is_empty():
-		if is_instance_valid(level):
-			level.begin_boss_fight()
-		return
-	dialogue_open = true
-	dialogue_lines = lines
-	dialogue_index = 0
+	create_overlay()
 	panel_open = true
-	open_overlay("","")
-	for child in overlay.get_children():
-		overlay.remove_child(child)
-		child.queue_free()
-	var shade = ColorRect.new()
-	shade.color = Color(0.015,0.06,0.05,0.34)
-	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay.add_child(shade)
-	box(overlay,Rect2(110,465,1060,200),Color(0.035,0.11,0.09,0.97))
-	dialogue_accent = ColorRect.new()
-	dialogue_accent.position = Vector2(132,489)
-	dialogue_accent.size = Vector2(4,76)
-	dialogue_accent.color = Color("f6a04d")
-	overlay.add_child(dialogue_accent)
-	dialogue_speaker = text(overlay,"",Vector2(153,486),28,Color("f6a04d"))
-	dialogue_body = text(overlay,"",Vector2(153,531),22,Color("eef2df"))
-	dialogue_body.size = Vector2(980,76)
-	dialogue_body.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	dialogue_progress = text(overlay,"",Vector2(1030,487),16,Color("9db9a6"))
-	text(overlay,"点击 / 空格继续  ▸",Vector2(153,626),16,Color("9db9a6"))
-	text(overlay,"对话结束后进入战斗",Vector2(950,626),15,Color("728f7c"))
-	render_dialogue()
-
-func render_dialogue() -> void:
-	if dialogue_lines.is_empty():
-		return
-	dialogue_index = clampi(dialogue_index,0,dialogue_lines.size()-1)
-	var line: Dictionary = dialogue_lines[dialogue_index]
-	var speaker = str(line.get("speaker",""))
-	var is_hero: bool = speaker in ["{hero}", "阿烁"]
-	var hero_color := Color(DB.character_def(Session.character_id()).get("accent", "f6a04d"))
-	dialogue_speaker.text = Session.character_name() if is_hero else speaker
-	dialogue_speaker.add_theme_color_override("font_color",hero_color if is_hero else Color("9fd4a8"))
-	dialogue_accent.color = hero_color if is_hero else Color("5f9f74")
-	dialogue_body.text = str(line.get("text","")).replace("{hero}", Session.character_name())
-	dialogue_progress.text = "%d / %d" % [dialogue_index+1,dialogue_lines.size()]
-
-func advance_dialogue() -> void:
-	if not dialogue_open:
-		return
-	if dialogue_index < dialogue_lines.size()-1:
-		dialogue_index += 1
-		render_dialogue()
-	else:
-		finish_dialogue()
+	hud.hide()
+	dialogue_view = BossDialogueView.new()
+	dialogue_view.level_id = current_level_id
+	dialogue_view.pages.assign(lines)
+	dialogue_view.finished.connect(finish_dialogue, CONNECT_ONE_SHOT)
+	overlay.add_child(dialogue_view)
 
 func finish_dialogue() -> void:
-	if not dialogue_open:
+	if not is_instance_valid(dialogue_view):
 		return
-	dialogue_open = false
-	panel_open = false
+	dialogue_view = null
 	close_overlay()
+	hud.show()
 	if is_instance_valid(level):
 		level.begin_boss_fight()
 
 func _input(event: InputEvent) -> void:
+	if is_instance_valid(loading_panel):
+		if event.is_action_pressed("pause") and not event.is_echo():
+			loading_panel.queue_free()
+			loading_panel = null
+		get_viewport().set_input_as_handled()
+		return
 	if mode == "reward":
 		if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE,KEY_W]:
 			ending_view.finish()
@@ -848,16 +840,9 @@ func _input(event: InputEvent) -> void:
 				show_title()
 			get_viewport().set_input_as_handled()
 		return
-	if dialogue_open:
-		var advance = false
-		if event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
-			advance = true
-		elif event is InputEventKey and event.pressed and not event.is_echo():
-			if event.keycode in [KEY_SPACE,KEY_ENTER] or event.physical_keycode in [KEY_SPACE,KEY_ENTER]:
-				advance = true
-		if advance:
-			advance_dialogue()
-		get_viewport().set_input_as_handled()
+	if is_instance_valid(dialogue_view):
+		if dialogue_view.handle_input(event):
+			get_viewport().set_input_as_handled()
 		return
 	if is_instance_valid(level) and level.cutscene_active:
 		get_viewport().set_input_as_handled()
@@ -983,14 +968,13 @@ func show_field_interlude(defeated: bool) -> void:
 	overlay.add_child(view)
 
 func retry() -> void:
-	load_level()
+	request_level(current_level_id, false)
 
 func show_victory_result() -> void:
 	mode = "finishing"
 	toast_time = 0.0
 	if is_instance_valid(hud):
-		boss_bar.hide()
-		boss_title.hide()
+		boss_health.hide()
 		hint_panel.hide()
 		objective.text = "最后一击 · Boss 已击败"
 	hide_equipment_tooltip()

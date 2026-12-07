@@ -13,6 +13,7 @@ var exits: Array[Dictionary] = []
 var tops: Array[Rect2] = []
 var solids: Array[Rect2] = []
 var pass_through: Dictionary = {}
+var first_links: Dictionary = {}
 
 func _init(terrain: Array, bounds: Vector2, closed_gates: Array[Rect2]) -> void:
 	var runs: Array[Rect2] = []
@@ -81,6 +82,12 @@ func floor_below(feet: Vector2, depth: float=7.0) -> int:
 
 func next_link(source: int, target: int, rejected: Vector2i) -> Dictionary:
 	if source<0 or target<0 or source==target: return {}
+	var key := Vector4i(source, target, rejected.x, rejected.y)
+	if not first_links.has(key):
+		first_links[key] = find_first_link(source, target, rejected)
+	return first_links[key]
+
+func find_first_link(source: int, target: int, rejected: Vector2i) -> Dictionary:
 	var frontier: Array[int] = [source]
 	var first: Dictionary = {source: {}}
 	var index = 0
@@ -181,8 +188,11 @@ func try_link(source: Rect2, target: Rect2, launch: float, landing: float, lift:
 	for i in 90:
 		var x = move_toward(foot.x,finish.x,AIR_SPEED*STEP)
 		if not airborne:
-			airborne = not relevant_tops.any(func(top: Rect2):
-				return top.position.y==start.y and x+HALF_WIDTH>top.position.x and x-HALF_WIDTH<top.end.x)
+			airborne = true
+			for top in relevant_tops:
+				if top.position.y == start.y and x + HALF_WIDTH > top.position.x and x - HALF_WIDTH < top.end.x:
+					airborne = false
+					break
 		fall_speed = minf(fall_speed+GRAVITY*STEP,1000) if airborne else 0.0
 		var y = foot.y+fall_speed*STEP
 		var contact = INF

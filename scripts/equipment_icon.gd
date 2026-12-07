@@ -23,7 +23,9 @@ static func rarity_name(rarity: String) -> String:
 
 func _ready() -> void:
 	var item: Dictionary = DB.items[item_id]
-	texture = DB.texture(item.icon)
+	var character_icons: Dictionary = item.get("character_icons", {})
+	texture = DB.texture(character_icons.get(Session.character_id(), item.icon))
+	flip_h = bool(item.get("icon_flip_h", false))
 	expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	size = Vector2.ONE * display_side

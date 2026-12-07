@@ -12,12 +12,18 @@ var title_size = 19
 var subtitle_size = 12
 var hover_amount = 0.0
 var debug_geometry = false
+static var menu_data: Dictionary = {}
+
+static func artwork_data() -> Dictionary:
+	if menu_data.is_empty():
+		menu_data = DB.read_json("menu_ui")
+	return menu_data
 
 func rectangle(values: Array) -> Rect2:
 	return Rect2(values[0],values[1],values[2],values[3])
 
 func _ready() -> void:
-	var data = DB.read_json("menu_ui")
+	var data := artwork_data()
 	artwork = data.buttons[menu_id]
 	var layout: Dictionary = data.layout
 	atlas = AtlasTexture.new()
@@ -44,8 +50,10 @@ func _ready() -> void:
 	add_theme_color_override("font_outline_color",Color.TRANSPARENT)
 
 func _process(delta: float) -> void:
-	hover_amount = move_toward(hover_amount,1.0 if is_hovered() or has_focus() else 0.0,delta*7)
-	queue_redraw()
+	var next := move_toward(hover_amount, 1.0 if is_hovered() or has_focus() else 0.0, delta * 7.0)
+	if next != hover_amount:
+		hover_amount = next
+		queue_redraw()
 
 func lettering(value: String, baseline: Vector2, font: Font, font_size: int, color: Color) -> void:
 	var width = font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,font_size).x

@@ -14,7 +14,7 @@ static func texture(sheet: String, index: int) -> AtlasTexture:
 	var key := sheet + str(index)
 	if not textures.has(key):
 		var frame := AtlasTexture.new()
-		frame.atlas = load("res://assets/cloud/stag_charge/" + sheet + ".png")
+		frame.atlas = DB.texture("assets/cloud/stag_charge/" + sheet + ".png")
 		frame.region = Rect2(index % 3 * 512, floori(index / 3.0) * 512, 512, 512)
 		frame.filter_clip = true
 		textures[key] = frame

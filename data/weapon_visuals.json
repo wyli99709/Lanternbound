@@ -48,19 +48,20 @@
 	},
 	"songyan_dao": {
 	  "tip": [
-		236,
-		19
+		53,
+		77
 	  ],
 	  "butt": [
-		42,
-		212
+		1108,
+		1159
 	  ],
 	  "grip": [
-		74,
-		180
+		786,
+		842
 	  ],
-	  "length": 222,
-	  "width_ratio": 0.9
+	  "length": 237,
+	  "width_ratio": 0.9,
+	  "reverse_across": true
 	},
 	"liuying_dao": {
 	  "tip": [

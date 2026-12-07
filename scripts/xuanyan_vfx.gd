@@ -78,7 +78,7 @@ func weapon_palette() -> Array[Color]:
 	var weapon_id: String = Session.profile.get("equipped", {}).get("weapon", "cantie_dao")
 	match weapon_id:
 		"songyan_dao":
-			return [Color("3f7fa3"), Color("99d6e8"), IVORY]
+			return [Color("527a36"), Color("c1d394"), IVORY]
 		"liuying_dao":
 			return [Color("8f63c9"), Color("d7b8ff"), Color("fff2a6")]
 		"yaodeng_dao":

@@ -351,10 +351,12 @@ func enhance(slot: String, safe: bool) -> bool:
 func equip(id: String, _safe: bool = true) -> bool:
 	if not supports_equipment():
 		return set_save_error("当前角色的可更换装备尚待开放。")
-	if not id in profile.owned_equipment:
+	if not id in profile.owned_equipment or not DB.item_available_for(id, character_id()):
 		return false
 	var slot = DB.items[id].slot
 	var previous = profile.equipped[slot]
+	if previous == id:
+		return true
 	profile.equipped[slot] = id
 	if commit():
 		return true
@@ -426,14 +428,20 @@ func valid_equipment(p: Dictionary, info: Dictionary, legacy: bool) -> bool:
 	# Allow seamless migration of pre-v4 Xuanyan saves created before equipment was enabled.
 	if cid == "xuanyan" and p.equipped.is_empty() and p.owned_equipment.is_empty() and p.enhancement_levels.is_empty():
 		return true
+	var owned: Array[String] = []
 	for item in p.owned_equipment:
-		if not DB.item_available_for(item, cid):
+		var canonical: String = DB.canonical_save_item(item, cid)
+		if not DB.item_available_for(canonical, cid):
 			return false
+		owned.append(canonical)
 	for slot in DB.equipment.slots:
 		if slot == "armor" and legacy and not p.equipped.has(slot):
 			continue
 		var item = p.equipped.get(slot)
-		if not item is String or not item in p.owned_equipment or DB.items[item].slot != slot:
+		if not item is String:
+			return false
+		var canonical: String = DB.canonical_save_item(item, cid)
+		if not canonical in owned or DB.items[canonical].slot != slot:
 			return false
 		if slot != "armor":
 			var rank = p.enhancement_levels.get(slot)
@@ -489,6 +497,15 @@ func prepare_profile(data: Dictionary) -> void:
 	data.materials.spirit_sand = int(data.materials.spirit_sand)
 	var info := DB.character_def(data.character_id)
 	if bool(info.get("supports_equipment", false)):
+		if info.has("equipment_aliases"):
+			var owned: Array[String] = []
+			for item in data.owned_equipment:
+				var canonical: String = DB.canonical_save_item(item, data.character_id)
+				if not canonical in owned:
+					owned.append(canonical)
+			data.owned_equipment = owned
+			for slot in data.equipped:
+				data.equipped[slot] = DB.canonical_save_item(data.equipped[slot], data.character_id)
 		if data.equipped.is_empty() and data.owned_equipment.is_empty():
 			data.owned_equipment = DB.initial_owned_for(data.character_id)
 			data.equipped = DB.initial_equipped_for(data.character_id)
@@ -611,7 +628,9 @@ func achievement_ready(entry: Dictionary) -> bool:
 					return false
 			return true
 		"awakening": return awakening_unlocked()
-		"armors": return ["copper_armor","silver_armor","gold_armor"].all(func(id):return id in profile.owned_equipment)
+		"armors":
+			var armors := shop_items().filter(func(id: String) -> bool: return DB.items[id].slot == "armor")
+			return not armors.is_empty() and armors.all(func(id: String) -> bool: return id in profile.owned_equipment)
 	return false
 
 func achievement_points() -> int:

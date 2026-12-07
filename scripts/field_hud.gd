@@ -8,6 +8,8 @@ const LOCKED := Color("9ba79f")
 const TRACK_WIDTH := 91.0
 var game
 var slots: Dictionary = {}
+var character_id: String
+var techniques: Array
 
 
 func _ready() -> void:
@@ -16,14 +18,16 @@ func _ready() -> void:
 		{"id": "attack", "key": "J", "title": "普攻", "role": "三段连击", "color": Color("e3bf8a")},
 		{"id": "jump", "key": "K", "title": "跳跃", "role": "二段跳跃", "color": Color("c5d0a0")},
 	]
-	var ranged := Session.character_id() == "shuangzhi"
+	character_id = Session.character_id()
+	var ranged := character_id == "shuangzhi"
 	var basic := not Session.supports_equipment()
 	if ranged:
 		entries[0].title = "射箭"
 		entries[0].role = "按住连射"
 	elif not basic:
-		entries.append_array(Glyph.techniques_for(Session.character_id()))
-		entries.append(Glyph.awakening_for(Session.character_id()))
+		techniques = Glyph.techniques_for(character_id)
+		entries.append_array(techniques)
+		entries.append(Glyph.awakening_for(character_id))
 	for index in entries.size():
 		add_slot(entries[index], Vector2(23 + index * 122, 639))
 	access_button(1, "人物" if basic else "背包", "B", Vector2(875, 614), game.open_bag)
@@ -78,22 +82,23 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 func update_cooldowns(cooldowns: Dictionary, awakening_points: int, avatar_remaining: float) -> void:
 	if not slots.has("golden_avatar"):
 		return
-	var cid := Session.character_id()
-	for technique in Glyph.techniques_for(cid):
+	for technique in techniques:
 		var id: String = technique.id
 		var learned: bool = id in Session.profile.learned_skills
 		var seconds: float = cooldowns.get(id, 0.0)
-		var required := int(DB.skill_def(cid, id).learn_level)
+		var required := int(DB.skill_def(character_id, id).learn_level)
 		var locked := "可修习" if Session.profile.level >= required else "%d级可学" % required
 		update_slot(id, learned, locked, seconds, Session.skill_cooldown(id))
-	var aw := DB.awakening_def(cid)
+	var aw := DB.awakening_def(character_id)
 	var needed := int(aw.unlock_points)
 	var avatar_cd: float = cooldowns.get("golden_avatar", 0.0)
 	update_slot("golden_avatar", awakening_points >= needed, "觉醒 %d/%d" % [awakening_points, needed],
 		avatar_cd, float(aw.cooldown))
 	if avatar_remaining > 0.0:
 		var slot: Dictionary = slots.golden_avatar
-		slot.status.text = ("%s %.1fs" % ["燃灯" if cid == "xuanyan" else "金身", avatar_remaining])
+		var status := "%s %.1fs" % ["燃灯" if character_id == "xuanyan" else "金身", avatar_remaining]
+		if slot.status.text != status:
+			slot.status.text = status
 		slot.fill.size.x = TRACK_WIDTH * clampf(avatar_remaining / float(aw.duration), 0.0, 1.0)
 
 

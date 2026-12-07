@@ -18,7 +18,7 @@ static func animation() -> SpriteFrames:
 		frames.rename_animation("default","idle")
 		frames.set_animation_speed("idle",FRAME_COUNT/CYCLE_SECONDS)
 		frames.set_animation_loop("idle",true)
-		var sheet = load("res://assets/sea/dragon/idle_v1.png")
+		var sheet := DB.texture("assets/sea/dragon/idle_v1.png")
 		for region in REGIONS:
 			var texture = AtlasTexture.new()
 			texture.atlas = sheet

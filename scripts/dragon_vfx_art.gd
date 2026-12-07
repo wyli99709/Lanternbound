@@ -14,12 +14,6 @@ static func ensure_white() -> void:
 		gradient.colors = PackedColorArray([Color.WHITE, Color.WHITE])
 		white.gradient = gradient
 
-static func warm_up() -> void:
-	ensure_white()
-	for kind in ["pearl", "jet", "wave", "column", "pool", "splash", "burst"]:
-		if not sheets.has(kind):
-			sheets[kind] = load(ROOT + kind + ".png")
-
 static func quad(parent: Node, pos: Vector2, size: Vector2) -> Sprite2D:
 	ensure_white()
 	var sprite = Sprite2D.new()
@@ -30,7 +24,7 @@ static func quad(parent: Node, pos: Vector2, size: Vector2) -> Sprite2D:
 	return sprite
 
 static func water(parent: Node, pos: Vector2, size: Vector2, kind: String) -> Sprite2D:
-	if not sheets.has(kind): sheets[kind] = load(ROOT+kind+".png")
+	if not sheets.has(kind): sheets[kind] = DB.texture(ROOT + kind + ".png")
 	var sprite = quad(parent,pos,size)
 	var material_ = ShaderMaterial.new()
 	material_.shader = WATER

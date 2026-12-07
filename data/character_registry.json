@@ -78,6 +78,11 @@
         "charm": "old_lamp_charm",
         "armor": "travel_clothes"
       },
+      "equipment_aliases": {
+        "copper_armor": "xuanyan_bamboo_armor",
+        "silver_armor": "xuanyan_tide_armor",
+        "gold_armor": "xuanyan_dawn_armor"
+      },
       "controls": "J 三段刀击，空中 J 挥刀\nK 跳跃，再按二段跳\nU/I/O/L 刀客灵技，H 燃灯觉醒",
       "profile_note": "玄砚持雁翎刀随行，可在灯市锻购四阶名刀并修习专属刀客灵技与燃灯觉醒。",
       "hud_hint": "J 三段刀击   K 二段跳   U/I/O/L 灵技",

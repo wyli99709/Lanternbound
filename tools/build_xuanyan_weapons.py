@@ -113,7 +113,8 @@ POSE_OVERRIDES: Dict[str, dict] = {
 }
 
 DAO_ITEMS = {
-    "songyan_dao": {"tip": [236, 19], "butt": [42, 212], "grip": [74, 180], "length": 222, "width_ratio": 0.90},
+    "songyan_dao": {"tip": [53, 77], "butt": [1108, 1159], "grip": [786, 842],
+                    "length": 237, "width_ratio": 0.90, "reverse_across": True},
     "liuying_dao": {"tip": [234, 19], "butt": [50, 202], "grip": [76, 178], "length": 225, "width_ratio": 0.90},
     "yaodeng_dao": {"tip": [232, 19], "butt": [44, 212], "grip": [70, 184], "length": 230, "width_ratio": 0.90},
 }

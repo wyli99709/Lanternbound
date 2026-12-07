@@ -224,7 +224,7 @@ func clear_gates() -> void:
 	bounds = Vector2(0,world_width)
 
 func spawn_enemy(kind: String, pos: Vector2, override_hp: int=0, guard_deck := Rect2()):
-	var enemy = load(DB.enemies[kind].scene_path).instantiate()
+	var enemy = (DB.resource(DB.enemies[kind].scene_path) as PackedScene).instantiate()
 	enemy.enemy_type = kind
 	enemy.arena = self
 	enemy.position = pos
@@ -247,12 +247,15 @@ func start_boss() -> void:
 	active = {"id":"boss_01"}
 	lock_bounds(Vector2(boss_left,boss_right))
 	player.position.x = maxf(player.position.x,float(DB.level.boss.player_entry_min_x))
-	var lines: Array = DB.level.boss.get("dialogue",[])
-	if not lines.is_empty():
-		boss_dialogue_pending = true
-		dialogue_requested.emit(lines)
+	request_boss_dialogue()
+
+func request_boss_dialogue() -> void:
+	var lines: Array = DB.level.get("boss", {}).get("dialogue", [])
+	if lines.is_empty() or not dialogue_requested.has_connections():
+		begin_boss_fight()
 		return
-	begin_boss_fight()
+	boss_dialogue_pending = true
+	dialogue_requested.emit(lines)
 
 func begin_boss_fight() -> void:
 	if boss_done or is_instance_valid(boss):

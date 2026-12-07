@@ -23,17 +23,22 @@ var summit_ground: SummitBase
 var summit_view := false
 var dropping_platforms: Dictionary = {}
 var jump_sole_offset := Vector2.ZERO
+static var hero_jump_sole := Vector2.ZERO
+static var measured_jump_sole := false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	ensure_procedural_hit_vfx()
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	popup_outline = Color("3e2b51")
-	settings = DB.read_json("level_03")
+	settings = DB.level_config("level_03")
 	# The tucked jump drawing ends above its shared anchor. Align its visible sole
 	# with the actual feet so a cloud cannot appear reached while still out of range.
-	var jump_bounds: Rect2i = DB.pose("hero", "jump").get_image().get_used_rect()
-	jump_sole_offset.y = float(DB.art.actors.hero.anchor_px[1]) - float(jump_bounds.end.y)
+	if not measured_jump_sole:
+		var jump_bounds := DB.pose("hero", "jump").get_image().get_used_rect()
+		hero_jump_sole.y = float(DB.art.actors.hero.anchor_px[1]) - float(jump_bounds.end.y)
+		measured_jump_sole = true
+	jump_sole_offset = hero_jump_sole
 	if not InputMap.has_action("cloud_descend"):
 		InputMap.add_action("cloud_descend")
 		var down := InputEventKey.new()
@@ -264,17 +269,18 @@ func start_boss() -> void:
 		wall(Vector2(x, -2000.0), Vector2(20, 4040), gates)
 	player.position.x = clampf(player.position.x, boss_left + 21.0, boss_right - 21.0)
 	player.hp = Session.stats().hp
-	begin_boss_fight()
-	message("曜角云鹿现身 · 角下悬着云顶灯的火种")
+	request_boss_dialogue()
 
 func begin_boss_fight() -> void:
 	if is_instance_valid(boss) or boss_done:
 		return
+	boss_dialogue_pending = false
 	boss = CloudBoss.new()
 	boss.arena = self
 	boss.position = Vector2(settings.boss.spawn_x, summit.position.y)
 	actors.add_child(boss)
 	living.append(boss)
+	message("曜角云鹿现身 · 角下悬着云顶灯的火种")
 
 func wind_clear(from: Vector2, to: Vector2) -> bool:
 	var ray := PhysicsRayQueryParameters2D.create(from, to, 1)
@@ -381,6 +387,8 @@ func objective_text() -> String:
 		return "正在记录通关成绩"
 	if is_instance_valid(boss):
 		return boss.objective_text()
+	if boss_dialogue_pending:
+		return "与曜角云鹿交谈"
 	if summit_touching:
 		return "清理剩余小怪"
 	if not active.is_empty():

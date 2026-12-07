@@ -2,11 +2,14 @@ extends Control
 const Glyph = preload("res://scripts/field_glyph.gd")
 const GoldenArt = preload("res://scripts/golden_art.gd")
 const GoldenAvatar = preload("res://scripts/golden_avatar.gd")
+const FrontArt = preload("res://scripts/front_art.gd")
+const CampAction = preload("res://scripts/camp_action_button.gd")
 const INK = Color("493821")
 const MUTED = Color("7e6948")
 const JADE = Color("386952")
 const RED = Color("ac5134")
 const GOLD = Color("96631f")
+const CAMP_VERBS := {"level_01": "出发", "level_02": "潜入", "level_03": "登顶"}
 var game
 var page = "camp"
 
@@ -23,12 +26,13 @@ func _ready() -> void:
 		modulate.a = 0
 		create_tween().tween_property(self,"modulate:a",1.0,0.25)
 
-func label(value: String, pos: Vector2, font_size: int=18, color: Color=INK, width: float=0) -> Label:
-	var node = game.text(self,value,pos,font_size,color)
+func label(value: String, pos: Vector2, font_size: int=18, color: Color=INK, width: float=0, parent: Node=self) -> Label:
+	var node = game.text(parent,"" if width>0 else value,pos,font_size,color)
 	node.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	if width>0:
-		node.size.x = width
 		node.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		node.size.x = width
+		node.text = value
 	return node
 
 func art(path: String, rect: Rect2) -> TextureRect:
@@ -82,33 +86,85 @@ func stats(pos: Vector2, spacing: float=120) -> void:
 func camp() -> void:
 	art("art/travel_journal/camp.png",Rect2(0,0,1280,720))
 	ornament("fireflies",Rect2(0,0,1280,720))
-	label("行 前 手 记   /   壹",Vector2(220,100),15,GOLD)
-	label("修灯人的营地",Vector2(200,143),34)
-	ornament("rule",Rect2(115,196,355,5))
-	label("歇歇脚，再照亮一段山路。",Vector2(115,215),19)
-	var clear = Session.has_cleared("level_01")
-	var progress_text = "青竹灯已归藏，旧路仍有新风景。" if Session.has_lamp("level_01") else ("山径已通，青竹灯等待归藏。\n到任务手记领取主线奖励吧。" if clear else "竹影深处的灯火失序了。\n带上行囊，去寻山中那盏灯。")
-	label(progress_text,Vector2(115,253),16,MUTED,365)
-	stats(Vector2(115,327),115)
-	ornament("rule",Rect2(115,393,355,5))
-	game.icon(self,"spirit_sand",Vector2(113,411),36)
-	label("旅资 · 灵砂",Vector2(158,417),16,MUTED)
-	label(str(Session.profile.materials.spirit_sand),Vector2(386,409),25,GOLD)
-	button("重游 · 青竹山径" if clear else "出发 · 青竹山径",Vector2(115,473),Vector2(355,49),game.start_run,true).grab_focus()
-	button("装备 / 强化  C",Vector2(115,535),Vector2(172,44),game.open_character)
-	button("技能修习  V",Vector2(297,535),Vector2(173,44),game.open_skills)
-	button("返回主菜单",Vector2(115,593),Vector2(355,37),game.show_menu)
+	var heading := label("修灯人的营地", Vector2(192, 113), 40, INK, 306)
+	heading.add_theme_font_override("font", FrontArt.brush_font())
+	heading.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	ornament("rule", Rect2(165, 169, 339, 5))
+	var destinations: Array[Dictionary] = []
+	var next_chapter := ""
+	for entry: Dictionary in DB.registry.levels:
+		if not DB.level_enterable(entry.id, Session.profile):
+			continue
+		destinations.append(entry)
+		if next_chapter.is_empty() and not Session.has_cleared(entry.id):
+			next_chapter = entry.id
+	var progress := label(camp_progress_text(next_chapter), Vector2(192, 190), 17, MUTED, 306)
+	progress.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	stats(Vector2(116, 246), 121)
+	ornament("rule", Rect2(115, 310, 389, 5))
+	game.icon(self, "spirit_sand", Vector2(114, 321), 32)
+	label("旅资 · 灵砂", Vector2(155, 325), 16, MUTED)
+	var sand := label(str(Session.profile.materials.spirit_sand), Vector2(353, 317), 25, GOLD)
+	sand.size.x = 145.0
+	sand.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	camp_actions(destinations, next_chapter)
 	var hero = game.hero_portrait(self,Vector2(623,238),430)
 	var t = hero.create_tween().set_loops()
 	t.tween_property(hero,"position:y",234.0,2.0).set_trans(Tween.TRANS_SINE)
 	t.tween_property(hero,"position:y",238.0,2.0).set_trans(Tween.TRANS_SINE)
-	var note = label("青竹山径已通 · 故地可重游" if clear else "第一章 · 青竹山径",Vector2(735,642),21,Color("ffebbc"))
-	note.add_theme_color_override("font_outline_color",Color("3b3020"))
-	note.add_theme_constant_override("outline_size",5)
-	if clear: button("潜入 · 沉灯海渊",Vector2(735,592),Vector2(300,42),func(): game.start_run("level_02"),true)
-	var next = label("下一程 · 沉灯海渊",Vector2(735,679),14,Color("ffebbc"))
-	next.add_theme_color_override("font_outline_color",Color("3b3020"))
-	next.add_theme_constant_override("outline_size",4)
+
+
+func camp_progress_text(next_chapter: String) -> String:
+	match next_chapter:
+		"level_01":
+			return "竹影深处的灯火失序了。\n带上行囊，去寻山中那盏灯。"
+		"level_02":
+			if Session.has_lamp("level_01"):
+				return "青竹灯已归藏，下一盏还沉在海渊。"
+			return "山径已通，海渊已开放。\n青竹灯可在任务手记领取。"
+		"level_03":
+			return "海渊已通，云顶的灯还等着被点亮。"
+	return "三关皆通，可重游山径、海渊与云顶。" if Session.has_cleared("level_03") else "歇歇脚，再踏上归途。"
+
+
+func camp_actions(destinations: Array[Dictionary], next_chapter: String) -> void:
+	var focus: Button
+	var top := 355.0 + maxf(0.0, 3.0 - destinations.size()) * 28.0
+	for index in destinations.size():
+		var entry := destinations[index]
+		var id: String = entry.id
+		var action := CampAction.new()
+		action.name = "CampRoute_" + id
+		action.art_id = id
+		action.action_title = entry.title
+		action.verb = "重游" if Session.has_cleared(id) else CAMP_VERBS.get(id, "前往")
+		action.position = Vector2(110, top + index * 60.0)
+		action.size = Vector2(408, 58)
+		action.pressed.connect(game.select_map.bind(id))
+		add_child(action)
+		if focus == null or id == next_chapter:
+			focus = action
+
+	camp_shortcut("CampEquipment", "装备强化", "equipment", "C",
+		Rect2(121, 537, 191, 46), game.open_character)
+	camp_shortcut("CampSkills", "技能修习", "skills", "V",
+		Rect2(326, 537, 191, 46), game.open_skills)
+	var leave := camp_shortcut("CampReturn", "返回主菜单", "return_map", "",
+		Rect2(150, 584, 338, 44), game.show_menu)
+	(focus if focus != null else leave).grab_focus()
+
+
+func camp_shortcut(id: String, title: String, art_id: String, key: String, rect: Rect2, callback: Callable) -> Button:
+	var action := CampAction.new()
+	action.name = id
+	action.action_title = title
+	action.art_id = art_id
+	action.key_hint = key
+	action.position = rect.position
+	action.size = rect.size
+	action.pressed.connect(callback)
+	add_child(action)
+	return action
 
 func book() -> void:
 	art("art/travel_journal/book.png",Rect2(0,0,1280,720))
@@ -152,7 +208,7 @@ func bag() -> void:
 				game.open_bag(),false,rank>=Session.rank_cap() or p.materials.spirit_sand<cost)
 		else: label("强化需回营地",Vector2(323,y+65),13,MUTED)
 	label("行囊藏品",Vector2(604,153),24)
-	label("已拥有 %d 件 · 滚动翻阅" % p.owned_equipment.size(),Vector2(934,160),13,MUTED)
+	label("已拥有 %d 件 · 点击装备" % p.owned_equipment.size(),Vector2(934,160),13,MUTED)
 	var scroll = ScrollContainer.new()
 	scroll.name = "EquipmentScroll"
 	scroll.position = Vector2(600,200)
@@ -165,10 +221,20 @@ func bag() -> void:
 	for index in p.owned_equipment.size():
 		var id: String = p.owned_equipment[index]
 		var item: Dictionary = DB.items[id]
-		var tile = Control.new()
-		tile.position = Vector2(index%2*270,floori(index/2.0)*180)
-		tile.size = Vector2(254,170)
-		collection.add_child(tile)
+		var equipped: bool = p.equipped[item.slot] == id
+		var tile_rect := Rect2(index % 2 * 270, floori(index / 2.0) * 180, 254, 170)
+		var tile: Button = game.button(collection, "", tile_rect.position, tile_rect.size, func():
+			equip_from_bag(id, scroll.scroll_vertical))
+		tile.name = "Equip_" + id
+		tile.accessibility_name = ("当前装备 " if equipped else "装备 ") + item.name
+		tile.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		for state in ["normal", "hover", "pressed", "focus"]:
+			var fill := Color("dfc93b", 0.14) if equipped else Color.TRANSPARENT
+			if state == "hover" or state == "pressed":
+				fill = Color("ffe2a382")
+			var plate: StyleBoxFlat = game.style(fill, Color("ae853a") if equipped or state != "normal" else Color.TRANSPARENT)
+			plate.set_corner_radius_all(6)
+			tile.add_theme_stylebox_override(state, plate)
 		ornament("wash",Rect2(0,0,254,170),tile)
 		game.equipment_icon(tile,id,Vector2(4,21),83)
 		game.attach_equipment_hover(tile,id)
@@ -178,11 +244,22 @@ func bag() -> void:
 		game.text(tile,icons.rarity_name(item.get("rarity",""))+" · "+icons.slot_name(item.slot),Vector2(93,21),12,MUTED)
 		game.text(tile,item.name,Vector2(93,46),17,color)
 		game.text(tile,"攻击 +%d" % item.attack if item.slot=="weapon" else "生命 +%d" % item.max_hp,Vector2(93,77),14,RED)
-		var equipped: bool = p.equipped[item.slot]==id
-		button("当前装备" if equipped else "装入行装",Vector2(92,119),Vector2(151,34),func():
-			if Session.equip(id): game.adjust_hp(0)
-			game.open_bag(),false,equipped,tile)
+		game.text(tile, "当前装备" if equipped else "点击装备", Vector2(93, 116), 15, JADE if equipped else MUTED)
 	button("技能修习  V",Vector2(110,616),Vector2(205,41),game.open_skills)
+
+func equip_from_bag(id: String, scroll_position: int) -> void:
+	var slot: String = DB.items[id].slot
+	if Session.profile.equipped[slot] == id:
+		return
+	if Session.equip(id):
+		game.adjust_hp(0)
+	game.open_bag()
+	var scroll := game.overlay.find_child("EquipmentScroll", true, false) as ScrollContainer
+	if scroll != null:
+		scroll.set_deferred("scroll_vertical", scroll_position)
+		var tile := scroll.find_child("Equip_" + id, true, false) as Button
+		if tile != null:
+			tile.grab_focus()
 
 func skills() -> void:
 	var shade := ColorRect.new()
@@ -213,9 +290,7 @@ func skills() -> void:
 	if in_awakening:
 		awakening_page(points, required)
 	else:
-		var techniques := Glyph.techniques_for(cid)
-		for index in techniques.size():
-			skill_entry(techniques[index], 179 + index * 94)
+		skill_grid(cid)
 	ornament("rule", Rect2(495, 557, 609, 4))
 	if not Session.save_error.is_empty():
 		label(Session.save_error, Vector2(498, 583), 13, RED, 410)
@@ -249,11 +324,13 @@ func awakening_page(points: int, required: int) -> void:
 	portrait_plate.clip_contents = true
 	if cid == "xuanyan":
 		var pic := TextureRect.new()
+		pic.name = "AwakeningIllustration"
 		pic.texture = DB.texture(str(config.get("portrait", "assets/characters/xuanyan/skill_H_02.png")))
 		pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		pic.position = Vector2(-28, 22)
-		pic.size = Vector2(360, 310)
+		pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		pic.position = Vector2(5, 5)
+		pic.size = portrait_plate.size - Vector2(10, 10)
+		pic.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 		pic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		portrait_plate.add_child(pic)
 	else:
@@ -270,9 +347,10 @@ func awakening_page(points: int, required: int) -> void:
 		Vector2(824, 260), 16, JADE if unlocked else GOLD)
 	status.name = "AwakeningStatus"
 	if cid == "xuanyan":
-		label(str(config.get("description", "")), Vector2(813, 300), 15, INK, 274)
-		awakening_control("H", "燃灯觉醒", 389)
-		awakening_control("J / 技", "炽焰刀气增伤", 434)
+		var description := label(str(config.get("description", "")), Vector2(813, 300), 15, INK, 274)
+		description.name = "AwakeningDescription"
+		awakening_control("H", "燃灯觉醒", 403)
+		awakening_control("J / 技", "炽焰刀气增伤", 446)
 	else:
 		label("从随身提灯中唤出金身。\n随阿烁横移，向面前连出五拳。", Vector2(813, 305), 16)
 		awakening_control("H", "召出金身", 389)
@@ -335,54 +413,130 @@ func skill_surface(rect: Rect2, style_box: StyleBoxFlat) -> Panel:
 	return panel
 
 
-func skill_entry(technique: Dictionary, y: int) -> void:
+func skill_grid(cid: String) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.name = "SkillCards"
+	scroll.position = Vector2(495, 179)
+	scroll.size = Vector2(609, 375)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.follow_focus = true
+	scroll.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	add_child(scroll)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 9)
+	scroll.add_child(grid)
+	for technique: Dictionary in Glyph.techniques_for(cid):
+		skill_entry(grid, technique, cid)
+
+
+func skill_entry(grid: GridContainer, technique: Dictionary, cid: String) -> void:
 	var id: String = technique.id
-	var cid := Session.character_id()
 	var data: Dictionary = DB.skill_def(cid, id)
 	var learned: bool = id in Session.profile.learned_skills
-	var rank := Session.skill_level(id)
-	var max_rank := int(DB.growth.skill_upgrade.max_level)
-	skill_surface(Rect2(495, y, 609, 86), Glyph.plate(Color("f8edcf") if learned else Color("e8dcc0"), Color("baa77f")))
-	skill_surface(Rect2(507, y + 7, 69, 72), Glyph.plate(Color("243831") if learned else Color("454d42"), Color("9d8b60")))
-	var icon: TextureRect = game.icon(self, id, Vector2(520, y + 8), 43)
+	var card := PanelContainer.new()
+	card.name = id
+	card.custom_minimum_size.y = 178
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var border := Glyph.plate(Color("f8edcf") if learned else Color("e8dcc0"), Color("baa77f"))
+	border.content_margin_left = 11
+	border.content_margin_right = 11
+	border.content_margin_top = 8
+	border.content_margin_bottom = 8
+	card.add_theme_stylebox_override("panel", border)
+	grid.add_child(card)
+
+	var content := VBoxContainer.new()
+	content.add_theme_constant_override("separation", 4)
+	card.add_child(content)
+	var header := HBoxContainer.new()
+	header.add_theme_constant_override("separation", 9)
+	content.add_child(header)
+	var icon_plate := Panel.new()
+	icon_plate.custom_minimum_size = Vector2(39, 39)
+	icon_plate.add_theme_stylebox_override("panel",
+		Glyph.plate(Color("243831") if learned else Color("454d42"), Color("9d8b60")))
+	header.add_child(icon_plate)
+	var icon: TextureRect = game.icon(icon_plate, id, Vector2(3, 3), 33)
 	if not learned:
 		icon.modulate = Color("a3aaa2")
-	var key := label(technique.key, Vector2(528, y + 53), 13, Color("fff0cc"))
-	key.size = Vector2(26, 21)
+	var title := label(technique.title, Vector2.ZERO, 21, INK, 0, header)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var key := label(technique.key, Vector2.ZERO, 14, Color("fff0cc"), 0, header)
+	key.custom_minimum_size = Vector2(25, 23)
+	key.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	key.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	key.add_theme_stylebox_override("normal", Glyph.plate(Color("141e1b"), Color("a59671")))
-	label(technique.title, Vector2(592, y + 5), 21)
-	label(technique.description, Vector2(593, y + 33), 14, MUTED)
+	key.add_theme_stylebox_override("normal", Glyph.plate(Color("2b4137"), Color("a59671")))
+
+	var description := label(str(technique.description).replace("\n", ""), Vector2.ZERO, 14, MUTED, 0, content)
+	description.name = "Description"
+	description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	description.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var details := label(skill_details(id, cid, data) if learned else "尚未习得  ·  角色 %d 级开放" % int(data.learn_level),
+		Vector2.ZERO, 13, JADE if learned else GOLD, 0, content)
+	details.name = "Details"
+
+	var footer := HBoxContainer.new()
+	footer.add_theme_constant_override("separation", 8)
+	content.add_child(footer)
+	var action: Button
 	if learned:
-		var base := float(data.get("impact_damage", data.get("damage_multiplier", data.get("damage_multiplier_per_pass", 1.0))))
-		var multiplier := base * Session.skill_damage_multiplier(id)
-		var damage := "伤害倍率"
-		if cid == "ashuo" and id == "lantern_wheel":
-			damage = "每程倍率"
-		elif (cid == "ashuo" and id == "sunfall") or (cid == "xuanyan" and id == "tidal_spin"):
-			damage = "落地倍率"
-		label("冷却 %.1f 秒  ·  %s %.2f" % [Session.skill_cooldown(id), damage, multiplier], Vector2(593, y + 57), 14, JADE)
-		label("修习 %d / %d" % [rank, max_rank], Vector2(926, y + 7), 13, GOLD)
-		for index in max_rank:
-			var color := Color("88612b") if index < rank else Color("cdbd98")
-			skill_surface(Rect2(927 + index * 30, y + 28, 25, 4), Glyph.plate(color, color))
+		var rank := Session.skill_level(id)
+		var max_rank := int(DB.growth.skill_upgrade.max_level)
 		var cost := Session.skill_upgrade_cost(id)
 		var short_on_sand: bool = cost > Session.profile.materials.spirit_sand
-		if short_on_sand:
-			label("灵砂不足", Vector2(1015, y + 7), 13, RED)
+		skill_rank_display(footer, rank, max_rank, short_on_sand)
 		var caption := "修习 · %d 灵砂" % cost
 		if cost < 0:
 			caption = "已臻圆满" if rank >= max_rank else "五级开放四阶" if Session.profile.level < 5 else "七级开放五阶"
-		button(caption, Vector2(924, y + 44), Vector2(165, 32), func():
+		action = button(caption, Vector2.ZERO, Vector2(120, 31), func():
 			Session.upgrade_skill(id)
-			game.open_skills(), true, cost < 0 or short_on_sand)
+			game.open_skills(), true, cost < 0 or short_on_sand, footer)
 	else:
 		var can_learn: bool = Session.profile.level >= int(data.learn_level)
-		label("尚未习得  ·  角色 %d 级开放" % int(data.learn_level), Vector2(593, y + 57), 14, GOLD)
-		if not can_learn:
-			Glyph.lock(self, Rect2(924, y + 7, 21, 21), MUTED)
-		label("可修习" if can_learn else "未解锁", Vector2(926 if can_learn else 951, y + 8), 14, MUTED)
-		button("免费学习", Vector2(924, y + 44), Vector2(165, 32), func():
+		var availability := label("可修习" if can_learn else "未解锁", Vector2.ZERO, 14, MUTED, 0, footer)
+		availability.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		availability.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		action = button("免费学习", Vector2.ZERO, Vector2(120, 31), func():
 			Session.learn_skill(id)
-			game.open_skills(), true, not can_learn)
+			game.open_skills(), true, not can_learn, footer)
+	action.name = "SkillAction"
+	action.custom_minimum_size = Vector2(120, 31)
+
+
+func skill_details(id: String, cid: String, data: Dictionary) -> String:
+	var base := float(data.get("impact_damage", data.get("damage_multiplier", data.get("damage_multiplier_per_pass", 1.0))))
+	var multiplier := base * Session.skill_damage_multiplier(id)
+	var damage := "伤害倍率"
+	if cid == "ashuo" and id == "lantern_wheel":
+		damage = "每程倍率"
+	elif (cid == "ashuo" and id == "sunfall") or (cid == "xuanyan" and id == "tidal_spin"):
+		damage = "落地倍率"
+	return "冷却 %.1f 秒  ·  %s %.2f" % [Session.skill_cooldown(id), damage, multiplier]
+
+
+func skill_rank_display(footer: HBoxContainer, rank: int, max_rank: int, short_on_sand: bool) -> void:
+	var progress := VBoxContainer.new()
+	progress.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	progress.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	progress.add_theme_constant_override("separation", 3)
+	footer.add_child(progress)
+	var text_row := HBoxContainer.new()
+	text_row.add_theme_constant_override("separation", 6)
+	progress.add_child(text_row)
+	label("修习 %d / %d" % [rank, max_rank], Vector2.ZERO, 13, GOLD, 0, text_row)
+	if short_on_sand:
+		label("灵砂不足", Vector2.ZERO, 13, RED, 0, text_row)
+	var marks := HBoxContainer.new()
+	marks.add_theme_constant_override("separation", 4)
+	progress.add_child(marks)
+	for index in max_rank:
+		var mark := ColorRect.new()
+		mark.color = Color("88612b") if index < rank else Color("cdbd98")
+		mark.custom_minimum_size = Vector2(15, 3)
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		marks.add_child(mark)

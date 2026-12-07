@@ -32,13 +32,14 @@ var arena: Node2D
 var count := 0
 var remaining := 0.0
 var numbers: Array[Dictionary] = []
-var glyph_textures: Dictionary = {}
+static var glyph_textures: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_PAUSABLE
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	for letter in GLYPHS:
-		glyph_textures[letter] = pixel_texture(GLYPHS[letter].split("|"))
+	if glyph_textures.is_empty():
+		for letter in GLYPHS:
+			glyph_textures[letter] = pixel_texture(GLYPHS[letter].split("|"))
 
 func pixel_texture(rows) -> ImageTexture:
 	var width: int = rows[0].length()

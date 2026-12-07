@@ -19,6 +19,17 @@ func _ready() -> void:
 	background.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	background.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(background)
+	if Session.character_id() == "xuanyan":
+		var portrait := TextureRect.new()
+		portrait.name = "ResultPortrait"
+		portrait.texture = DB.texture(Art.ROOT + "result_xuanyan.png")
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ink_blend := ShaderMaterial.new()
+		ink_blend.shader = preload("res://scripts/result_portrait.gdshader")
+		portrait.material = ink_blend
+		background.add_child(portrait)
 	if kind == "save_error":
 		show_save_error(Session.save_error)
 	else:

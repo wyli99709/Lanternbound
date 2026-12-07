@@ -23,6 +23,7 @@ func _physics_process(delta: float) -> void:
 	flash+=delta
 	if opened: open_progress = move_toward(open_progress,1.0,delta*1.1)
 	if not is_instance_valid(arena.player): return
+	var was_near: bool = near
 	near = absf(arena.player.position.x-position.x)<80 and absf(arena.player.position.y-position.y)<45
 	if near and not opened and Input.is_action_just_pressed("interact"):
 		opened = true
@@ -32,7 +33,8 @@ func _physics_process(delta: float) -> void:
 		Session.checkpoint.opened_sea_seals = seals
 		Art.burst(arena.shots,position+Vector2(0,-68),"details",4,4,Vector2(110,95),Vector2(-55,-47))
 		arena.message(config.label+"已开启 · 水流通向右侧出口。")
-	queue_redraw()
+	if opened or near or was_near:
+		queue_redraw()
 
 func _draw() -> void:
 	draw_texture_rect(Art.frame("seal",1 if opened else 0),Rect2(-56,-132,112,136),false)
