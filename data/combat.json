@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "units": "pixels, seconds",
-  "balance_status": "initial untested values; adjust only after playtest and record changes",
+  "balance_status": "Three-chapter campaign; see BALANCE.md",
   "viewport": [
     1280,
     720
@@ -28,8 +28,11 @@
     "lantern_wheel": [
       "I"
     ],
-    "interact": [
+    "heal": [
       "E"
+    ],
+    "interact": [
+      "F"
     ],
     "character_panel": [
       "C"
@@ -206,7 +209,7 @@
       "speed": 480,
       "max_range": 360,
       "lifetime": 2.5,
-      "damage_multiplier_per_pass": 1.15,
+      "damage_multiplier_per_pass": 1.35,
       "max_hits_per_target_per_pass": 1,
       "wall_behavior": "return",
       "hitbox_radius": 36
@@ -220,7 +223,7 @@
         0.14,
         0.36
       ],
-      "damage_multiplier": 2.2,
+      "damage_multiplier": 2.65,
       "hitbox_size": [
         390,
         140
@@ -236,7 +239,7 @@
       "name": "坠日斩",
       "learn_level": 6,
       "learn_cost": 0,
-      "cooldown": 22.0,
+      "cooldown": 18.0,
       "launch_at": 0.18,
       "launch_speed": 740.0,
       "hover_at": 0.46,
@@ -275,7 +278,7 @@
     "duration": 4,
     "max_stacks": 1,
     "refresh_on_third_hit": true,
-    "detonation_damage_multiplier": 1,
+    "detonation_damage_multiplier": 1.65,
     "max_detonations_per_cast_per_target": 1,
     "boss_interrupt": false
   },

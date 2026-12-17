@@ -7,6 +7,23 @@ const GLOW = preload("res://scripts/equipment_glow.gdshader")
 static func slot_name(slot: String) -> String:
 	return {"weapon":"武器", "charm":"护符", "armor":"防具"}.get(slot, slot)
 
+static func stat_value(item: Dictionary) -> int:
+	match item.slot:
+		"weapon": return int(item.attack)
+		"charm": return roundi(100.0 * float(item.get("skill_cooldown_reduction", 0.0)))
+	return int(item.max_hp)
+
+static func stat_text(item: Dictionary, enhancement: int = 0) -> String:
+	var value := stat_value(item) + enhancement
+	match item.slot:
+		"weapon": return "攻击 +%d" % value
+		"charm": return "灵技冷却 -%d%%" % value if value > 0 else "灵技冷却 0%"
+	return "生命 +%d" % value
+
+static func stat_comparison(item: Dictionary, equipped: Dictionary) -> String:
+	var difference := stat_value(item) - stat_value(equipped)
+	return "冷却缩减 %+d 个百分点" % difference if item.slot == "charm" else "%+d" % difference
+
 static func rarity_color(rarity: String) -> Color:
 	match rarity:
 		"common": return Color("67e884")

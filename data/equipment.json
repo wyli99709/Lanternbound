@@ -43,7 +43,8 @@
       "name": "旧灯坠",
       "slot": "charm",
       "attack": 0,
-      "max_hp": 8,
+      "max_hp": 0,
+      "skill_cooldown_reduction": 0.0,
       "icon": "assets/ui/charm.png",
       "description": "旧灯火仍记得回家的路。",
       "price": 0
@@ -56,7 +57,7 @@
       "attack": 4,
       "max_hp": 0,
       "rarity": "common",
-      "price": 22,
+      "price": 20,
       "icon": "art/shop_equipment_v2/01_bamboo_staff_common.png",
       "description": "修灯靠手艺，讲理靠这根。"
     },
@@ -68,7 +69,7 @@
       "attack": 7,
       "max_hp": 0,
       "rarity": "fine",
-      "price": 46,
+      "price": 52,
       "icon": "art/shop_equipment_v2/02_mist_staff_fine.png",
       "description": "海潮再凶，也得给这根杖让路。"
     },
@@ -80,7 +81,7 @@
       "attack": 10,
       "max_hp": 0,
       "rarity": "spirit",
-      "price": 96,
+      "price": 98,
       "icon": "art/shop_equipment_v2/03_returning_light_staff_spirit.png",
       "description": "灯照有缘人，棍劝不听人。"
     },
@@ -92,7 +93,7 @@
       "attack": 4,
       "max_hp": 0,
       "rarity": "common",
-      "price": 22,
+      "price": 20,
       "icon": "art/shop_xuanyan/bamboo_dao.png",
       "icon_flip_h": true,
       "description": "墨绿刀背嵌竹影，青钢折梢出鞘，袖间已有山风。"
@@ -105,7 +106,7 @@
       "attack": 7,
       "max_hp": 0,
       "rarity": "fine",
-      "price": 46,
+      "price": 52,
       "icon": "assets/ui/wpn_liuying_dao.png",
       "description": "暗刃嵌流金，挥处如夜海萤火划破深潮。"
     },
@@ -117,7 +118,7 @@
       "attack": 10,
       "max_hp": 0,
       "rarity": "spirit",
-      "price": 96,
+      "price": 98,
       "icon": "assets/ui/wpn_yaodeng_dao.png",
       "description": "曜灯铸魂、斩月断云，一刀照彻山海归途。"
     },
@@ -126,9 +127,10 @@
       "name": "青竹护符",
       "slot": "charm",
       "attack": 0,
-      "max_hp": 18,
+      "max_hp": 0,
+      "skill_cooldown_reduction": 0.05,
       "rarity": "common",
-      "price": 20,
+      "price": 16,
       "icon": "art/shop_equipment_v2/04_bamboo_charm_common.png",
       "description": "保平安尽力，躲竹杖靠你。"
     },
@@ -137,9 +139,10 @@
       "name": "沧海平安结",
       "slot": "charm",
       "attack": 0,
-      "max_hp": 30,
+      "max_hp": 0,
+      "skill_cooldown_reduction": 0.09,
       "rarity": "fine",
-      "price": 40,
+      "price": 36,
       "icon": "art/shop_equipment_v2/05_mist_peace_knot_fine.png",
       "description": "结能镇住风浪，断崖还得自己跳。"
     },
@@ -148,9 +151,10 @@
       "name": "长明护心符",
       "slot": "charm",
       "attack": 0,
-      "max_hp": 45,
+      "max_hp": 0,
+      "skill_cooldown_reduction": 0.13,
       "rarity": "spirit",
-      "price": 80,
+      "price": 68,
       "icon": "art/shop_equipment_v2/06_everbright_heart_charm_spirit.png",
       "description": "祖传保命符，祖师建议别硬接。"
     },
@@ -175,7 +179,7 @@
       "attack": 0,
       "max_hp": 24,
       "rarity": "common",
-      "price": 28,
+      "price": 22,
       "icon": "art/shop_armor/01_copper_armor.png",
       "description": "竹叶映山纹，铜甲护归人。"
     },
@@ -185,9 +189,9 @@
       "slot": "armor",
       "character_id": "ashuo",
       "attack": 0,
-      "max_hp": 40,
+      "max_hp": 42,
       "rarity": "fine",
-      "price": 56,
+      "price": 48,
       "icon": "art/shop_armor/02_silver_armor.png",
       "description": "潮纹叠银鳞，海渊寒意隔在甲外。"
     },
@@ -197,9 +201,9 @@
       "slot": "armor",
       "character_id": "ashuo",
       "attack": 0,
-      "max_hp": 60,
+      "max_hp": 58,
       "rarity": "spirit",
-      "price": 108,
+      "price": 90,
       "icon": "art/shop_armor/03_gold_armor.png",
       "description": "羽翎承云，披甲归明。"
     },
@@ -211,7 +215,7 @@
       "attack": 0,
       "max_hp": 24,
       "rarity": "common",
-      "price": 28,
+      "price": 22,
       "icon": "art/shop_xuanyan/bamboo_armor.png",
       "description": "青布织竹，叠铜作肩，衣摆随刀客步势开合。"
     },
@@ -221,9 +225,9 @@
       "slot": "armor",
       "character_id": "xuanyan",
       "attack": 0,
-      "max_hp": 40,
+      "max_hp": 42,
       "rarity": "fine",
-      "price": 56,
+      "price": 48,
       "icon": "art/shop_xuanyan/tide_armor.png",
       "description": "靛衣覆银鳞，月扣收住浪纹，举刀时叠甲如潮。"
     },
@@ -233,9 +237,9 @@
       "slot": "armor",
       "character_id": "xuanyan",
       "attack": 0,
-      "max_hp": 60,
+      "max_hp": 58,
       "rarity": "spirit",
-      "price": 108,
+      "price": 90,
       "icon": "art/shop_xuanyan/dawn_armor.png",
       "description": "象牙白甲映日轮，金线随云肩舒展，长夜至此见破晓。"
     }

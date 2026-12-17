@@ -15,7 +15,6 @@ const QINGZHU_ART := {
 	"crest": Rect2(7, 560, 356, 395),
 	"resume": Rect2(369, 568, 390, 366),
 	"camp": Rect2(772, 567, 398, 375),
-	"retry": Rect2(1186, 551, 339, 388),
 }
 const SEA_ART := {
 	"atlas": preload("res://art/field_interlude/chen_deng_pause_atlas.png"),
@@ -23,7 +22,6 @@ const SEA_ART := {
 	"crest": Rect2(31, 529, 324, 424),
 	"resume": Rect2(401, 566, 340, 328),
 	"camp": Rect2(767, 538, 382, 359),
-	"retry": Rect2(1165, 551, 353, 344),
 }
 const CLOUD_ART := {
 	"atlas": preload("res://assets/cloud/props.png"),
@@ -31,13 +29,11 @@ const CLOUD_ART := {
 	"crest": Rect2(42, 3, 568, 551),
 	"resume": Rect2(44, 584, 483, 606),
 	"camp": Rect2(42, 3, 568, 551),
-	"retry": Rect2(649, 53, 655, 493),
 }
 
 var game
 var sea := false
 var cloud := false
-var defeated := false
 var chapter_art: Dictionary
 var accent: Color
 var surface: Color
@@ -82,8 +78,7 @@ func _draw() -> void:
 	Etch.bevel(self, INFO, 10, surface.darkened(0.5), accent.darkened(0.61))
 	draw_line(Vector2(54, 178), Vector2(54, 254), Color(accent, 0.56), 2.0, true)
 	Etch.stitch(self, 145, 48, 768, accent)
-	if not defeated:
-		Etch.stitch(self, 425, 48, 768, accent)
+	Etch.stitch(self, 425, 48, 768, accent)
 	for point in [Vector2(27, 28), Vector2(789, 28), Vector2(27, 458), Vector2(789, 458)]:
 		draw_circle(point, 4.3, accent.darkened(0.58), true, -1, true)
 		draw_line(point + Vector2(-2, 1), point + Vector2(2, -1), accent.darkened(0.16), 1.0, true)
@@ -95,32 +90,17 @@ func _draw() -> void:
 func build_text() -> void:
 	var chapter: String = ["第一关   青竹山径", "第二关   沉灯海渊", "第三关   云顶归灯"][game.chapter_index()]
 	label(chapter, Vector2(140, 43), 16, accent)
-	label("挑战结束" if defeated else "旅程暂停", Vector2(136, 67), 52, LIGHT, face)
-	if defeated:
-		var record: Dictionary = Session.committed.get("profile", Session.profile)
-		label("已保存的旅程记录", Vector2(73, 181), 15, EMBER)
-		label("修为  Lv.%d     ·     灵砂  %d" % [int(record.level), int(record.materials.spirit_sand)],
-			Vector2(72, 212), 23, LIGHT)
-		label("重试起点", Vector2(489, 181), 15, accent)
-		var retry_at := "最近的安全落脚点" if sea else "青竹山径入口"
-		if cloud:
-			retry_at = game.level.retry_point_text()
-		label(retry_at, Vector2(488, 216), 19, LIGHT)
-		label("已保存的经验、装备与修习进度会保留。", Vector2(49, 281), 16, SECONDARY)
-	else:
-		label("当前目标", Vector2(73, 181), 15, accent)
-		label(game.current_objective(), Vector2(72, 212), 24, LIGHT)
-		label("回营会结束本次关卡，已保存的成长与物品会保留。", Vector2(49, 281), 16, SECONDARY)
+	label("旅程暂停", Vector2(136, 67), 52, LIGHT, face)
+	label("当前目标", Vector2(73, 181), 15, accent)
+	label(game.current_objective(), Vector2(72, 212), 24, LIGHT)
+	label("回营会结束本次关卡，已保存的成长与物品会保留。", Vector2(49, 281), 16, SECONDARY)
 	if not Session.save_error.is_empty():
 		label(Session.save_error, Vector2(49, 307), 15, EMBER)
 
 
 func build_actions() -> void:
-	var resume: Callable = game.retry if defeated else game.close_overlay
-	action("重试" if defeated else "继续旅程", "retry" if defeated else "resume", PRIMARY, resume, true).grab_focus()
+	action("继续旅程", "resume", PRIMARY, game.close_overlay, true).grab_focus()
 	action("返回营地", "camp", RETURN, game.show_camp)
-	if defeated:
-		return
 
 	var key := label("Esc", Vector2(49, 441), 13, LIGHT)
 	key.size = Vector2(38, 25)
@@ -161,7 +141,7 @@ func action(caption: String, mark: String, rect: Rect2, callback: Callable, prim
 	button.text = caption
 	button.icon_atlas = chapter_art.atlas
 	button.icon_source = chapter_art[mark]
-	button.accent = EMBER if defeated and primary else accent
+	button.accent = accent
 	button.face_color = surface
 	button.primary = primary
 	button.position = rect.position

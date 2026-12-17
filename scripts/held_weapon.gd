@@ -244,18 +244,23 @@ func use_outfit_hands(outfit, radius: Vector2) -> void:
 
 
 func set_weapon_texture() -> void:
-	if item_id == "repair_staff":
+	weapon.texture = weapon_image(item_id)
+
+static func weapon_image(id: String) -> Texture2D:
+	if id == "repair_staff":
 		if repair_sprite == null:
 			repair_sprite = AtlasTexture.new()
 			repair_sprite.atlas = DB.texture("assets/characters/hero/combat/repair_staff.png")
 			repair_sprite.region = REPAIR_STAFF_RECT
 			repair_sprite.filter_clip = true
-		weapon.texture = repair_sprite
-	else:
-		weapon.texture = DB.texture(DB.items[item_id].icon)
+		return repair_sprite
+	return DB.texture(DB.items[id].icon)
 
 
 func place_weapon(item: Dictionary, direction: Vector2, flip: bool, foreshorten := 1.0, pose_scale := 1.0) -> void:
+	weapon.transform = weapon_transform(item, grip_position, direction, flip, foreshorten, pose_scale)
+
+static func weapon_transform(item: Dictionary, grip_position: Vector2, direction: Vector2, flip: bool, foreshorten: float, pose_scale: float) -> Transform2D:
 	var tip = point(item.tip)
 	var butt = point(item.butt)
 	var grip = point(item.grip)
@@ -274,7 +279,7 @@ func place_weapon(item: Dictionary, direction: Vector2, flip: bool, foreshorten 
 		direction * axis.y * length_scale + target_across * across.y * width_scale,
 		Vector2.ZERO)
 	placement.origin = grip_position - placement * grip
-	weapon.transform = placement
+	return placement
 
 
 func staff_tip() -> Vector2:

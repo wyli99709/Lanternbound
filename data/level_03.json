@@ -63,7 +63,7 @@
   ],
   "boss": {
     "name": "曜角云鹿",
-    "hp": 3600,
+    "hp": 4180,
     "spawn_x": 235,
     "retry_platform": "P23",
     "retry_x": 659,

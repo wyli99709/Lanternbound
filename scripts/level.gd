@@ -421,6 +421,12 @@ func update_victory_aftermath(delta: float) -> void:
 
 
 
+func recovery_position() -> Vector2:
+	if Session.checkpoint.level_id == "level_01":
+		return player.position
+	var spawn: Array = Session.checkpoint.spawn
+	return Vector2(spawn[0], spawn[1] - 2.0)
+
 func player_died() -> void:
 	clear_shots()
 	died.emit()

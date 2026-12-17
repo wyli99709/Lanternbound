@@ -31,6 +31,7 @@ var equipment_tooltip: Control
 var ending_view
 var world_ceremony
 var opening_view
+var ending_comic: EndingComic
 var loading_panel: ColorRect
 
 const C_INK := Color("102622")
@@ -46,10 +47,12 @@ const C_CORAL := Color("df7867")
 const SunfallArt = preload("res://scripts/sunfall_art.gd")
 const GoldenArt = preload("res://scripts/golden_art.gd")
 const BossDialogueView = preload("res://scripts/boss_dialogue_view.gd")
+const EndingComic = preload("res://scripts/ending_comic_view.gd")
 const BossHealth = preload("res://scripts/boss_health_hud.gd")
 const JourneyAssets = preload("res://scripts/journey_assets.gd")
 const ShaderWarmup = preload("res://scripts/field_shader_warmup.gd")
 const IllustratedMenu = preload("res://scripts/illustrated_menu_button.gd")
+const MenuHeader = preload("res://scripts/menu_header.gd")
 var shader_warmup: ShaderWarmup
 
 func _ready() -> void:
@@ -267,6 +270,7 @@ func clear_ui() -> void:
 	ending_view = null
 	world_ceremony = null
 	opening_view = null
+	ending_comic = null
 	loading_panel = null
 	panel_open = false
 
@@ -328,18 +332,6 @@ func show_menu() -> void:
 	subtitle.add_theme_color_override("font_outline_color", Color("264442"))
 	subtitle.add_theme_constant_override("outline_size", 4)
 
-	var profile := box(ui, Rect2(959, 41, 266, 48), Color("153832e8"))
-	var profile_style := profile.get_theme_stylebox("panel") as StyleBoxFlat
-	profile_style.border_color = Color("c5a36b")
-	text(profile, Session.character_name(), Vector2(14, 13), 15, C_TEXT)
-	text(profile, "Lv.%d" % Session.profile.level, Vector2(52, 11), 18, C_GOLD)
-	icon(profile, "spirit_sand", Vector2(117, 8), 31)
-	text(profile, str(Session.profile.materials.spirit_sand), Vector2(155, 11), 18, C_GOLD)
-	if Session.recovered_backup:
-		var recovered := text(ui, "已从上一份有效存档恢复", Vector2(1009, 97), 14, C_TEXT)
-		recovered.add_theme_color_override("font_outline_color", C_INK)
-		recovered.add_theme_constant_override("outline_size", 4)
-
 	var world_map = preload("res://scripts/map_canvas.gd").new()
 	world_map.name = "JourneyMap"
 	world_map.game = self
@@ -359,7 +351,7 @@ func show_menu() -> void:
 		["camp","营地整备","休整与强化",show_camp],
 		["tasks","任务","三章主线",show_tasks],
 		["achievements","成就","记录与奖励",show_achievements],
-		["shop","灯市","灵砂交易" if Session.shop_unlocked() else "首关通关开放",show_shop],
+		["shop","灯市","灵砂交易",show_shop],
 		["codex","三灯图鉴","归藏 %d / 3" % Session.lamp_count(),show_codex],
 	]
 	if not Session.supports_equipment():
@@ -381,9 +373,12 @@ func show_menu() -> void:
 		b.pressed.connect(item[3])
 		footer.add_child(b)
 		menu_buttons[item[0]] = b
-	var slot_label := "选择存档" if Session.uses_slots() else "开始新旅程"
-	menu_buttons["new"] = action_button(ui,slot_label,Vector2(672,48),Vector2(128,39),confirm_new,"secondary")
-	menu_buttons["quit"] = action_button(ui,"退出",Vector2(813,48),Vector2(126,39),GameAudio.quit_game,"secondary")
+	var header := MenuHeader.new()
+	header.name = "MenuHeader"
+	ui.add_child(header)
+	header.build(self, chapter_font)
+	menu_buttons["new"] = header.select_save
+	menu_buttons["quit"] = header.quit
 	map_buttons.level_01.grab_focus()
 	var upcoming: String = DB.registry.start_level_id
 	for entry in DB.registry.levels:
@@ -398,7 +393,7 @@ func show_shop() -> void:
 		show_basic_page("shop")
 		return
 	if not Session.shop_unlocked():
-		open_overlay("灯市","击败竹甲守卫、通关青竹山径后，货架便会开放。")
+		open_overlay("灯市","选择或创建存档后即可进入灯市。")
 		action_button(overlay,"返回旅程地图",Vector2(360,410),Vector2(560,52),show_menu,"secondary")
 		return
 	discard_level()
@@ -447,6 +442,40 @@ func show_lantern_reward(id: String) -> void:
 		show_tasks(id))
 	ending_view = view
 	ui.add_child(view)
+
+func show_ending_comic() -> bool:
+	if is_instance_valid(ending_comic) or not Session.has_cleared("level_03"):
+		return false
+	var from_portal: bool = mode == "portal_entering"
+	var focused := get_viewport().gui_get_focus_owner()
+	var covered: Array[CanvasItem] = []
+	for child in ui.get_children():
+		if child is CanvasItem and child.visible:
+			covered.append(child)
+			child.hide()
+	if from_portal:
+		discard_level()
+	GameAudio.play_music(&"menu")
+	var view := EndingComic.new()
+	ending_comic = view
+	view.return_label = "查看结算" if from_portal else ("返回结算" if mode == "clear" else "返回任务")
+	view.closed.connect(func():
+		ui.remove_child(view)
+		view.queue_free()
+		ending_comic = null
+		if not Session.mark_ending_seen():
+			push_warning("终章观看记录未能保存。 " + Session.save_error)
+		if from_portal:
+			show_clear()
+		else:
+			for child in covered:
+				if is_instance_valid(child):
+					child.show()
+			if is_instance_valid(focused):
+				focused.grab_focus()
+	, CONNECT_ONE_SHOT)
+	ui.add_child(view)
+	return true
 
 func select_map(id: String) -> bool:
 	if not DB.level_enterable(id,Session.profile):
@@ -564,13 +593,13 @@ func show_camp() -> void:
 func start_run(id: String = "level_01") -> void:
 	if not DB.level_enterable(id,Session.profile):
 		return
-	request_level(id, true)
+	request_level(id)
 
 func preview_level(id: String) -> void:
 	DB.prefetch(JourneyAssets.entry_paths(id))
 	shader_warmup.prepare(id)
 
-func request_level(id: String, new_run: bool) -> void:
+func request_level(id: String) -> void:
 	if GameAudio.shutting_down or is_instance_valid(loading_panel):
 		return
 	var required := JourneyAssets.entry_paths(id)
@@ -595,7 +624,7 @@ func request_level(id: String, new_run: bool) -> void:
 		show_error("关卡资源暂时无法加载，请重试。")
 		return
 	DB.select_level(id)
-	if new_run and not Session.begin_run(id):
+	if not Session.begin_run(id):
 		show_error(Session.save_error)
 		return
 	current_level_id = id
@@ -626,6 +655,8 @@ func load_level() -> void:
 		show_error("无法创建当前角色，请返回旅程地图重试。")
 		return
 	build_hud()
+	if Session.profile.level >= DB.growth.chapters[current_level_id].soft_cap and Session.profile.level < DB.growth.max_level:
+		show_notice("本关小怪经验为 %d%% · 灵砂照常掉落" % roundi(DB.growth.repeat_xp_rate * 100))
 	DB.prefetch(JourneyAssets.combat_paths(current_level_id))
 	if level.boss_done:
 		if Session.run_result.is_empty():
@@ -729,7 +760,7 @@ func _process(delta: float) -> void:
 	hp_bar.max_value = st.hp
 	hp_bar.value = level.player.hp
 	xp_bar.max_value = DB.growth.xp_to_next_level.get(str(int(p.level)),1)
-	xp_bar.value = p.xp
+	xp_bar.value = p.xp if p.level < DB.growth.max_level else xp_bar.max_value
 	var next_xp_text := "EXP   %d / %d" % [p.xp,int(xp_bar.max_value)] if p.level<DB.growth.max_level else "EXP   已达最高等级"
 	if xp_text.text != next_xp_text:
 		xp_text.text = next_xp_text
@@ -783,7 +814,9 @@ func _process(delta: float) -> void:
 
 func current_objective() -> String:
 	if level.victory_finished:
-		return "Boss 已击败 · 靠近金色传送阵，按 W 结算"
+		if is_instance_valid(victory_portal):
+			return "Boss 已击败 · 靠近金色传送阵，" + victory_portal.enter_caption
+		return "Boss 已击败 · 前往金色传送阵"
 	if level.has_method("objective_text"):
 		return level.objective_text()
 	if level.boss_done:
@@ -823,6 +856,10 @@ func _input(event: InputEvent) -> void:
 			loading_panel = null
 		get_viewport().set_input_as_handled()
 		return
+	if is_instance_valid(ending_comic):
+		if event is InputEventKey and ending_comic.handle_key(event):
+			get_viewport().set_input_as_handled()
+		return
 	if mode == "reward":
 		if event is InputEventKey and event.pressed and not event.is_echo() and event.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE,KEY_W]:
 			ending_view.finish()
@@ -851,6 +888,13 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
+	if mode in ["falling", "dead"]:
+		return
+	if mode == "play" and event.is_action_pressed("heal") and not event.is_echo():
+		if not get_tree().paused:
+			use_dew()
+		get_viewport().set_input_as_handled()
+		return
 	if event.is_action_pressed("victory_exit") and not event.is_echo():
 		if mode=="play" and is_instance_valid(level) and level.victory_finished:
 			if not panel_open and not get_tree().paused:
@@ -892,7 +936,7 @@ func _input(event: InputEvent) -> void:
 				journey_map.close_selection()
 		elif mode=="play":
 			show_pause()
-		elif mode in ["shop","clear"]:
+		elif mode in ["shop","clear","failed"]:
 			show_menu()
 		get_viewport().set_input_as_handled()
 
@@ -938,20 +982,87 @@ func close_overlay() -> void:
 	elif mode=="menu":
 		show_menu()
 
-func show_pause() -> void:
-	show_field_interlude(false)
+func heal_block_reason() -> String:
+	if mode != "play" or not is_instance_valid(level) or level.player.dead or level.cutscene_active or level.victory_finished:
+		return "当前无法使用"
+	if Session.supply_count("dew") == 0:
+		return "青露葫已用尽，可到灯市补充"
+	if Session.heals_left() == 0:
+		return "本局次数已用完"
+	if level.player.hp >= Session.stats().hp:
+		return "生命已满"
+	return ""
+
+func use_dew() -> void:
+	var reason := heal_block_reason()
+	if not reason.is_empty():
+		show_notice(reason)
+		toast_time = 1.6
+		return
+	if not Session.consume_supply("dew"):
+		if panel_open:
+			open_bag()
+		else:
+			show_notice(Session.save_error)
+		return
+	if panel_open:
+		close_overlay()
+	toast_time = 0
+	level.player.recover(Session.recovery_amount("dew"))
 
 func show_death() -> void:
-	if mode == "dead":
+	if mode != "play" or level.cutscene_active or level.victory_finished:
 		return
 	Session.note_death()
-	mode = "dead"
+	mode = "falling"
+	level.player.hide()
 	hud.hide()
-	show_field_interlude(true)
-
-func show_field_interlude(defeated: bool) -> void:
+	toast_time = 0
+	panel_open = false
 	create_overlay()
-	if not defeated and hud.visible:
+	if not Session.supports_equipment():
+		mode = "dead"
+		show_failure()
+		return
+	var fall = preload("res://scripts/fall_view.gd").new()
+	fall.finished.connect(show_revival, CONNECT_ONE_SHOT)
+	overlay.add_child(fall)
+
+func show_revival() -> void:
+	if mode != "falling":
+		return
+	mode = "dead"
+	create_overlay()
+	var view = preload("res://scripts/revival_view.gd").new()
+	view.game = self
+	overlay.add_child(view)
+
+func revive_player() -> void:
+	if mode != "dead" or not Session.consume_supply("feather"):
+		return
+	level.player.show()
+	level.player.recover(Session.recovery_amount("feather"), true)
+	mode = "play"
+	close_overlay()
+	hud.show()
+
+func show_failure() -> void:
+	if mode != "dead":
+		return
+	mode = "failed"
+	Session.run_stats.frozen = true
+	discard_level()
+	clear_ui()
+	GameAudio.play_music(&"menu")
+	ending_view = preload("res://scripts/ending_view.gd").new()
+	ending_view.game = self
+	ending_view.index = chapter_index()
+	ending_view.kind = "failed"
+	ui.add_child(ending_view)
+
+func show_pause() -> void:
+	create_overlay()
+	if hud.visible:
 		var run_hud := hud
 		hud.hide()
 		overlay.tree_exited.connect(func():
@@ -964,13 +1075,10 @@ func show_field_interlude(defeated: bool) -> void:
 	overlay.add_child(shade)
 	var view = preload("res://scripts/field_interlude.gd").new()
 	view.game = self
-	view.defeated = defeated
 	overlay.add_child(view)
 
-func retry() -> void:
-	request_level(current_level_id, false)
-
 func show_victory_result() -> void:
+	level.player.show()
 	mode = "finishing"
 	toast_time = 0.0
 	if is_instance_valid(hud):
@@ -1005,14 +1113,17 @@ func show_victory_portal() -> void:
 	mode = "play"
 	toast_time = 0
 	level.enable_victory_exploration()
+	show_notice(Session.run_stats.get("reward_notice", ""))
 	victory_portal = level.exit_portal
+	if current_level_id == "level_03" and not Session.ending_seen():
+		victory_portal.enter_caption = "按 W 观看终章"
 	if is_instance_valid(hud):
 		hud.show()
 	GameAudio.play_sfx(&"wheel_catch",0.85)
 
 func enter_victory_portal() -> void:
 	if not is_instance_valid(victory_portal) or not victory_portal.activate():
-		level.message("靠近金色传送阵后，按 W 进入结算")
+		level.message("请先靠近金色传送阵")
 		return
 	mode = "portal_entering"
 	level.player.clear_action(true)
@@ -1023,6 +1134,8 @@ func enter_victory_portal() -> void:
 	tween.tween_property(level.player.visual,"modulate:a",0.0,0.18)
 	await get_tree().create_timer(0.24,true).timeout
 	if is_instance_valid(entering_level) and level == entering_level and mode == "portal_entering":
+		if current_level_id == "level_03" and not Session.ending_seen() and show_ending_comic():
+			return
 		show_clear()
 
 func remove_world_ceremony() -> void:

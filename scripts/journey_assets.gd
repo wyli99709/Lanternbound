@@ -14,6 +14,7 @@ const LevelArt := {
 	"level_03": [
 		"assets/cloud/background_cliffs.png", "assets/cloud/background_summit.png",
 		"assets/cloud/platforms.png", "assets/cloud/props.png", "assets/cloud/effects.png",
+		"assets/cloud/mobs/effects.png",
 		"art/ending_v2/lamp_03_cloud.png", "assets/characters/hero/jump.png",
 	],
 }
@@ -40,6 +41,7 @@ static func entry_paths(level_id: String) -> Array[String]:
 		"level_03":
 			for kind in ["beast", "banner", "crow"]:
 				paths.append(Cloud.ROOT + Cloud.SHEETS[kind])
+				paths.append(Cloud.ROOT + "mobs/" + kind + ".png")
 	return paths
 
 static func player_entry_paths() -> Array[String]:
@@ -72,7 +74,9 @@ static func player_entry_paths() -> Array[String]:
 	return paths
 
 static func combat_paths(level_id: String) -> Array[String]:
-	var paths: Array[String] = [Dialogue.THEMES[level_id].paper, Dialogue.PORTRAIT_SHEET]
+	var paths: Array[String] = [Dialogue.THEMES[level_id].paper, Dialogue.PORTRAIT_SHEET,
+		Dialogue.BRUSH_PATH, "art/relight/stroke.png", "art/relight/breath.png", "art/relight/defeat.png",
+		"art/relight/lotus.png", "art/relight/sigil.png", Session.SUPPLIES.feather.icon]
 	if Session.character_id() == "xuanyan":
 		for clip in ["start_run", "run", "stop_run", "attack_1", "attack_2", "attack_3", "attack_air"]:
 			for pose in DB.xuanyan_animation.clips.get(clip, {}).get("frames", []):

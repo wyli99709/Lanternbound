@@ -11,9 +11,9 @@ const Navigation = preload("res://scripts/sea_navigation.gd")
 const PixelHpBar = preload("res://scripts/pixel_hp_bar.gd")
 const Tactics = preload("res://scripts/sea_enemy_tactics.gd")
 const MOBS = {
-	"crab": {"hp": 192, "damage": 16, "xp": 32, "sand": 6, "windup": 0.56, "strike": 0.25, "recover": 0.80, "notice_y": 72.0},
-	"shrimp": {"hp": 144, "damage": 14, "xp": 34, "sand": 7, "windup": 0.62, "strike": 0.22, "recover": 0.74},
-	"caster": {"hp": 156, "damage": 18, "xp": 38, "sand": 8, "windup": 0.82, "strike": 0.40, "recover": 0.64},
+	"crab": {"hp": 150, "damage": 14, "xp": 20, "sand": 4, "windup": 0.56, "strike": 0.25, "recover": 0.80, "notice_y": 72.0},
+	"shrimp": {"hp": 108, "damage": 12, "xp": 21, "sand": 4, "windup": 0.62, "strike": 0.22, "recover": 0.74},
+	"caster": {"hp": 126, "damage": 16, "xp": 24, "sand": 5, "windup": 0.82, "strike": 0.40, "recover": 0.64},
 }
 const SIDESTEP_TIME = 0.42
 const TIDE_INTERVAL = 3.65
@@ -82,7 +82,7 @@ func _ready() -> void:
 	spawned_frame = Engine.get_physics_frames()
 	last_footing = position
 	if kind=="dragon":
-		hp = 2600
+		hp = 2480
 		group = "boss"
 	else:
 		config = MOBS[kind]
@@ -620,16 +620,16 @@ func begin_move(name_: String, delay: float, floor_point: Vector2=Vector2.INF, s
 	cooldowns[name_] = 5.0 if name_ in ["columns","dive"] else 3.0
 	if name_=="columns":
 		var floor_y = arena.surface_y(locked.x)
-		make_attack("column",Vector2(locked.x,floor_y),Vector2.LEFT,delay+0.45,0.6,24)
+		make_attack("column",Vector2(locked.x,floor_y),Vector2.LEFT,delay+0.45,0.6,26)
 		if phase==2:
 			# Only two fixed zones; the remainder of the arena always stays open.
 			var other = clampf(locked.x+240*facing,arena.bounds.x+100,arena.bounds.y-100)
-			make_attack("column",Vector2(other,620),Vector2.LEFT,delay+0.75,0.6,24)
+			make_attack("column",Vector2(other,620),Vector2.LEFT,delay+0.75,0.6,26)
 	elif name_=="jet":
 		# Predict the release pose; the projectile rebinds to the actual mouth
 		# on activation. Its far endpoint remains 650px from the body root.
 		var mouth = Motion.mouth_for("breath",4,facing)
-		var jet = make_attack("jet",position+mouth,Vector2(facing,0),delay,0.48,26)
+		var jet = make_attack("jet",position+mouth,Vector2(facing,0),delay,0.48,29)
 		jet.length = 650-absf(mouth.x)
 	elif name_=="dive":
 		locked = Vector2(clampf(arena.player.position.x+(-360 if arena.player.position.x>arena.boss_camera_x else 360),arena.boss_left+80,arena.boss_right-80),620)
@@ -642,10 +642,10 @@ func execute_move() -> void:
 	if move_name in ["wave","jet"]: arena.shake = maxf(arena.shake,1.1)
 	if move_name=="pearl":
 		var origin = position+CastLayout.release_socket(facing)
-		make_attack("pearl",origin,(locked-origin).normalized(),0,4,22)
+		make_attack("pearl",origin,(locked-origin).normalized(),0,4,20)
 		timer = 1.5
 	elif move_name=="wave":
-		make_attack("wave",position+Vector2(facing*75,-20),Vector2(facing,0),0,3,23)
+		make_attack("wave",position+Vector2(facing*75,-20),Vector2(facing,0),0,3,24)
 	elif move_name=="dive":
 		GameAudio.play_sfx(&"dragon_dive_cast")
 		state = "dive"

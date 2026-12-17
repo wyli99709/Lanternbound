@@ -4,6 +4,7 @@ const GoldenArt = preload("res://scripts/golden_art.gd")
 const GoldenAvatar = preload("res://scripts/golden_avatar.gd")
 const FrontArt = preload("res://scripts/front_art.gd")
 const CampAction = preload("res://scripts/camp_action_button.gd")
+const EquipmentIcon = preload("res://scripts/equipment_icon.gd")
 const INK = Color("493821")
 const MUTED = Color("7e6948")
 const JADE = Color("386952")
@@ -79,9 +80,12 @@ func button(value: String, pos: Vector2, side: Vector2, callback: Callable, prim
 
 func stats(pos: Vector2, spacing: float=120) -> void:
 	var st = Session.stats()
+	var health := str(st.hp)
+	if game.mode == "play":
+		health = "%d/%d" % [game.level.player.hp, st.hp]
 	for i in 3:
 		label(["修为","攻击","生命"][i],pos+Vector2(i*spacing,0),13,MUTED)
-		label(["Lv.%d" % Session.profile.level,str(st.attack),str(st.hp)][i],pos+Vector2(i*spacing,23),25,[GOLD,RED,JADE][i])
+		label(["Lv.%d" % Session.profile.level,str(st.attack),health][i],pos+Vector2(i*spacing,23),20 if i == 2 and game.mode == "play" else 25,[GOLD,RED,JADE][i])
 
 func camp() -> void:
 	art("art/travel_journal/camp.png",Rect2(0,0,1280,720))
@@ -175,7 +179,6 @@ func book() -> void:
 	if not Session.save_error.is_empty(): label(Session.save_error,Vector2(605,662),13,RED,540)
 
 func bag() -> void:
-	label("好物随身，山路安心。",Vector2(270,153),15,MUTED)
 	game.hero_portrait(self,Vector2(210,110),200)
 	stats(Vector2(205,298),100)
 	var p = Session.profile
@@ -183,36 +186,47 @@ func bag() -> void:
 		var slot: String = DB.equipment.slots[i]
 		var id: String = p.equipped[slot]
 		var item: Dictionary = DB.items[id]
-		var rank = int(p.enhancement_levels.get(slot,0))
-		var y = 360+i*90
+		var can_enhance: bool = p.enhancement_levels.has(slot)
+		var rank := int(p.enhancement_levels.get(slot, 0))
+		var y = 357+i*79
 		if i==0: ornament("rule",Rect2(205,y-12,280,4))
 		game.equipment_icon(self,id,Vector2(240,y+4),60)
-		var slot_title = preload("res://scripts/equipment_icon.gd").slot_name(slot)
-		if slot!="armor": slot_title += "  ·  +%d" % rank
+		var slot_title := EquipmentIcon.slot_name(slot)
+		if can_enhance: slot_title += "  ·  +%d" % rank
 		label(slot_title,Vector2(310,y),12,MUTED)
 		label(item.name,Vector2(310,y+17),19,JADE)
-		var bonus = "攻击 +%d" % (item.attack+rank*DB.growth.enhancement.weapon_attack_per_level) if i==0 else "生命 +%d" % (item.max_hp+rank*DB.growth.enhancement.charm_hp_per_level)
+		var bonus := EquipmentIcon.stat_text(item, Session.enhancement_bonus(slot))
 		label(bonus,Vector2(310,y+41),14,RED)
 		var hover = Control.new()
 		hover.position = Vector2(205,y)
 		hover.size = Vector2(280,65)
 		add_child(hover)
 		game.attach_equipment_hover(hover,id)
-		if slot=="armor":
+		if not can_enhance:
 			continue
 		if game.mode=="camp":
 			var cost = int(DB.growth.enhancement.cost_by_next_level.get(str(rank+1),0))
 			var caption = "已满阶" if rank>=int(DB.growth.enhancement.max_level) else ("五级开放四阶" if p.level<5 else "七级开放五阶") if rank>=Session.rank_cap() else "强化 · %d 灵砂" % cost
-			button(caption,Vector2(308,y+64),Vector2(177,24),func():
+			var upgrade := button(caption,Vector2(321,y+58),Vector2(164,24),func():
 				if Session.enhance(slot,true): game.adjust_hp(0)
 				game.open_bag(),false,rank>=Session.rank_cap() or p.materials.spirit_sand<cost)
-		else: label("强化需回营地",Vector2(323,y+65),13,MUTED)
+			upgrade.name = "Enhance_" + slot
+			if slot == "weapon":
+				upgrade.tooltip_text = "每阶攻击 +%d" % DB.growth.enhancement.weapon_attack_per_level
+			elif slot == "armor":
+				upgrade.tooltip_text = "每阶生命 +%d" % DB.growth.enhancement.armor_hp_per_level
+		else: label("强化需回营地",Vector2(323,y+61),13,MUTED)
 	label("行囊藏品",Vector2(604,153),24)
-	label("已拥有 %d 件 · 点击装备" % p.owned_equipment.size(),Vector2(934,160),13,MUTED)
+	label("装备 %d 件 · 点击穿戴" % p.owned_equipment.size(),Vector2(934,160),13,MUTED)
+	var has_supplies := false
+	for id in Session.SUPPLIES:
+		if Session.supply_count(id) > 0:
+			supply_tile(id, 870 if has_supplies else 600)
+			has_supplies = true
 	var scroll = ScrollContainer.new()
 	scroll.name = "EquipmentScroll"
-	scroll.position = Vector2(600,200)
-	scroll.size = Vector2(555,390)
+	scroll.position = Vector2(600,300 if has_supplies else 200)
+	scroll.size = Vector2(555,290 if has_supplies else 390)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
 	var collection = Control.new()
@@ -240,12 +254,34 @@ func bag() -> void:
 		game.attach_equipment_hover(tile,id)
 		var color = JADE if item.get("rarity","")!="fine" else Color("783a9e")
 		if item.get("rarity","")=="spirit": color = GOLD
-		var icons = preload("res://scripts/equipment_icon.gd")
-		game.text(tile,icons.rarity_name(item.get("rarity",""))+" · "+icons.slot_name(item.slot),Vector2(93,21),12,MUTED)
+		game.text(tile,EquipmentIcon.rarity_name(item.get("rarity",""))+" · "+EquipmentIcon.slot_name(item.slot),Vector2(93,21),12,MUTED)
 		game.text(tile,item.name,Vector2(93,46),17,color)
-		game.text(tile,"攻击 +%d" % item.attack if item.slot=="weapon" else "生命 +%d" % item.max_hp,Vector2(93,77),14,RED)
+		game.text(tile,EquipmentIcon.stat_text(item),Vector2(93,77),14,RED)
 		game.text(tile, "当前装备" if equipped else "点击装备", Vector2(93, 116), 15, JADE if equipped else MUTED)
 	button("技能修习  V",Vector2(110,616),Vector2(205,41),game.open_skills)
+
+func supply_tile(id: String, x: int) -> void:
+	var item: Dictionary = Session.SUPPLIES[id]
+	var heal := id == "dew"
+	var playing: bool = game.mode == "play"
+	var hint := "闯关时按 E 使用" if heal else "倒下后燃翎复活"
+	var usable := false
+	if playing and heal:
+		hint = game.heal_block_reason()
+		usable = hint.is_empty()
+		if usable:
+			hint = "点击使用 · 本局余 %d 次" % Session.heals_left()
+	var tile := button("", Vector2(x,194), Vector2(254,94), game.use_dew, false, not usable)
+	tile.name = "Supply_" + id
+	tile.accessibility_name = "%s ×%d  %s" % [item.name, Session.supply_count(id), hint]
+	game.icon_path(tile, item.icon, Vector2(11,4), 58).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	var count := label("×%d" % Session.supply_count(id), Vector2(1,62), 15, INK, 0, tile)
+	count.size.x = 78
+	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label(item.name, Vector2(82,9), 19, JADE if heal else RED, 0, tile)
+	var effect := "回复" if heal else "复活"
+	label("%s %d%% 生命" % [effect, item.percent], Vector2(82,37), 14, INK, 0, tile)
+	label(hint, Vector2(82,61), 13, JADE if usable else MUTED, 0, tile)
 
 func equip_from_bag(id: String, scroll_position: int) -> void:
 	var slot: String = DB.items[id].slot

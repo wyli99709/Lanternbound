@@ -42,7 +42,7 @@ func _draw() -> void:
 	if near or opened:
 		draw_arc(Vector2(0,-68),32,-PI*0.8+flash*0.35,PI*0.8+flash*0.35,36,Color(color,0.35),1.4,true)
 	var font = ThemeDB.fallback_font
-	if near and not opened: draw_string(font,Vector2(-46,-145),"E 开启潮闸",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("fff2ce"))
+	if near and not opened: draw_string(font,Vector2(-46,-145),"F 开启潮闸",HORIZONTAL_ALIGNMENT_LEFT,-1,18,Color("fff2ce"))
 	elif not opened: draw_string(font,Vector2(-16,-145),"潮印",HORIZONTAL_ALIGNMENT_LEFT,-1,16,color)
 	var r = Rect2(gate_rect.position-position,gate_rect.size)
 	draw_sluice(r)

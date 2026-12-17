@@ -1,9 +1,13 @@
 extends "res://scripts/cloud_combatant.gd"
 
+const Motion = preload("res://scripts/cloud_mob_motion.gd")
+const MobFX = preload("res://scripts/cloud_mob_fx.gd")
+const Burst = preload("res://scripts/cloud_mob_burst.gd")
+
 const MOBS := {
-	"beast": {"hp": 220, "damage": 19, "xp": 36, "sand": 7, "scale": 0.32, "windup": 0.53, "strike": 0.32, "recover": 0.83},
-	"banner": {"hp": 185, "damage": 21, "xp": 39, "sand": 8, "scale": 0.27, "windup": 0.86, "strike": 0.26, "recover": 1.10},
-	"crow": {"hp": 165, "damage": 19, "xp": 38, "sand": 7, "scale": 0.29, "windup": 0.46, "strike": 0.66, "recover": 1.14},
+	"beast": {"hp": 238, "damage": 22, "xp": 31, "sand": 6, "scale": 0.32, "windup": 0.53, "strike": 0.32, "recover": 0.83},
+	"banner": {"hp": 194, "damage": 24, "xp": 34, "sand": 6, "scale": 0.27, "windup": 0.86, "strike": 0.26, "recover": 1.10},
+	"crow": {"hp": 148, "damage": 18, "xp": 32, "sand": 5, "scale": 0.29, "windup": 0.46, "strike": 0.66, "recover": 1.14},
 }
 
 var config: Dictionary
@@ -22,6 +26,8 @@ var orbit_side := 1
 var locked := Vector2.ZERO
 var aim := Vector2.LEFT
 var jump_cooldown := 0.0
+var motion := Motion.new()
+var effects := MobFX.new()
 
 func _ready() -> void:
 	config = MOBS[kind]
@@ -35,11 +41,17 @@ func _ready() -> void:
 	home = position
 	orbit_side = -1 if slot % 2 == 0 else 1
 	timer = 0.50 + slot * 0.15
-	show_pose()
+	motion.setup(self)
+	effects.actor = self
+	add_child(effects)
+	motion.animate(self, 0.0, 0.0)
 
 func _physics_process(delta: float) -> void:
 	if dead or arena.player.dead or arena.cutscene_active:
+		effects.hide()
 		return
+	effects.show()
+	var previous_x := position.x
 	advance_feedback(delta)
 	jump_cooldown = maxf(0.0, jump_cooldown - delta)
 	timer -= delta
@@ -50,7 +62,9 @@ func _physics_process(delta: float) -> void:
 		update_crow(hero, delta)
 	else:
 		update_ground(hero, delta)
-	show_pose()
+	var platform_travel := get_platform_velocity().x * delta if is_on_floor() else 0.0
+	motion.animate(self, delta, position.x - previous_x - platform_travel)
+	effects.queue_redraw()
 
 func update_ground(hero: Vector2, delta: float) -> void:
 	footing = arena.floor_platform(self)
@@ -166,6 +180,7 @@ func advance_attack() -> void:
 				"beast":
 					impact = Hit.new(Vector2(96, 73), 8)
 				"crow":
+					aim = (locked - position).normalized()
 					impact = Hit.new(Vector2(74, 61), 8)
 				"banner":
 					if not aim.is_zero_approx():
@@ -183,7 +198,19 @@ func recover() -> void:
 func attack_at(center: Vector2) -> void:
 	for target in impact.targets(self, center):
 		if target.take_damage(int(config.damage), facing):
+			# Keep the flash on the near shoulder when a dive clips the top of the hurtbox.
+			var offset: Vector2 = center - target.global_position
+			contact_effect(target.global_position + offset.clamp(Vector2(-22, -67), Vector2(22, -16)))
 			GameAudio.play_sfx(&"mob_hit")
+
+func contact_effect(point: Vector2, deflected := false) -> void:
+	if dead or arena.player.dead or arena.cutscene_active:
+		return
+	var burst := Burst.new()
+	burst.owner_actor = self
+	burst.deflected = deflected
+	arena.shots.add_child(burst)
+	burst.global_position = point
 
 func react_to_hit(direction: int, knock: float, burst: bool) -> void:
 	if kind == "crow":
@@ -193,23 +220,6 @@ func react_to_hit(direction: int, knock: float, burst: bool) -> void:
 	if state != "windup" and state != "strike" and state != "recover" or knock >= 120.0 or burst:
 		state = "hurt"
 		timer = 0.35 if kind == "crow" else 0.20
-
-func show_pose() -> void:
-	var frame := state
-	match kind:
-		"beast":
-			if state == "seek":
-				frame = "run" if absf(velocity.x) > 10.0 and int(clock * 10.0) % 2 == 0 else "idle"
-		"banner":
-			if state == "seek" or state == "recover":
-				frame = "idle"
-		"crow":
-			if state == "seek":
-				frame = ["up", "glide", "down", "glide"][int(clock * 12.0) % 4]
-			elif state == "windup":
-				frame = "up"
-	present(frame, -1)
-	sprite.position.y = sin(clock * 8.0) * 2.0 if kind == "crow" and state == "seek" else 0.0
 
 func _draw() -> void:
 	if dead:

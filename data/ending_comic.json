@@ -1,0 +1,35 @@
+{
+  "title": "灯照归途",
+  "pages": [
+    {
+      "title": "雷息云台",
+      "art": "res://assets/ending_comic/01_after_the_storm.png",
+      "body": "最后一声雷落进云海。曜角云鹿回到石台，角下的火种还亮着。\n它低下头，把灯台让给{hero}。\n「你护住了这点火。接下来，让山下的人也看见它。」"
+    },
+    {
+      "title": "云鹿授灯",
+      "art": "res://assets/ending_comic/02_the_cloud_lantern.png",
+      "body": "一点火从金角下落入云纹灯心。{hero}伸手接住灯环，等火苗稳下来。\n云鹿问：「还记得你在雷声里答应我的事吗？」\n{hero}说：「山路和海口，我都会照到。」"
+    },
+    {
+      "title": "三灯相应",
+      "art": "res://assets/ending_comic/03_three_lights.png",
+      "body": "{hero}把云顶灯高高挂在崖边。雾退开，山脚和海口各有一点光回应。\n一处照见竹林里的石径，一处照见礁外归舟的帆。"
+    },
+    {
+      "title": "竹径见人",
+      "art": "res://assets/ending_comic/04_the_bamboo_crossing.png",
+      "body": "山溪还在涨。一大一小在桥头等了许久，青竹灯终于照见湿滑的石阶。\n大人牵着孩子一步步过桥。到了对岸，孩子又回身举起手里的小灯。\n后面的人顺着那一点亮，踏上了同一块石头。"
+    },
+    {
+      "title": "海灯引舟",
+      "art": "res://assets/ending_comic/05_the_homebound_boat.png",
+      "body": "沉灯螭龙收拢长尾，浪从礁口退开。归舟认出海渊灯，缓缓靠岸。\n岸上的人接住缆绳，喊了一声「到家了」。"
+    },
+    {
+      "title": "归灯记 · 完",
+      "art": "res://assets/ending_comic/08_lights_until_dawn.png",
+      "body": "天快亮了，山路和海口的灯还亮着。有人刚到家，还有人在路上。\n愿每一条远路，都有人点灯相迎。"
+    }
+  ]
+}

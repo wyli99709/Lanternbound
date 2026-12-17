@@ -1,5 +1,7 @@
 # 云鹿重踏与回血机制
 
+> 本文记录制作时的版本。当前生命、回复和技能伤害见[数值平衡说明](../BALANCE.md)。
+
 当前实现位于 `scripts/cloud_boss.gd`。调参入口为 `data/cloud_stag_skills.json`。
 
 ## 范围

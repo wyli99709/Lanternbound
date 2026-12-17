@@ -219,7 +219,7 @@ func place_curtain(x: float, warning: float) -> void:
 	var half_gap := 108.0 if phase == 2 else 120.0
 	var center := clampf(x, arena.boss_left + half_gap, arena.boss_right - half_gap)
 	safe_gap = Vector2(center - half_gap, center + half_gap)
-	var damage := 52 if phase == 2 else 43
+	var damage := 48 if phase == 2 else 40
 	for band in [Vector2(arena.boss_left, safe_gap.x), Vector2(safe_gap.y, arena.boss_right)]:
 		var width: float = band.y - band.x
 		if width > 1.0:
@@ -267,7 +267,7 @@ func update_strike(delta: float) -> void:
 		"ram":
 			position.x = move_toward(position.x, ram_end, (910.0 if phase == 2 else 820.0) * delta)
 			for target in impact.targets(self, position + Vector2(facing * RAM_LEAD, RAM_HEIGHT)):
-				if target.take_damage(49 if phase == 2 else 41, facing):
+				if target.take_damage(46 if phase == 2 else 39, facing):
 					charge_vfx.confirmed_hit(target.global_position + Vector2(0, -54))
 					GameAudio.play_sfx(&"boss_hit")
 		"curtain":
@@ -283,7 +283,7 @@ func update_strike(delta: float) -> void:
 				extra_wave = true
 
 func launch_blade(height: float) -> void:
-	arena.fire_cloud_shot(self, "blade", Vector2(blade_origin, height), Vector2(blade_side, 0), 45, BLADE_SPEED, 2.14)
+	arena.fire_cloud_shot(self, "blade", Vector2(blade_origin, height), Vector2(blade_side, 0), 42, BLADE_SPEED, 2.14)
 
 func damage_received(amount: int) -> int:
 	if state == "arrival":

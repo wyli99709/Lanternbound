@@ -89,7 +89,7 @@ func rebuild() -> void:
 		label(notice,Vector2(13,6),15,Color("fff0c6"),635,toast)
 
 func tasks() -> void:
-	label("主线任务",Vector2(146,165),23)
+	label("主线任务 · " + Session.character_name(),Vector2(146,165),23)
 	label("选择任务，查看目标与奖励",Vector2(147,205),16,MUTED)
 	for i in Rules.data().chapters.size():
 		var entry = Rules.data().chapters[i]
@@ -134,8 +134,12 @@ func tasks() -> void:
 		button("前往 · " + DB.level_entry(selected).title if unlocked else "完成上一章后解锁",Vector2(561,565),Vector2(551,47),func():game.start_run(selected),true,not unlocked)
 	if cleared:
 		button("再次挑战",Vector2(561,624),Vector2(165,33),func():game.start_run(selected))
+		if selected == "level_03":
+			var replay = button("观看终章",Vector2(746,624),Vector2(165,33),game.show_ending_comic)
+			replay.name = "TaskEndingComic"
 	else:
-		label("通关解锁下一章 · 领取后灯火归藏",Vector2(562,632),15,MUTED,550)
+		var tip: String = current.get("tactics", {}).get(Session.character_id(), "通关解锁下一章 · 领取后灯火归藏")
+		label(tip,Vector2(562,632),15,MUTED,550)
 
 func claim_task() -> void:
 	var had_lamp = Session.has_lamp(selected)
@@ -162,7 +166,7 @@ func achievements() -> void:
 			category = value
 			rewards_tab = false
 			rebuild(),category == value and not rewards_tab)
-	label("达成后领取成就点\n再领取阶段灵砂",Vector2(149,511),15,MUTED,205)
+	label("%s · 成就记录\n达成后领取成就点" % Session.character_name(),Vector2(149,511),15,MUTED,205)
 	var progress = ProgressBar.new()
 	progress.position = Vector2(414,596)
 	progress.size = Vector2(731,23)
@@ -202,7 +206,7 @@ func achievements() -> void:
 		row.add_theme_stylebox_override("panel",Art.frame(Color("a7753ec9"),Color("805127")))
 		list.add_child(row)
 		label(entry.title,Vector2(16,9),22,GOLD,0,row)
-		label(entry.description,Vector2(17,49),16,Color.WHITE,465,row)
+		label(Session.achievement_description(entry),Vector2(17,49),16,Color.WHITE,465,row)
 		game.texture_icon(row,Art.medal(),Vector2(512,7),37)
 		label(str(int(entry.points)),Vector2(561,10),22,GOLD,0,row)
 		var id: String = entry.id

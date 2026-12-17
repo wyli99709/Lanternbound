@@ -6,9 +6,9 @@
       "name": "竹木傀",
       "scene_path": "res://scenes/actors/wood_puppet.tscn",
       "art_group": "melee",
-      "hp": 44,
+      "hp": 42,
       "move_speed": 80,
-      "damage": 8,
+      "damage": 7,
       "attack_distance": 70,
       "windup": 0.45,
       "active": 0.12,
@@ -38,7 +38,7 @@
       "name": "灯蛾",
       "scene_path": "res://scenes/actors/lantern_moth.tscn",
       "art_group": "moth",
-      "hp": 32,
+      "hp": 29,
       "move_speed": 65,
       "desired_horizontal_distance": 230,
       "hover_y_range": [
@@ -46,7 +46,7 @@
         515
       ],
       "hover_amplitude": 12,
-      "projectile_damage": 7,
+      "projectile_damage": 6,
       "projectile_speed": 220,
       "projectile_lifetime": 4,
       "projectile_radius": 10,
@@ -63,7 +63,7 @@
       "scene_path": "res://scenes/actors/bamboo_guardian.tscn",
       "art_group": "boss",
       "is_boss": true,
-      "hp": 900,
+      "hp": 750,
       "move_speed": 75,
       "body_size": [
         100,
@@ -78,13 +78,13 @@
       "sweep_choice_distance": 210,
       "immune_to_normal_stagger": true,
       "contact_damage": false,
-      "xp": 80,
-      "sand": 15,
+      "xp": 0,
+      "sand": 0,
       "sweep": {
         "windup": 0.65,
         "active": 0.18,
         "recovery": 0.95,
-        "damage": 18,
+        "damage": 16,
         "hitbox_size": [
           220,
           100
@@ -99,7 +99,7 @@
         "windup": 0.9,
         "active": 0.65,
         "recovery": 1.15,
-        "damage": 24,
+        "damage": 22,
         "speed": 460,
         "max_distance": 300,
         "hitbox_size": [
@@ -118,7 +118,7 @@
         "active": 0.58,
         "recovery": 0.95,
         "cooldown": 7.5,
-        "damage": 18,
+        "damage": 17,
         "flight_time": 1.15,
         "gravity": 1200,
         "hitbox_size": [
@@ -132,7 +132,7 @@
         "active": 0.24,
         "recovery": 0.95,
         "cooldown": 7.0,
-        "damage": 16,
+        "damage": 15,
         "hitbox_size": [
           145,
           76
@@ -141,7 +141,7 @@
           95,
           -38
         ],
-        "spike_damage": 14,
+        "spike_damage": 13,
         "spike_distances": [
           135,
           250,

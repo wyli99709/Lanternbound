@@ -3,6 +3,16 @@ extends Node
 const Journey = preload("res://scripts/journey_rules.gd")
 const SaveSlots = preload("res://scripts/save_slots.gd")
 const FIRST_SLOT := "slot_01"
+const SHOP_UNLOCK_CHAPTERS := {"fine": "level_01", "spirit": "level_02"}
+const ENHANCEMENT_SLOTS := ["weapon", "armor"]
+
+const SUPPLIES := {
+	"dew": {"name":"青露葫", "price":7, "percent":30, "icon":"art/relight/dew.png"},
+	"feather": {"name":"回生翎", "price":34, "percent":60, "icon":"art/relight/feather.png"}
+}
+const HEAL_LIMIT := 2
+const REVIVE_SECONDS := 10
+const PROTECTION_SECONDS := 3
 
 signal changed
 var profile: Dictionary = {}
@@ -94,7 +104,7 @@ func initial_profile(id: String = "ashuo") -> Dictionary:
 		"materials":{"spirit_sand":int(DB.growth.initial_materials)}, "learned_skills":info.get("initial_skills", []).duplicate(),
 		"skill_levels":{}, "owned_equipment":DB.initial_owned_for(id) if equipment else [],
 		"equipped":DB.initial_equipped_for(id) if equipment else {},
-		"enhancement_levels":{"weapon":0,"charm":0} if equipment else {},
+		"enhancement_levels":{"weapon":0,"armor":0} if equipment else {},
 		"cleared_levels":[], "first_clear_claims":[], "shop_flags":[]}
 	prepare_profile(data)
 	return data
@@ -120,9 +130,14 @@ func awakening_unlocked() -> bool:
 	return supports_awakening() and awakening_points() >= int(DB.awakening_def(character_id()).unlock_points)
 
 func skill_cooldown(skill: String) -> float:
-	var level = skill_level(skill)
-	var base = float(DB.skill_def(character_id(), skill).get("cooldown", 4.0))
-	return maxf(1.0,base-float(maxi(0,level-1))*float(DB.growth.skill_upgrade.cooldown_reduction_per_level))
+	var level := skill_level(skill)
+	var base := float(DB.skill_def(character_id(), skill).get("cooldown", 4.0))
+	var cooldown := base - float(maxi(0, level - 1)) * float(DB.growth.skill_upgrade.cooldown_reduction_per_level)
+	if skill in available_skills():
+		var charm_id: String = profile.get("equipped", {}).get("charm", "")
+		var charm: Dictionary = DB.items.get(charm_id, {})
+		cooldown *= 1.0 - float(charm.get("skill_cooldown_reduction", 0.0))
+	return maxf(1.0, cooldown)
 
 func skill_damage_multiplier(skill: String) -> float:
 	return 1.0+float(maxi(0,skill_level(skill)-1))*float(DB.growth.skill_upgrade.damage_bonus_per_level)
@@ -133,6 +148,13 @@ func skill_upgrade_cost(skill: String) -> int:
 		return -1
 	return int(DB.growth.skill_upgrade.cost_by_next_level.get(str(level+1),-1))
 
+func enhancement_bonus(slot: String) -> int:
+	var rank := int(profile.get("enhancement_levels", {}).get(slot, 0))
+	match slot:
+		"weapon": return rank * int(DB.growth.enhancement.weapon_attack_per_level)
+		"armor": return rank * int(DB.growth.enhancement.armor_hp_per_level)
+	return 0
+
 func stats() -> Dictionary:
 	var info := DB.character_def(character_id())
 	var level := int(profile.get("level", DB.growth.initial_level))
@@ -141,10 +163,7 @@ func stats() -> Dictionary:
 	for id in profile.get("equipped", {}).values():
 		hp += int(DB.items[id].max_hp)
 		attack += int(DB.items[id].attack)
-	var enhancements: Dictionary = profile.get("enhancement_levels", {})
-	hp += int(enhancements.get("charm", 0) * DB.growth.enhancement.charm_hp_per_level)
-	attack += int(enhancements.get("weapon", 0) * DB.growth.enhancement.weapon_attack_per_level)
-	return {"hp":hp, "attack":attack}
+	return {"hp": hp + enhancement_bonus("armor"), "attack": attack + enhancement_bonus("weapon")}
 
 func new_game() -> bool:
 	if uses_slots():
@@ -171,14 +190,24 @@ func begin_run(id: String = "level_01") -> bool:
 	# 经验/灵砂/装备/技能在获得时已经即时提交，死亡或主动退出都不会丢失。
 	checkpoint = {"level_id":id, "checkpoint_id":"run_start", "spawn":[160,620], "cleared_encounter_ids":[], "encounter_reward_claims":[], "boss_defeated":false}
 	ensure_journey_progress()
-	run_stats = {"level_id":id,"seconds":0.0,"deaths":0,"max_combo":0,"chain":0,"chain_idle":0.0,"frozen":false}
+	run_stats = {"level_id":id,"seconds":0.0,"deaths":0,"heals":0,"entry_level":int(profile.level),"max_combo":0,"chain":0,"chain_idle":0.0,"frozen":false}
 	run_result = {}
 	changed.emit()
 	return true
 
 func reward(xp: int, sand: int) -> int:
 	var old_hp = stats().hp
-	profile.xp += xp
+	var chapter: Dictionary = DB.growth.chapters[checkpoint.get("level_id","level_01")]
+	# Freeze the rate at entry so kill order never changes the total.
+	var reduced: bool = run_stats.get("entry_level", profile.level) >= chapter.soft_cap
+	grant_growth(ceili(xp * DB.growth.repeat_xp_rate) if reduced else xp, sand)
+	if not commit():
+		changed.emit()
+	return stats().hp - old_hp
+
+func grant_growth(xp: int, sand: int) -> void:
+	if profile.level < DB.growth.max_level:
+		profile.xp += xp
 	profile.materials.spirit_sand += sand
 	while profile.level < DB.growth.max_level and profile.xp >= DB.growth.xp_to_next_level[str(int(profile.level))]:
 		profile.xp -= int(DB.growth.xp_to_next_level[str(int(profile.level))])
@@ -186,9 +215,6 @@ func reward(xp: int, sand: int) -> int:
 	if DB.character_def(character_id()).get("supports_lamp_mark", false) and profile.level >= 2 and not "lamp_mark" in profile.learned_skills:
 		profile.learned_skills.append("lamp_mark")
 	ensure_skill_levels()
-	if not commit():
-		changed.emit()
-	return stats().hp - old_hp
 
 ## 地面灵砂拾取时调用：只增加材料，不重复触发经验/升级。
 func add_sand(amount: int) -> void:
@@ -203,10 +229,16 @@ func complete_level() -> bool:
 		return true
 	var backup_p = profile.duplicate(true)
 	var backup_c = checkpoint.duplicate(true)
-	# Clear unlocks the next chapter; its lamp and sand are claimed in Tasks.
+	# Lamp and quest sand remain separate from the immediate boss payout.
 	var id = checkpoint.get("level_id","level_01")
 	ensure_journey_progress()
-	if not id in profile.cleared_levels:
+	# Commit rewards and clear in one transaction, including save retries.
+	var chapter: Dictionary = DB.growth.chapters[id]
+	var first: bool = not id in profile.cleared_levels
+	var xp := int(chapter.first_xp) if first else 0
+	var sand := int(chapter.first_sand if first else chapter.repeat_sand)
+	grant_growth(xp, sand)
+	if first:
 		profile.cleared_levels.append(id)
 	if not run_result.is_empty() and run_result.level_id == id:
 		var records: Dictionary = profile.journey_progress.results
@@ -221,6 +253,14 @@ func complete_level() -> bool:
 	checkpoint.boss_defeated = true
 	checkpoint.spawn = DB.read_json(id).restored_shrine.position.duplicate()
 	if commit():
+		var earned: int = xp if backup_p.level < DB.growth.max_level else 0
+		var notice := "首通" if first else "再战"
+		if earned > 0:
+			notice += " · 经验 +%d" % earned
+		notice += " · 灵砂 +%d" % sand
+		if supports_equipment() and backup_p.level < 4 and profile.level >= 4:
+			notice += " · 按 V 学习 O 技能"
+		run_stats["reward_notice"] = notice
 		return true
 	profile = backup_p
 	checkpoint = backup_c
@@ -228,6 +268,22 @@ func complete_level() -> bool:
 
 func has_cleared(level_id: String) -> bool:
 	return level_id in profile.cleared_levels
+
+func ending_seen() -> bool:
+	return profile.get("journey_progress", {}).get("ending_seen", false) == true
+
+func mark_ending_seen() -> bool:
+	if ending_seen():
+		return true
+	if not has_cleared("level_03"):
+		return false
+	var previous: Dictionary = profile.journey_progress
+	profile.journey_progress = previous.duplicate()
+	profile.journey_progress.ending_seen = true
+	if commit():
+		return true
+	profile.journey_progress = previous
+	return false
 
 func has_lamp(level_id: String) -> bool:
 	ensure_journey_progress()
@@ -244,29 +300,62 @@ func all_lamps_lit() -> bool:
 	return lamp_count()>=3
 
 func shop_unlocked() -> bool:
-	return has_cleared("level_01")
+	return not profile.is_empty() and (not uses_slots() or not active_slot_id.is_empty())
 
 func shop_items() -> Array[String]:
 	return DB.shop_items_for(character_id())
 
-func shop_item_unlocked(id: String) -> bool:
-	if not shop_unlocked() or not id in shop_items():
-		return false
-	return DB.items[id].get("rarity","") != "spirit" or "level_03_rest" in profile.get("shop_flags",[])
+func shop_armors() -> Array[String]:
+	return shop_items().filter(func(id: String) -> bool: return DB.items[id].slot == "armor")
 
-## 由云顶崖口休整点调用。
-func unlock_spirit_at_rest() -> bool:
-	if checkpoint.get("level_id","") != "level_03" or not has_cleared("level_02"):
+func shop_item_unlocked(id: String) -> bool:
+	return shop_item_lock_reason(id).is_empty()
+
+func shop_item_lock_reason(id: String) -> String:
+	if not shop_unlocked():
+		return "请先选择或创建存档"
+	if not id in shop_items():
+		return "当前角色无法购买"
+	var required_chapter: String = SHOP_UNLOCK_CHAPTERS.get(DB.items[id].rarity, "")
+	if not required_chapter.is_empty() and (not has_cleared("level_01") or not has_cleared(required_chapter)):
+		return "通关%s后解锁" % DB.level_entry(required_chapter).title
+	return ""
+
+func supply_count(id: String) -> int:
+	return int(profile.materials.get(id, 0))
+
+func recovery_amount(id: String) -> int:
+	return ceili(stats().hp * SUPPLIES[id].percent / 100.0)
+
+func purchase_supply(id: String) -> bool:
+	if not shop_unlocked() or not supports_equipment() or not SUPPLIES.has(id):
 		return false
-	if "level_03_rest" in profile.get("shop_flags",[]):
-		return true
-	var backup = profile.duplicate(true)
-	profile["shop_flags"] = profile.get("shop_flags",[]).duplicate()
-	profile.shop_flags.append("level_03_rest")
+	var price: int = SUPPLIES[id].price
+	if profile.materials.spirit_sand < price:
+		return set_save_error("灵砂不足")
+	var before: Dictionary = profile.materials.duplicate()
+	profile.materials.spirit_sand -= price
+	profile.materials[id] = supply_count(id) + 1
 	if commit():
 		return true
-	profile = backup
+	profile.materials = before
 	return false
+
+func heals_left() -> int:
+	return maxi(0, HEAL_LIMIT - int(run_stats.get("heals", 0)))
+
+func consume_supply(id: String) -> bool:
+	if not SUPPLIES.has(id) or supply_count(id) < 1 or run_stats.is_empty() or run_stats.frozen:
+		return false
+	if id == "dew" and heals_left() == 0:
+		return false
+	profile.materials[id] = supply_count(id) - 1
+	if not commit():
+		profile.materials[id] += 1
+		return false
+	if id == "dew":
+		run_stats.heals = int(run_stats.get("heals", 0)) + 1
+	return true
 
 func purchase_equipment(id: String) -> bool:
 	if not supports_equipment():
@@ -332,7 +421,7 @@ func upgrade_skill(skill: String, _safe: bool = true) -> bool:
 func enhance(slot: String, safe: bool) -> bool:
 	if not supports_equipment():
 		return set_save_error("当前角色的装备强化尚待开放。")
-	if not safe or not profile.enhancement_levels.has(slot):
+	if not safe or not slot in ENHANCEMENT_SLOTS or not profile.get("enhancement_levels", {}).has(slot):
 		return false
 	var rank = int(profile.enhancement_levels[slot])
 	if rank >= mini(rank_cap(),int(DB.growth.enhancement.max_level)):
@@ -443,11 +532,13 @@ func valid_equipment(p: Dictionary, info: Dictionary, legacy: bool) -> bool:
 		var canonical: String = DB.canonical_save_item(item, cid)
 		if not canonical in owned or DB.items[canonical].slot != slot:
 			return false
-		if slot != "armor":
-			var rank = p.enhancement_levels.get(slot)
-			if not whole(rank) or rank < 0 or rank > DB.growth.enhancement.max_level:
-				return false
-	return p.equipped.size() == (2 if legacy and not p.equipped.has("armor") else 3) and p.enhancement_levels.size() == 2
+	var ranks: Dictionary = p.enhancement_levels
+	if ranks.size() != ENHANCEMENT_SLOTS.size():
+		return false
+	for rank in [ranks.get("weapon"), ranks.get("armor", ranks.get("charm"))]:
+		if not whole(rank) or rank < 0 or rank > DB.growth.enhancement.max_level:
+			return false
+	return p.equipped.size() == (2 if legacy and not p.equipped.has("armor") else 3)
 
 func valid_journey_progress(progress: Variant, legacy: bool) -> bool:
 	if not progress is Dictionary:
@@ -465,7 +556,7 @@ func valid_journey_progress(progress: Variant, legacy: bool) -> bool:
 		for record in progress.results.values():
 			if not record is Dictionary or not record.get("best", {}) is Dictionary or not record.get("last", {}) is Dictionary:
 				return false
-	return true
+	return not progress.has("ending_seen") or progress.ending_seen is bool
 
 func load_game() -> bool:
 	if uses_slots():
@@ -509,8 +600,12 @@ func prepare_profile(data: Dictionary) -> void:
 		if data.equipped.is_empty() and data.owned_equipment.is_empty():
 			data.owned_equipment = DB.initial_owned_for(data.character_id)
 			data.equipped = DB.initial_equipped_for(data.character_id)
-		if data.enhancement_levels.is_empty():
-			data.enhancement_levels = {"weapon":0, "charm":0}
+		# 旧存档的护符强化阶数转入防具槽。
+		var ranks: Dictionary = data.enhancement_levels
+		data.enhancement_levels = {
+			"weapon": int(ranks.get("weapon", 0)),
+			"armor": int(ranks.get("armor", ranks.get("charm", 0))),
+		}
 		if not data.equipped.has("armor"):
 			var default_armor: String = DB.initial_equipped_for(data.character_id).armor
 			data.equipped.armor = default_armor
@@ -521,8 +616,6 @@ func prepare_profile(data: Dictionary) -> void:
 			data.learned_skills.append(init_skill)
 	if bool(info.get("supports_lamp_mark", false)) and data.level >= 2 and not "lamp_mark" in data.learned_skills:
 		data.learned_skills.append("lamp_mark")
-	for slot in data.enhancement_levels:
-		data.enhancement_levels[slot] = int(data.enhancement_levels[slot])
 	data.shop_flags = data.get("shop_flags", [])
 	prepare_skill_levels(data, info.get("skills", []))
 	prepare_journey_progress(data)
@@ -608,6 +701,26 @@ func claim_quest(id: String) -> bool:
 	profile = backup
 	return false
 
+func achievement_description(entry: Dictionary) -> String:
+	if not achievement_available(entry):
+		return entry.description
+	var cid := character_id()
+	match entry.condition:
+		"skills":
+			var names := PackedStringArray()
+			for skill in available_skills():
+				names.append(DB.skill_def(cid, skill).name)
+			return "学会%s。" % "、".join(names)
+		"awakening":
+			var awakening := DB.awakening_def(cid)
+			return "累计 %d 点觉醒，解锁%s。" % [int(awakening.unlock_points), awakening.name]
+		"armors":
+			var names := PackedStringArray()
+			for id in shop_armors():
+				names.append(DB.items[id].name)
+			return "拥有%s。" % "、".join(names)
+	return entry.description
+
 func achievement_ready(entry: Dictionary) -> bool:
 	if not achievement_available(entry):
 		return false
@@ -629,7 +742,7 @@ func achievement_ready(entry: Dictionary) -> bool:
 			return true
 		"awakening": return awakening_unlocked()
 		"armors":
-			var armors := shop_items().filter(func(id: String) -> bool: return DB.items[id].slot == "armor")
+			var armors := shop_armors()
 			return not armors.is_empty() and armors.all(func(id: String) -> bool: return id in profile.owned_equipment)
 	return false
 

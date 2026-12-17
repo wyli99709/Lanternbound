@@ -1,6 +1,6 @@
 extends Node2D
 
-const Art = preload("res://scripts/cloud_art.gd")
+const MobFX = preload("res://scripts/cloud_mob_fx.gd")
 const Hit = preload("res://scripts/hit.gd")
 const BladeVFX = preload("res://scripts/cloud_wind_blade_vfx.gd")
 
@@ -15,6 +15,7 @@ var hit: Hit
 var blade_vfx
 var blade_cast_serial := -1
 var cancelled := false
+var age := 0.0
 
 func _ready() -> void:
 	z_index = 2
@@ -48,9 +49,13 @@ func _physics_process(delta: float) -> void:
 	var next := global_position + direction * speed * delta
 	if kind == "orb":
 		var ray := PhysicsRayQueryParameters2D.create(global_position, next, 1)
-		if not get_world_2d().direct_space_state.intersect_ray(ray).is_empty():
+		var wall := get_world_2d().direct_space_state.intersect_ray(ray)
+		if not wall.is_empty():
+			owner_actor.contact_effect(wall.position, true)
 			cancel()
 			return
+		age += delta
+		queue_redraw()
 	global_position = next
 	if kind == "blade":
 		blade_vfx.sync(delta)
@@ -62,12 +67,17 @@ func _physics_process(delta: float) -> void:
 			blade_vfx.finish(damaged,contact)
 			if damaged:
 				GameAudio.play_sfx(&"boss_hit")
-		if damaged and kind == "orb":
-			GameAudio.play_sfx(&"mob_hit")
+		if kind == "orb":
+			owner_actor.contact_effect(impact, not damaged)
+			if damaged:
+				GameAudio.play_sfx(&"mob_hit")
 		cancel()
 
 func _draw() -> void:
 	if kind == "blade":
 		return
-	var rect := Rect2(-102, -21, 209, 42) if kind == "blade" else Rect2(-47, -19, 78, 38)
-	draw_texture_rect(Art.cut(kind), rect, false)
+	var pulse := sin(age * 21.0)
+	var length := minf(70.0, age * speed)
+	MobFX.stamp(self, "ribbon", Vector2(-23 - length * 0.5, 0), Vector2(length + 20, 17 + pulse * 4), 0.75, 0.1)
+	MobFX.stamp(self, "orb", Vector2(-10, 0), Vector2(81, 46 + pulse * 3), 1.0)
+	MobFX.stamp(self, "star", Vector2(10, 0), Vector2.ONE * (22 + pulse * 5), 0.95, age * 4)

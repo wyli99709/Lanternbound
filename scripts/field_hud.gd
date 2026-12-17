@@ -10,6 +10,7 @@ var game
 var slots: Dictionary = {}
 var character_id: String
 var techniques: Array
+var supply_status: Label
 
 
 func _ready() -> void:
@@ -25,6 +26,10 @@ func _ready() -> void:
 		entries[0].title = "射箭"
 		entries[0].role = "按住连射"
 	elif not basic:
+		game.icon_path(self, Session.SUPPLIES.dew.icon, Vector2(23,153), 38).texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+		supply_status = game.text(self, "", Vector2(65,161), 14, PARCHMENT)
+		supply_status.add_theme_color_override("font_outline_color", Color("081917"))
+		supply_status.add_theme_constant_override("outline_size", 5)
 		techniques = Glyph.techniques_for(character_id)
 		entries.append_array(techniques)
 		entries.append(Glyph.awakening_for(character_id))
@@ -82,6 +87,8 @@ func add_slot(entry: Dictionary, at: Vector2) -> void:
 func update_cooldowns(cooldowns: Dictionary, awakening_points: int, avatar_remaining: float) -> void:
 	if not slots.has("golden_avatar"):
 		return
+	var available := mini(Session.heals_left(), Session.supply_count("dew"))
+	supply_status.text = "E  青露葫   ·   本局可用 %d 次" % available
 	for technique in techniques:
 		var id: String = technique.id
 		var learned: bool = id in Session.profile.learned_skills

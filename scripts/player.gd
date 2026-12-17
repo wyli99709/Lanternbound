@@ -14,6 +14,7 @@ var queued = false
 var buffer_time = 0.0
 var air_used = false
 var invulnerable = 0.0
+var fell_into_abyss := false
 var hurt_lock = 0.0
 var coyote = 0.0
 var jump_buffer = 0.0
@@ -29,6 +30,7 @@ var run_weight = 0.0
 var landing = 0.0
 var jump_spring = 0.0
 var held_weapon: Node2D
+var recovery_vfx: Node2D
 var combat_vfx: Node2D
 var combat_angle := 0.0
 var wheel_catch_remaining := 0.0
@@ -424,11 +426,37 @@ func clear_action(interrupted := false) -> void:
 		combat_vfx.reset()
 	queue_redraw()
 
+func recover(amount: int, revive := false) -> void:
+	if revive:
+		if fell_into_abyss or not is_on_floor():
+			position = arena.recovery_position()
+			jump_count = 0
+		fell_into_abyss = false
+		dead = false
+		hurt_lock = 0.0
+		flash = 0.0
+		velocity = Vector2.ZERO
+		invulnerable = Session.PROTECTION_SECONDS
+		pose("idle")
+		hp = 0
+	var gained := mini(amount, Session.stats().hp - hp)
+	hp += gained
+	# A fall pauses the previous heal. Discard its label and glow before resuming.
+	if is_instance_valid(recovery_vfx):
+		recovery_vfx.hide()
+		recovery_vfx.queue_free()
+	var effect = preload("res://scripts/recovery_effect.gd").new()
+	recovery_vfx = effect
+	effect.revive = revive
+	effect.amount = gained
+	add_child(effect)
+
 func fall_into_abyss() -> void:
 	if dead: return
 	if is_instance_valid(arena) and arena.has_method("restore_victory_footing") and arena.victory_finished:
 		arena.restore_victory_footing()
 		return
+	fell_into_abyss = true
 	hp = 0
 	dead = true
 	clear_action(true)

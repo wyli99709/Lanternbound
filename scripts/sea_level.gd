@@ -257,7 +257,6 @@ func start_boss() -> void:
 	active = {"id":"sea_boss"}
 	save_landing(8)
 	lock_bounds(Vector2(boss_left,boss_right))
-	player.hp = Session.stats().hp
 	player.velocity = Vector2.ZERO
 	request_boss_dialogue()
 
@@ -288,6 +287,8 @@ func enemy_defeated(enemy) -> void:
 			var cid := Session.character_id()
 			if Session.supports_equipment() and Session.profile.level == 4:
 				tip = "四级可免费学习 O %s，按 V 打开技能修习。" % str(DB.skill_def(cid, "tidal_spin").get("name", "回潮舞"))
+			elif Session.supports_equipment() and Session.profile.level == 6:
+				tip = "按 V 免费学习 L %s。" % DB.skill_def(cid, "sunfall").name
 			message("升至%d级！%s" % [Session.profile.level, tip])
 	if living.is_empty(): finish_stage.call_deferred()
 
@@ -298,10 +299,10 @@ func finish_stage() -> void:
 	Session.checkpoint.cleared_encounter_ids = cleared.duplicate()
 	Session.checkpoint.encounter_reward_claims = claimed.duplicate()
 	# This bonus is claimed together with the stage, never once per retry.
-	Session.add_sand(5)
+	Session.add_sand(2)
 	active = {}
 	clear_gates()
-	message("潮障消退")
+	message("潮障消退 · 灵砂 +2")
 
 func begin_victory_cutscene() -> void:
 	super.begin_victory_cutscene()

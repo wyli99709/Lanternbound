@@ -1,7 +1,8 @@
 extends Node2D
-## A ground-bound flame portal. The world owns it; only main.gd opens results.
+## A ground-bound flame portal. The world owns it; main.gd handles the transition.
 const FLAME = preload("res://scripts/victory_portal.gdshader")
 var player
+var enter_caption := "按 W 进入结算"
 var age = 0.0
 var entering = false
 var beam: Sprite2D
@@ -70,7 +71,7 @@ func _process(delta: float) -> void:
 	material_fx.set_shader_parameter("flare",1.4 if entering else 0.0)
 	w_label.position.y = -214+sin(age*3.5)*4
 	w_label.modulate.a = smoothstep(0.20,0.60,age)
-	prompt.text = "按 W 进入结算" if can_enter() else "靠近传送阵"
+	prompt.text = enter_caption if can_enter() else "靠近传送阵"
 	prompt.visible = not entering
 	queue_redraw()
 

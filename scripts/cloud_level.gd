@@ -188,8 +188,7 @@ func update_progress(floor_: CloudPlatform) -> void:
 			begin_encounter(next)
 	if floor_ == platforms.P01 and not rest_visited:
 		rest_visited = true
-		if not "level_03_rest" in Session.profile.get("shop_flags", []) and Session.unlock_spirit_at_rest():
-			message("已抵达云顶崖口 · 灯市开放灵品装备" if Session.supports_equipment() else "已抵达云顶崖口 · 沿云台继续上行")
+		message("已抵达云顶崖口 · 沿云台继续上行")
 
 	var standing_on_top := floor_ == summit
 	if standing_on_top and not summit_touching:
@@ -268,7 +267,6 @@ func start_boss() -> void:
 	for x in [boss_left - 10.0, boss_right + 10.0]:
 		wall(Vector2(x, -2000.0), Vector2(20, 4040), gates)
 	player.position.x = clampf(player.position.x, boss_left + 21.0, boss_right - 21.0)
-	player.hp = Session.stats().hp
 	request_boss_dialogue()
 
 func begin_boss_fight() -> void:
@@ -397,14 +395,10 @@ func objective_text() -> String:
 		return "登上峰顶长台"
 	return "前往%s · 清场 %d / 4" % [settings.encounters[cleared.size()].name, cleared.size()]
 
-func retry_point_text() -> String:
-	var id: String = Session.checkpoint.get("checkpoint_id", "")
-	if id == "cloud_stag":
-		return "峰顶下方的高台"
-	for encounter: Dictionary in settings.encounters:
-		if encounter.id == id:
-			return encounter.name + "入口"
-	return "崖口入口"
+func recovery_position() -> Vector2:
+	if boss_started:
+		return Vector2(summit.position.x, summit.position.y - 2.0)
+	return super.recovery_position()
 
 func _draw() -> void:
 	# Cloud terrain is drawn by scenery nodes, not the mountain Level's drawing.

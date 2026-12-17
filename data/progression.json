@@ -3,19 +3,19 @@
   "max_level": 10,
   "initial_level": 1,
   "initial_xp": 0,
-  "base_hp": 100,
+  "base_hp": 112,
   "base_attack": 12,
-  "hp_per_level": 15,
+  "hp_per_level": 13,
   "attack_per_level": 2,
   "xp_to_next_level": {
     "1": 50,
     "2": 80,
-    "3": 120,
-    "4": 160,
-    "5": 220,
-    "6": 280,
-    "7": 360,
-    "8": 460,
+    "3": 130,
+    "4": 180,
+    "5": 240,
+    "6": 300,
+    "7": 380,
+    "8": 470,
     "9": 580
   },
   "level_up_heal": "increase current HP by the max-HP increase only, clamp to new max",
@@ -50,27 +50,46 @@
     "max_level": 5,
     "cost_by_next_level": {
       "1": 8,
-      "2": 14,
-      "3": 22,
-      "4": 34,
-      "5": 50
+      "2": 16,
+      "3": 26,
+      "4": 40,
+      "5": 58
     },
     "weapon_attack_per_level": 2,
-    "charm_hp_per_level": 5,
+    "armor_hp_per_level": 9,
     "success_rate": 1,
     "belongs_to_slot": true
   },
   "skill_upgrade": {
     "max_level": 5,
     "cost_by_next_level": {
-      "2": 10,
-      "3": 20,
-      "4": 32,
-      "5": 48
+      "2": 8,
+      "3": 16,
+      "4": 26,
+      "5": 40
     },
-    "damage_bonus_per_level": 0.12,
-    "cooldown_reduction_per_level": 0.4
+    "damage_bonus_per_level": 0.1,
+    "cooldown_reduction_per_level": 0.25
   },
-  "first_clear_boss_xp": 80,
-  "notes": "Normal enemy and repeated boss XP are defined in enemies.json; first clear adds equipment, not a second XP grant."
+  "repeat_xp_rate": 0.3,
+  "chapters": {
+    "level_01": {
+      "soft_cap": 4,
+      "first_xp": 52,
+      "first_sand": 18,
+      "repeat_sand": 5
+    },
+    "level_02": {
+      "soft_cap": 7,
+      "first_xp": 95,
+      "first_sand": 20,
+      "repeat_sand": 8
+    },
+    "level_03": {
+      "soft_cap": 10,
+      "first_xp": 140,
+      "first_sand": 28,
+      "repeat_sand": 12
+    }
+  }
 }
